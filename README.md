@@ -24,6 +24,7 @@
 - [實戰專案：M1 + M2 ZCU216 核心 RTL、Vivado 模擬波形與合成報告](./m1m2_zcu216_core/README.md)
 - [單元九（架構總審視）：對標 SchusterLab / QubiC 2.0 與真正產出整顆 `qick2_216.bit` 路線圖](./09_qick2_audit_and_bitstream_roadmap.md)
 - [單元十（ZCU216 全晶片 16-DAC 規格書）：1 路 Readout Mux + 半數 RF + 半數 Flux 的時脈與資源配置](./10_zcu216_16dac_qick2_floorplan.md)
+- [單元十一（Phase 2 詳細設計）：分散式區域時序核、Ping-Pong 無限長 RB 與多核 Timeline IR 編譯器](./11_phase2_distributed_sequencer_and_compiler.md)
 
 ---
 
