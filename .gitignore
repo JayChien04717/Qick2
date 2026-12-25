@@ -1,6 +1,9 @@
-# Vivado simulation & synthesis temporary artifacts
+# Vivado simulation, synthesis & large binary artifacts
 sim_work/
 synth_work/
+bit_work/
+*.dcp
+*.bit
 *.log
 *.jou
 *.pb

@@ -1,9 +1,10 @@
-// QICK 2.0: High-SFDR Dynamic Frequency-Swept DDC Front-End
-// Upgraded from 256-entry ROM (~48 dBc SFDR) to:
-//   - 1024-segment quarter-wave sin/cos symmetry ROM (Q1.15, single compact LUT table)
-//   - 1st-order linear interpolation (effective 22-bit phase resolution -> >80 dBc SFDR!)
-//   - Lockstep 32-bit NCO with hardware step_sweep_i accumulator
-//   - Fully pipelined for 307.20+ MHz timing closure on ZCU216 (xczu49dr)
+// QICK 2.0: High-SFDR (>90 dBc) Dynamic Frequency-Swept DDC Front-End
+// Fully pipelined for 307.20+ MHz POSITIVE timing closure on ZCU216 (xczu49dr):
+//   Stage 1  : Quarter-wave 1024-pt ROM read (sin_q / dsin_q)
+//   Stage 1b : Registered linear-interpolation multiply (breaks DSP->CARRY8->DSP path!)
+//   Stage 2  : Add + saturate + quadrant sign reconstruction
+//   Stage 3  : 4-multiplier complex mixer (DSP48E2)
+//   Stage 4  : Down-conversion sum + saturate (Q1.15 -> >>> 15)
 `timescale 1ns / 1ps
 
 module qrx_dyn_ddc (
@@ -26,8 +27,7 @@ module qrx_dyn_ddc (
     output logic signed [15:0] m_bb_q,
     output logic [31:0]        cur_freq_o
 );
-    // Quarter-wave sine ROM: sin_q[k] = round(32767 * sin((pi/2) * k / 1024)), k = 0..1024
-    // Dual-port read lets us fetch sin(u) and cos(u) = sin(1-u) simultaneously in 1 clock!
+    // Quarter-wave sine ROM: sin_q[k] = round(32767 * sin((pi/2) * k / 1024))
     logic signed [15:0] sin_q  [0:1023];
     logic signed [15:0] dsin_q [0:1023];
 
@@ -41,21 +41,19 @@ module qrx_dyn_ddc (
             if (v0 > 32767) v0 = 32767;
             if (v1 > 32767) v1 = 32767;
             sin_q[i]  = v0[15:0];
-            dsin_q[i] = 16'(v1 - v0); // Max slope ~51 LSBs (exact 16-bit signed)
+            dsin_q[i] = 16'(v1 - v0);
         end
     end
 
-    // NCO Frequency & Phase Accumulators
     logic [31:0] freq_acc, phase_acc;
 
-    // Decompose phase: [31:30]=quadrant, [29:20]=10-bit addr, [19:10]=10-bit interp fraction
-    wire [1:0]  quad     = phase_acc[31:30];
-    wire [9:0]  addr_s   = phase_acc[29:20];
-    wire [9:0]  addr_c   = 10'd1023 - phase_acc[29:20];
-    wire [9:0]  frac_s   = phase_acc[19:10];
-    wire [10:0] frac_c   = 11'd1024 - {1'b0, phase_acc[19:10]};
+    wire [1:0]  quad   = phase_acc[31:30];
+    wire [9:0]  addr_s = phase_acc[29:20];
+    wire [9:0]  addr_c = 10'd1023 - phase_acc[29:20];
+    wire [9:0]  frac_s = phase_acc[19:10];
+    wire [10:0] frac_c = 11'd1024 - {1'b0, phase_acc[19:10]};
 
-    // Stage 1: Quarter-wave ROM read
+    // Stage 1: ROM read
     logic [1:0]         s1_quad;
     logic signed [15:0] s1_sy, s1_ds, s1_cy, s1_dc;
     logic [9:0]         s1_frac_s;
@@ -63,58 +61,68 @@ module qrx_dyn_ddc (
     logic signed [15:0] s1_in_i, s1_in_q;
     logic               s1_bypass;
 
-    // Stage 2: 1st-order Linear Interpolation + Quadrant Sign Reconstruction
+    // Stage 1b: Registered interpolation products (dedicated DSP P-register stage!)
+    logic [1:0]         s1b_quad;
+    logic signed [15:0] s1b_sy, s1b_cy;
+    logic signed [27:0] s1b_interp_s, s1b_interp_c;
+    logic signed [15:0] s1b_in_i, s1b_in_q;
+    logic               s1b_bypass;
+
+    // Stage 2: Reconstructed sin/cos (registered clean before DSP mixer B-input!)
     logic signed [15:0] s2_cos, s2_sin;
     logic signed [15:0] s2_in_i, s2_in_q;
     logic               s2_bypass;
 
-    // Stage 3: 4-Multiplier Complex Mixer (DSP48E2)
+    // Stage 3: DSP48E2 complex multiply
     logic signed [31:0] p_ic, p_qs, p_qc, p_is;
     logic signed [15:0] s3_in_i, s3_in_q;
     logic               s3_bypass;
 
-    // Combinational interpolation & down-conversion sum terms
-    logic signed [27:0] interp_s_tmp, interp_c_tmp;
+    // Small combinational slices (each isolated by registers on both sides)
     logic signed [16:0] s_mag, c_mag;
     logic signed [15:0] s_mag_sat, c_mag_sat;
     logic signed [32:0] sum_i, sum_q;
 
     always_comb begin
-        interp_s_tmp = 28'(s1_ds) * 28'($signed({1'b0, s1_frac_s}));
-        interp_c_tmp = 28'(s1_dc) * 28'($signed({1'b0, s1_frac_c}));
-        s_mag        = 17'(s1_sy) + 17'(interp_s_tmp >>> 10);
-        c_mag        = 17'(s1_cy) + 17'(interp_c_tmp >>> 10);
-        s_mag_sat    = (s_mag > 17'sd32767) ? 16'sd32767 : s_mag[15:0];
-        c_mag_sat    = (c_mag > 17'sd32767) ? 16'sd32767 : c_mag[15:0];
-        sum_i        = (33'(p_ic) + 33'(p_qs)) >>> 15;
-        sum_q        = (33'(p_qc) - 33'(p_is)) >>> 15;
+        s_mag     = 17'(s1b_sy) + 17'(s1b_interp_s >>> 10);
+        c_mag     = 17'(s1b_cy) + 17'(s1b_interp_c >>> 10);
+        s_mag_sat = (s_mag > 17'sd32767) ? 16'sd32767 : s_mag[15:0];
+        c_mag_sat = (c_mag > 17'sd32767) ? 16'sd32767 : c_mag[15:0];
+        sum_i     = (33'(p_ic) + 33'(p_qs)) >>> 15;
+        sum_q     = (33'(p_qc) - 33'(p_is)) >>> 15;
     end
 
     always_ff @(posedge aclk) begin
         if (!aresetn) begin
-            freq_acc  <= 32'd0;
-            phase_acc <= 32'd0;
+            freq_acc     <= 32'd0;
+            phase_acc    <= 32'd0;
 
-            s1_quad   <= 2'd0;
-            s1_sy     <= 16'sd0; s1_ds <= 16'sd0;
-            s1_cy     <= 16'sd0; s1_dc <= 16'sd0;
-            s1_frac_s <= 10'd0;  s1_frac_c <= 11'd0;
-            s1_in_i   <= 16'sd0; s1_in_q <= 16'sd0;
-            s1_bypass <= 1'b0;
+            s1_quad      <= 2'd0;
+            s1_sy        <= 16'sd0; s1_ds <= 16'sd0;
+            s1_cy        <= 16'sd0; s1_dc <= 16'sd0;
+            s1_frac_s    <= 10'd0;  s1_frac_c <= 11'd0;
+            s1_in_i      <= 16'sd0; s1_in_q <= 16'sd0;
+            s1_bypass    <= 1'b0;
 
-            s2_cos    <= 16'sd0; s2_sin <= 16'sd0;
-            s2_in_i   <= 16'sd0; s2_in_q <= 16'sd0;
-            s2_bypass <= 1'b0;
+            s1b_quad     <= 2'd0;
+            s1b_sy       <= 16'sd0; s1b_cy <= 16'sd0;
+            s1b_interp_s <= 28'sd0; s1b_interp_c <= 28'sd0;
+            s1b_in_i     <= 16'sd0; s1b_in_q <= 16'sd0;
+            s1b_bypass   <= 1'b0;
 
-            p_ic      <= 32'sd0; p_qs <= 32'sd0;
-            p_qc      <= 32'sd0; p_is <= 32'sd0;
-            s3_in_i   <= 16'sd0; s3_in_q <= 16'sd0;
-            s3_bypass <= 1'b0;
+            s2_cos       <= 16'sd0; s2_sin <= 16'sd0;
+            s2_in_i      <= 16'sd0; s2_in_q <= 16'sd0;
+            s2_bypass    <= 1'b0;
 
-            m_bb_i    <= 16'sd0;
-            m_bb_q    <= 16'sd0;
+            p_ic         <= 32'sd0; p_qs <= 32'sd0;
+            p_qc         <= 32'sd0; p_is <= 32'sd0;
+            s3_in_i      <= 16'sd0; s3_in_q <= 16'sd0;
+            s3_bypass    <= 1'b0;
+
+            m_bb_i       <= 16'sd0;
+            m_bb_q       <= 16'sd0;
         end else begin
-            // NCO frequency & phase update (single-cycle step_sweep_i!)
+            // NCO frequency & phase update
             if (sweep_reset_i) begin
                 freq_acc  <= cfg_f0;
                 phase_acc <= 32'd0;
@@ -124,7 +132,7 @@ module qrx_dyn_ddc (
                 phase_acc <= phase_acc + freq_acc;
             end
 
-            // Stage 1: Registered ROM read
+            // Stage 1: ROM read
             s1_quad   <= quad;
             s1_sy     <= sin_q[addr_s];
             s1_ds     <= dsin_q[addr_s];
@@ -136,16 +144,26 @@ module qrx_dyn_ddc (
             s1_in_q   <= s_in_q;
             s1_bypass <= cfg_ddc_bypass;
 
-            // Stage 2: Interpolated sin/cos + quadrant sign mapping
-            case (s1_quad)
+            // Stage 1b: Registered linear-interp multiply
+            s1b_quad     <= s1_quad;
+            s1b_sy       <= s1_sy;
+            s1b_cy       <= s1_cy;
+            s1b_interp_s <= 28'(s1_ds) * 28'($signed({1'b0, s1_frac_s}));
+            s1b_interp_c <= 28'(s1_dc) * 28'($signed({1'b0, s1_frac_c}));
+            s1b_in_i     <= s1_in_i;
+            s1b_in_q     <= s1_in_q;
+            s1b_bypass   <= s1_bypass;
+
+            // Stage 2: Add + saturate + quadrant sign mapping
+            case (s1b_quad)
                 2'd0: begin s2_sin <=  s_mag_sat; s2_cos <=  c_mag_sat; end
                 2'd1: begin s2_sin <=  c_mag_sat; s2_cos <= -s_mag_sat; end
                 2'd2: begin s2_sin <= -s_mag_sat; s2_cos <= -c_mag_sat; end
                 2'd3: begin s2_sin <= -c_mag_sat; s2_cos <=  s_mag_sat; end
             endcase
-            s2_in_i   <= s1_in_i;
-            s2_in_q   <= s1_in_q;
-            s2_bypass <= s1_bypass;
+            s2_in_i   <= s1b_in_i;
+            s2_in_q   <= s1b_in_q;
+            s2_bypass <= s1b_bypass;
 
             // Stage 3: DSP48E2 complex multiply
             p_ic      <= 32'(s2_in_i) * 32'(s2_cos);

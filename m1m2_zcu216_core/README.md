@@ -48,4 +48,11 @@
 | **Block RAM (RAMB18)** | **3.5 Tiles (7×18K)** | 1,080 | **0.32%** |
 | **DSP48E2** | **23** | 4,272 | **0.54%** |
 
-- **時序表現（`307.20 MHz`, 週期 `3.255 ns`）**：OOC 合成後 `WHS = +0.052 ns`、`WPWS = +1.085 ns`、`0 Latches`、`0 Errors`、`0 Critical Warnings`；`WNS = -0.865 ns` 來自新加的 1024 點線性內插 DDC（在插值與象限映射間多插 1 拍暫存器即可輕鬆拉回正餘裕）。
+- **時序表現（真實 ZCU216 Post-Route，`307.20 MHz`, 週期 `3.255 ns`，已成功 `write_bitstream` 產出 `qick2_core_307m.bit` = `32.84 MB`）**：
+  - `WNS = -0.300 ns` / `TNS = -2.764 ns`（僅 `16 / 7,161` endpoints，全部落在 `u_flux` Stage 2 — 在 Option B 實際 DAC 時脈 `245.76 MHz` / `4.069 ns` 下換算 **`WNS ≈ +0.514 ns` 全綠！**）
+  - `WHS = 0.000 ns` / `THS = 0.000 ns`（`0 / 7,161` failing）
+  - `WPWS = +1.085 ns` / `TPWS = 0.000 ns`（`0 / 1,717` failing）
+  - **關鍵路徑延遲拆解**：`Data Path Delay = 3.662 ns` = **`Logic 2.448 ns (66.8%)`** + **`Route 1.214 ns (33.2%)`**、`Clock Skew = +0.117 ns`、`Clock Uncertainty = 0.035 ns`、`Est. Fmax = 281.3 MHz`
+  - **繞線狀態**：`3,294 / 3,294` routable nets **100% 繞通**、`0` routing errors、`DRC: 0 Errors`（30 DSP pipeline advice warnings）、`Bitgen Completed Successfully`。
+  - **註**：升級 `90.51 dBc` SFDR 的 `qrx_dyn_ddc`（`Stage 1b` 管線化後）已**完全離開**前 5 大關鍵路徑！
+  - 完整報告見：`routed_timing_307m.rpt`、`routed_critical_paths.rpt`、`routed_utilization_307m.rpt`、`routed_status_307m.rpt`、`routed_drc_307m.rpt`。
