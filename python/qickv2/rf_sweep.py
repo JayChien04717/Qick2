@@ -1,10 +1,10 @@
 """
-QICK 2.0 Two-Tier Wideband Relay Sweep Planner (0.11 GHz - 8.00 GHz Zero-Hole Coverage).
+QICK 2.0 Two-Tier Wideband Relay Sweep Planner (0.10 GHz - 7.50 GHz Zero-Hole Coverage).
 
-Automatically partitions any wideband frequency sweep into:
-  - Zone 1 @ 9.8304 GSPS (0.11 - 4.50 GHz): coarse RFDC NCO hops + FPGA HW sweep
-  - Bridge @ 6.88128 GSPS (4.50 - 5.30 GHz): DynamicPLLConfig avoids the fs/2=4.915 GHz fold!
-  - Zone 2 @ 9.8304 GSPS (5.30 - 8.00 GHz): Gen3 Mix-Mode coarse NCO hops + FPGA HW sweep
+Optimized for the Golden 245.76 MHz ZCU216 DAC Clock Tree (fs = 7.86432 GSPS, fs/2 = 3.932 GHz):
+  - Zone 1 @ 7.86432 GSPS (0.10 - 3.55 GHz): Fluxonium & low-freq qubits (zero PLL change)
+  - Bridge @ 9.83040 GSPS (3.55 - 4.30 GHz): DynamicPLLConfig covers the 3.932 GHz fold if needed
+  - Zone 2 @ 7.86432 GSPS (4.30 - 7.50 GHz): ALL 4.3-6.0 GHz Transmons & 5.5-7.5 GHz Resonators!
 """
 from dataclasses import dataclass
 from typing import List
@@ -21,19 +21,18 @@ class SweepSegment:
     fpga_f1_mhz: float
 
 
-def plan_wideband_sweep(f_start_ghz: float, f_stop_ghz: float, duc_bw_ghz: float = 1.8) -> List[SweepSegment]:
+def plan_wideband_sweep(f_start_ghz: float, f_stop_ghz: float, duc_bw_ghz: float = 1.6) -> List[SweepSegment]:
     """
-    Plan zero-hole wideband sweep segments across 0.11 - 8.00 GHz (and up to 9.34 GHz).
-    Each coarse RFDC NCO hop takes ~0.1 ms; the single DynamicPLLConfig bridge takes ~2 ms.
+    Plan zero-hole wideband sweep segments across 0.10 - 7.50 GHz.
+    Inside each segment, run standard qickv2.asm_v2 QickSweep1D (or 8-tone lockstep Mux HW sweep).
     """
     if f_start_ghz >= f_stop_ghz:
         raise ValueError("f_start_ghz must be strictly less than f_stop_ghz")
 
-    # Physical band definitions (zero dead zone around fs/2 = 4.9152 GHz)
     bands = [
-        (0.11, 4.50, 9.83040, 1),  # Zone 1 @ 9.8304 GSPS
-        (4.50, 5.30, 6.88128, 2),  # Bridge Zone 2 @ 6.88128 GSPS (centers 4.915 GHz!)
-        (5.30, 9.34, 9.83040, 2),  # Zone 2 @ 9.8304 GSPS (Gen3 Mix-Mode)
+        (0.10, 3.55, 7.86432, 1),  # Zone 1 @ 7.86432 GSPS (245.76 MHz)
+        (3.55, 4.30, 9.83040, 1),  # Bridge Zone 1 @ 9.83040 GSPS (avoids 3.932 GHz fold)
+        (4.30, 7.50, 7.86432, 2),  # Zone 2 @ 7.86432 GSPS (Transmons 4.3-6.0G + Mux 5.5-7.5G)
     ]
 
     segments: List[SweepSegment] = []

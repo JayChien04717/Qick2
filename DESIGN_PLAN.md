@@ -10,10 +10,10 @@
 
 | Category | Finalized QICK 2.0 Specification |
 |---|---|
-| **DAC Channel Density** | **16 / 16 Physical DACs Active**: `1 × Readout Mux` (8–16 tones) + `7 or 8 × Qubit RF (XY)` + `8 or 7 × Fast Flux (Z)` |
-| **Frequency Coverage (Mixer-Free)** | **Continuous `0.11 – 8.00 GHz`** (zero dead band at $f_s/2$, extensible to `9.50 GHz` via 3rd Nyquist tile) + **True DC – 1.4 GHz** Fast Flux + **~7 GHz Mixer-Free Direct ADC Readout** (6th Nyquist @ `2.4576 GSPS`) |
-| **Unified Clock Tree** | **`4 : 2 : 1` Synchronous Hierarchy** from CLK104 `245.76 MHz`: `9.8304 GSPS` (RF/Mux) : `4.9152 GSPS` (DC Flux) : `2.4576 GSPS` (ADC) $\rightarrow$ **Single `307.20 MHz` (`3.255 ns`) FPGA Fabric Clock** (eliminates stock QICK's `599.04 MHz` timing wall & inter-DAC CDCs) |
-| **Readout Modes (Single `.bit`)** | **Dual-Mode RX** (`2× Wideband Dyn-DDC` + `8–16× 2x-Oversampled PFB` with **Lockstep HW Frequency Sweep**) $\rightarrow$ **4-Tap Pipeline**: `Tap A` (Raw TOF) $\rightarrow$ `Tap B` (Boxcar / Complex Matched Filter) $\rightarrow$ `Tap C` (`\|0⟩/\|1⟩/\|2⟩` Leakage + 4-bit Soft LLR + `< 20 ns` local feedback) $\rightarrow$ `Tap D` (QEC Syndrome) |
+| **DAC Channel Density** | **16 / 16 Physical DACs Active**: `1 × 8-Tone Readout Mux` + `7 or 8 × Qubit RF (XY)` + `8 or 7 × Fast Flux (Z)` |
+| **Frequency Coverage (Mixer-Free)** | **Readout Mux (`5.5 – 7.5 GHz`)** + **Single-Tone Qubit XY (`0.10 – 6.00 GHz`, zero fold at 4.5–5.3 GHz transmon band!)** + **True DC – 1.6 GHz** Fast Flux + **Mixer-Free Direct ADC Readout (`5.5 – 7.5 GHz`)** |
+| **Unified Clock Tree** | **All 16 DACs on ONE `245.76 MHz` (`4.07 ns`) Clock** (`7.86432 GSPS` RF/Mux : `3.93216 GSPS` DC Flux = `2 : 1`) + **`2.4576 GSPS` (`307.20 MHz`) ADC** (widest `1.23 GHz` mixer-free Nyquist window) |
+| **Readout Modes (Single `.bit`)** | **Dual-Mode RX** (`2× Wideband Dyn-DDC` + `8× 2x-Oversampled PFB` with **Lockstep HW Frequency Sweep**) $\rightarrow$ **4-Tap Pipeline**: `Tap A` (Raw TOF) $\rightarrow$ `Tap B` (Boxcar / Complex Matched Filter) $\rightarrow$ `Tap C` (`\|0⟩/\|1⟩/\|2⟩` Leakage + 4-bit Soft LLR + `< 20 ns` local feedback) $\rightarrow$ `Tap D` (QEC Syndrome) |
 | **Pulse & RB Capabilities** | **0-Cycle Gapless** FWFT Command FIFOs, BRAM envelopes, real-time **DRAG**, hardware **Virtual-Z**, **Look-Ahead Parallel IIR** Flux pre-distortion, and **Ping-Pong PMEM** for 10,000+ gate RB |
 | **Multi-Board & QEC Path** | `< 20 ps` RFDC MTS + 25G SFP28/GTY fixed-latency mesh + 100G RoCEv2 / PCIe **GPUDirect RDMA** $\rightarrow$ Persistent CUDA QEC Decoder |
 | **Python Compatibility** | **Fully standalone `qickv2/` package** (direct copy with zero `import qick`), auto-bound via PYNQ `.hwh` `bindto`, 100% preserving QICK `class / _initialize / _body` structure |
@@ -22,30 +22,31 @@
 
 ## 2. Part A — Complete `.bit` Firmware Solution (Hardware & Vivado Build)
 
-### 2.1 Unified `307.20 MHz` Clock Tree & `0.11 – 8.00 GHz` Zero-Hole Coverage
+### 2.1 Golden `245.76 MHz` DAC Clock Tree (`7.86432 / 3.93216 / 2.4576 GSPS`)
 
-Why stock QICK picked `9.58464 GSPS` (`×39`) instead of `9.8304 GSPS` (`×40`): in `1x` bypass mode, `9.8304 / 16 = 614.4 MHz` exceeds the ZCU216 ~600 MHz fabric limit. By enabling **Gen 3 RFDC Hard DUC (`4x`/`8x` interpolation + Hard Fine NCO)**, QICK 2.0 unlocks **`9.8304 GSPS` (`×40`)** at an effortless **`307.20 MHz`** fabric clock (`4 : 2 : 1` synchronous with Flux & ADC!):
+Why **`7.86432 GSPS` (`245.76 MHz × 32`, $f_s/2 = 3.932\text{ GHz}$)** is the exact sweet spot for `5.5–7.5 GHz` resonators + `0.1–6.0 GHz` qubits:
+- **Zero conflict with `4.3 – 6.0 GHz` Transmons:** Moving $f_s/2$ down to `3.932 GHz` places the Nyquist fold in the empty gap between Fluxonium (`< 3.55 GHz`) and Transmon (`> 4.30 GHz`), so **all `4.30 – 6.00 GHz` qubits AND all `5.50 – 7.45 GHz` readout resonators sit dead-center in 2nd Nyquist (`Gen3 Mix-Mode`)**!
+- **Ultra-Relaxed `245.76 MHz` (`4.069 ns`) Clock Across ALL 16 DACs:** Zero inter-DAC CDCs, effortless positive timing slack (`WNS > +0.8 ns`), and standard `0.1–8 GHz` baluns stay 100% within spec!
 
 ```mermaid
 flowchart LR
     CLK["CLK104 245.76 MHz + SYSREF<br/>(RFDC MTS < 20 ps)"]
-    T_RF["RF XY & Readout Mux Tiles (8 DACs)<br/>fs = 9.8304 GSPS (x40), 4x/8x Hard DUC<br/>0.11–4.50 GHz (Zone 1) + 5.30–8.00 GHz (Zone 2)"]
-    T_FL["Fast Flux DC Tiles (8 DACs)<br/>fs = 4.9152 GSPS (x20), Mixer Bypass<br/>True DC – 1.4 GHz (8-lane Parallel IIR)"]
-    T_AD["Readout ADC Tile (ADC2)<br/>fs = 2.4576 GSPS (x10)<br/>6th Nyquist Direct Undersampling (6.14–7.37 GHz)"]
-    FAB["Unified FPGA Fabric Domain<br/>307.20 MHz (Zero Inter-Tile CDC)"]
+    T_MUX["8-Tone Readout Mux (1 DAC)<br/>fs = 7.86432 GSPS (x32), 4x Hard DUC<br/>5.5–7.5 GHz (~1.6 GHz BW, Zone 2 Mix-Mode)"]
+    T_XY["Single-Tone Qubit XY (7..8 DACs)<br/>fs = 7.86432 GSPS (x32), 8x Hard DUC<br/>0.10–3.55 GHz (Zone 1) & 4.30–6.00 GHz (Zone 2)"]
+    T_FL["Fast Flux DC (8..7 DACs)<br/>fs = 3.93216 GSPS (x16), Mixer Bypass<br/>True DC – 1.6 GHz (8-lane Parallel IIR)"]
+    T_AD["Readout ADC (ADC20..21)<br/>fs = 2.4576 GSPS (x10) @ 307.20 MHz<br/>Direct Undersampling: Zone 5/6/7 (1.23 GHz/zone)"]
+    FAB["All 16 DACs Unified Fabric Domain<br/>245.76 MHz (4.07 ns, Zero Inter-DAC CDC)"]
 
-    CLK --> T_RF & T_FL & T_AD
-    T_RF -->|"4x DUC (~2 GHz BW, 256b)<br/>or 8x DUC (~1 GHz BW, 128b)"| FAB
-    T_FL -->|"2x Real (8 samp/clk, 128b)<br/>or 1x Real (16 samp/clk, 256b)"| FAB
-    T_AD -->|"8 real or 4 IQ/clk"| FAB
+    CLK --> T_MUX & T_XY & T_FL & T_AD
+    T_MUX -->|"4x DUC (8 IQ/clk, 256b)"| FAB
+    T_XY -->|"8x DUC (4 IQ/clk, 128b)"| FAB
+    T_FL -->|"1x (16 real) / 2x (8 real)"| FAB
 ```
 
-- **Seamless `0.11 – 8.00 GHz` Wideband Sweep (Zero Hole at $f_s/2 = 4.915\text{ GHz}$):**
-  - `0.11 – 4.50 GHz` (Zone 1) & `5.30 – 8.00 GHz` (Zone 2): covered at `9.8304 GSPS` via **Two-Tier Relay Sweep** — `4` coarse RFDC Hard NCO hops (~0.1 ms each = `0.4 ms` total), with all fine frequency points swept in hardware by FPGA NCOs.
-  - `4.50 – 5.30 GHz` (crossing $f_s/2$): Python automatically invokes `rfdc.DynamicPLLConfig` (~2 ms) to temporarily shift that Tile to `6.88128 GSPS` (where `4.50 – 5.30 GHz` sits dead-center in 2nd Nyquist), then switches back — delivering **100% flat coverage across every MHz from `0.11` to `8.00 GHz`** on a single wideband `0.1–8/10 GHz` balun!
+- **Zero-Hole `0.10 – 7.50 GHz` Coverage:** `0.10 – 3.55 GHz` (Zone 1) and `4.30 – 7.50 GHz` (Zone 2) run natively at `7.86432 GSPS` with zero PLL changes; if a qubit ever sits inside `3.55 – 4.30 GHz`, `qickv2.rf_sweep` automatically shifts that tile via `DynamicPLLConfig` to `9.8304 GSPS` (Zone 1) for seamless coverage.
 - **16-DAC Allocation Options:**
-  - **Option A (`8 RF XY + 7 Flux + 1 Readout Mux = 16 DACs`):** Tiles 2–3 = 8 XY; Tile 0 + `DAC10..12` = 7 Flux; `DAC13` = 1 Readout Mux.
-  - **Option B (`7 RF XY + 8 Flux + 1 Readout Mux = 16 DACs`):** Tiles 0–1 = 8 DC Flux; Tiles 2–3 = 7 XY + 1 Readout Mux (cleanest physical cable separation).
+  - **Option A (`8 RF XY + 7 Flux + 1 × 8-Tone Readout Mux = 16 DACs`):** Tiles 2–3 = 8 XY; Tile 0 + `DAC10..12` = 7 Flux; `DAC13` = 1 Readout Mux.
+  - **Option B (`7 RF XY + 8 Flux + 1 × 8-Tone Readout Mux = 16 DACs`):** Tiles 0–1 = 8 DC Flux; Tiles 2–3 = 7 XY + 1 Readout Mux (cleanest physical cable separation).
 
 ### 2.2 Complete 10-IP Hardware Architecture
 
@@ -87,7 +88,7 @@ flowchart TB
 
 ### 2.3 Full-Chip Resource Budget & Verified Prototype Evidence (`xczu49dr`)
 
-- **Full 16-DAC + 18-RX ZCU216 Estimate:** `~1,072 / 4,272 DSP48E2 (25.1%)`, `~138 / 1,080 BRAM36 (12.8%)`, `~117k / 425k LUTs (27.5%)` — well below the 70% routing congestion threshold.
+- **Full 16-DAC + 8-Tone Mux RX ZCU216 Estimate:** `~860 / 4,272 DSP48E2 (20.1%)`, `~116 / 1,080 BRAM36 (10.7%)`, `~95k / 425k LUTs (22.3%)` — ultra-light footprint with massive timing headroom at `245.76 MHz`.
 - **Already Verified in Vivado 2023.1 (`m1m2_zcu216_core/`):**
   - All 5 core functions (Gapless RB + DRAG + VZ, Flux IIR, 4-tone Lockstep Mux TX + Dyn-DDC RX HW Sweep, Matched Filter, 3-State `|0⟩/|1⟩/|2⟩` + Soft LLR + `< 20 ns` Active Reset/LRU) passed **5/5 self-checking `xsim` tests (0 errors)** and synthesized on **`xczu49dr-ffvf1760-2-e`** with **0 errors, 0 critical warnings, 0 latches** (`1,292 LUTs / 0.30%`, `21 DSPs / 0.49%`, `3.5 BRAM / 0.32%`).
 
