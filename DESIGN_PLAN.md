@@ -139,36 +139,50 @@ python/qick2/
     └── program.py            # Qick2Program (declare_gen, add_pulse, pulse, virtual_z, measure, if_state)
 ```
 
-### 3.2 User-Facing Python Experience (Clean, Familiar QICK Style)
+### 3.2 User-Facing Python Experience (100% Preserving QICK `class` / `_initialize` / `_body` Structure)
+
+All existing QICK experiment patterns (`class MyExp(Qick2Program)` with `_initialize(self, cfg)` and `_body(self, cfg)`) are **strictly preserved** across both Phase 1 (`tProc v2` backend) and Phase 2 (distributed `5× qctrl_local_seq` backend):
 
 ```python
 import qick2
 from qick import QickSoc
+from qick2.programs import Qick2Program  # Subclasses AveragerProgramV2 (Phase 1) / IR backend (Phase 2)
 
-# 1. Load QICK 2.0 bitstream — PYNQ auto-binds all QICK2 drivers from qick2_216.hwh!
+class ActiveResetRBProgram(Qick2Program):
+    def _initialize(self, cfg):
+        # Standard QICK-style channel & pulse declarations
+        self.declare_gen(ch=cfg["xy_ch"], nqz=2)
+        self.declare_gen(ch=cfg["flux_ch"], nqz=1)
+        self.declare_gen(ch=cfg["ro_mux_ch"], nqz=2)
+        self.declare_readout(ch=cfg["ro_ch"], length=cfg["ro_len"])
+
+        # QICK 2.0 native hardware extensions (single-bitstream, zero .bit re-flash!)
+        self.set_readout_mode(ch=cfg["ro_ch"], mode="state",
+                              weights=cfg["matched_w"], th_01=cfg["th01"], th_12=cfg["th12"])
+        self.set_flux_iir(ch=cfg["flux_ch"], poles=cfg["iir_poles"], dc_offset=cfg["dc_bias"])
+
+        self.add_gauss(ch=cfg["xy_ch"], name="pi_half", sigma=cfg["sigma"], length=cfg["len"], drag=cfg["beta"])
+        self.add_loop("shots", cfg["reps"])
+
+    def _body(self, cfg):
+        # Familiar QICK body syntax — Compiler automatically handles Virtual-Z folding,
+        # 0-cycle Gapless RB queuing, multi-sequencer partitioning, and <200 ns feedback!
+        self.pulse(ch=cfg["xy_ch"], name="pi_half", gapless=True)
+        self.virtual_z(ch=cfg["xy_ch"], phase=90.0)
+        self.pulse(ch=cfg["flux_ch"], name="cz_pulse", t="auto")
+
+        # Mid-circuit 3-state measurement + hardware |2> Leakage Reduction (<200 ns)
+        st = self.measure(gen_ch=cfg["ro_mux_ch"], ro_ch=cfg["ro_ch"])
+        with self.if_state(st, state=2):
+            self.pulse(ch=cfg["xy_ch"], name="ef_pi")
+
+# Load QICK 2.0 bitstream (PYNQ auto-binds all QICK2 drivers from qick2_216.hwh)
 soc = QickSoc("qick2_216.bit")
-
-# 2. Pre-calibration: Wideband 0.11–8.00 GHz zero-hole sweep (auto NCO + DynamicPLLConfig + HW Sweep)
-freqs, iq_spec = qick2.run_wideband_sweep(soc, f_start=0.11e9, f_stop=8.00e9, step=1e6)
-
-# 3. Single-Bitstream Readout Progression (zero .bit re-flashing!)
-soc.qrx_0.set_mode("raw")                          # Tap A: TOF alignment
-soc.qrx_0.set_mode("boxcar", delay=6, length=16)   # Tap B: Initial I/Q integration window
-soc.qrx_0.load_matched_weights(w_opt_iq)           # Tap B: Upgrade to Complex Matched Filter
-soc.qrx_0.set_3state_thresholds(th01, th12)        # Tap C: |0>, |1>, |2> Leakage + 4-bit Soft LLR
-
-# 4. Real-Time Flux Pre-distortion (lives in hardware, works under arbitrary dynamic branching!)
-soc.qflux_0.set_iir(poles=[(tau1, amp1), (tau2, amp2)], dc_offset=0.12)
-
-# 5. Phase 2 Experiment Script (Compiler auto-partitions across 5 Tile-Local Sequencers!)
-with prog.loop("shots", 1000):
-    prog.pulse("q0_xy", "pi_half", gapless=True)
-    prog.virtual_z("q0_xy", 90)
-    prog.cz_gate("q0_flux", "q1_flux", length_ns=40)
-    st = prog.measure("ro_mux", qubits=[0, 1])
-    with prog.if_state(st[0], 2):                  # < 200 ns hardware |2> Leakage Reduction!
-        prog.pulse("q0_xy", "ef_pi")
+prog = ActiveResetRBProgram(soc, reps=1000, final_delay=cfg["relax_delay"], cfg=cfg)
+iq_list = prog.acquire(soc, soft_avgs=1)
 ```
+
+*(Pre-calibration wideband sweeps `0.11–8.00 GHz` and lockstep Mux sweeps follow the exact same `class` / `_initialize` / `_body` pattern, with `qick2.rf_sweep` transparently handling coarse RFDC NCO hops and `DynamicPLLConfig` across $f_s/2$.)*
 
 ---
 
