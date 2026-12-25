@@ -15,6 +15,7 @@
 - [單元六（前沿架構設計）：面向未來 5 年的 Advanced Superconducting Qubit FPGA 系統與 IP 藍圖](./06_nextgen_superconducting_fpga_ip.md)
 - [單元七（真實實作規劃）：跳脫 QICK 框架的 10 顆核心自製 IP 藍圖](./07_custom_ip_architecture_plan.md)
 - [單元八（軟體與編譯器架構）：保留 QICK 風格的後端設計、多核編譯與 Gapless 長 RB 實現](./08_compiler_and_gapless_rb.md)
+- [實戰專案：M1 + M2 ZCU216 核心 RTL、Vivado 模擬波形與合成報告](./m1m2_zcu216_core/README.md)
 
 ---
 

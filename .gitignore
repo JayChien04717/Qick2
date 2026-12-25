@@ -1,5 +1,6 @@
-# Vivado simulation temporary artifacts
+# Vivado simulation & synthesis temporary artifacts
 sim_work/
+synth_work/
 *.log
 *.jou
 *.pb
