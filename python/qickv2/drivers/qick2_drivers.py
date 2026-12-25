@@ -76,13 +76,35 @@ class QrxMuxPipeline(SocIP):
         self.th_12 = int(th_12) & 0xFFFFFFFF
 
     def config_hw_sweep(self, f0_word, dfreq_word):
-        """Configure lockstep hardware frequency sweep NCO."""
+        """Configure lockstep hardware frequency sweep NCO (rising-edge reset)."""
         self.rx_f0 = int(f0_word) & 0xFFFFFFFF
         self.rx_dfreq = int(dfreq_word) & 0xFFFFFFFF
-        # Pulse sweep_reset bit [2]
-        cur = self.ctrl
-        self.ctrl = cur | (1 << 2)
-        self.ctrl = cur & ~(1 << 2)
+        cur = self.ctrl & ~((1 << 2) | (1 << 3))
+        self.ctrl = cur | (1 << 2)   # rising edge triggers 1-cycle sweep_reset pulse
+        self.ctrl = cur
+
+    def step_sweep(self):
+        """Trigger EXACTLY ONE hardware frequency step (edge-detected in RTL)."""
+        cur = self.ctrl & ~(1 << 3)
+        self.ctrl = cur | (1 << 3)   # rising edge triggers 1-cycle step_sweep pulse
+        self.ctrl = cur
+
+    def read_last_result(self):
+        """
+        Read atomic CDC-synchronized snapshot from the last readout shot.
+        Returns (i_val, q_val, state, soft_llr) with proper signed conversion.
+        """
+        def _s32(v):
+            v &= 0xFFFFFFFF
+            return v - 0x100000000 if (v & 0x80000000) else v
+
+        raw_i = _s32(self.last_i)
+        raw_q = _s32(self.last_q)
+        raw_st = int(self.last_stat) & 0xFF
+        state = raw_st & 0x03
+        llr_u = (raw_st >> 4) & 0x0F
+        soft_llr = llr_u - 16 if (llr_u & 0x8) else llr_u
+        return raw_i, raw_q, state, soft_llr
 
 
 class QtxFluxDrive(SocIP):

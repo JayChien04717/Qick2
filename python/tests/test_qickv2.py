@@ -44,8 +44,12 @@ class DemoExp(QickV2Program):
 
 assert hasattr(DemoExp, "_initialize") and hasattr(DemoExp, "_body")
 assert hasattr(DemoExp, "set_readout_mode") and hasattr(DemoExp, "set_flux_iir")
+import inspect
+sig = inspect.signature(QickV2Program.__init__)
+for arg in ("final_wait", "reps_innermost", "before_reps", "after_reps"):
+    assert arg in sig.parameters, f"Missing AveragerProgramV2 arg: {arg}"
 
-# 3. Verify qick2_drivers.py syntax & bindto tags (mock pynq on x86 host)
+# 3. Verify qick2_drivers.py syntax, bindto tags & new helpers (mock pynq on x86 host)
 fake_pynq = types.ModuleType("pynq")
 fake_pynq_overlay = types.ModuleType("pynq.overlay")
 fake_pynq_overlay.DefaultIP = object
@@ -59,6 +63,7 @@ assert QrxMuxPipeline.bindto == ['QICK2:QICK2:qick2_rx_pipeline:1.0']
 assert QtxFluxDrive.bindto   == ['QICK2:QICK2:qick2_flux_drive:1.0']
 assert QtxXyDrive.bindto     == ['QICK2:QICK2:qick2_xy_drive:1.0']
 assert QtxRoMuxSweep.bindto  == ['QICK2:QICK2:qick2_ro_mux:1.0']
+assert hasattr(QrxMuxPipeline, "step_sweep") and hasattr(QrxMuxPipeline, "read_last_result")
 
 assert "qick" not in sys.modules, "ERROR: upstream 'qick' leaked into sys.modules!"
 print("ALL qickv2 STANDALONE PYTHON TESTS PASSED! (0 dependency on upstream qick)")

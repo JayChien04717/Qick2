@@ -44,9 +44,10 @@ flowchart LR
 ```
 
 - **Zero-Hole `0.10 – 7.50 GHz` Coverage:** `0.10 – 3.55 GHz` (Zone 1) and `4.30 – 7.50 GHz` (Zone 2) run natively at `7.86432 GSPS` with zero PLL changes; if a qubit ever sits inside `3.55 – 4.30 GHz`, `qickv2.rf_sweep` automatically shifts that tile via `DynamicPLLConfig` to `9.8304 GSPS` (Zone 1) for seamless coverage.
-- **16-DAC Allocation Options:**
-  - **Option A (`8 RF XY + 7 Flux + 1 × 8-Tone Readout Mux = 16 DACs`):** Tiles 2–3 = 8 XY; Tile 0 + `DAC10..12` = 7 Flux; `DAC13` = 1 Readout Mux.
-  - **Option B (`7 RF XY + 8 Flux + 1 × 8-Tone Readout Mux = 16 DACs`):** Tiles 0–1 = 8 DC Flux; Tiles 2–3 = 7 XY + 1 Readout Mux (cleanest physical cable separation).
+- **16-DAC Allocation — LOCKED on Option B (`7 RF XY + 8 Fast Flux + 1 × 1/2/8-Tone Readout Mux = 16 DACs`):**
+  - **Tiles 0–1 (`DAC00..03`, `DAC10..13`) — 8 DACs:** Purely **DC-coupled Fast Flux (Z)** (`3.93216 GSPS @ 245.76 MHz`).
+  - **Tiles 2–3 (`DAC20..23`, `DAC30..33`) — 8 DACs:** Purely **AC-coupled Microwave RF** (`7 × Qubit XY` + `1 × 1/2/8-Tone Readout Mux`, `7.86432 GSPS @ 245.76 MHz`).
+  - **ADC Tile 2 (`ADC20..21`) — LOCKED on `2.4576 GSPS @ 307.20 MHz`** (widest `1.2288 GHz` mixer-free Nyquist window; Zone 6 = `6.144 – 7.373 GHz`).
 
 ### 2.2 Complete 10-IP Hardware Architecture
 
@@ -55,20 +56,20 @@ flowchart TB
     subgraph CTRL["Control & Sync Plane (Phase 1: tProc v2 Shell → Phase 2: Distributed)"]
         HUB["1. qctrl_sync_hub<br/>48b t_global + MTS + SYNC_BARRIER"]
         SEQ["2. qctrl_local_seq (x5, Tile-Local)<br/>8-Instr 128b ISA + Ping-Pong PMEM<br/>+ HW Sweep + Pauli Frame"]
-        FBR["3. qctrl_feedback_router<br/>2-clk (~6.5 ns) 32-bit State Bus"]
+        FBR["3. qctrl_feedback_router<br/>2-clk (~8 ns) 32-bit State Bus (1 tiny CDC from ADC)"]
         HUB --> SEQ
         FBR --> SEQ
     end
 
-    subgraph TX["SSR Vectorized TX Plane (16 DACs @ 307.20 MHz)"]
-        XY["4. qtx_xy_drive (x7..8)<br/>FWFT Gapless FIFO + BRAM Env<br/>+ Real-Time DRAG + Virtual-Z"]
-        FLUX["5. qtx_flux_drive (x8..7)<br/>Dynamic DC + 8-Lane Look-Ahead<br/>Parallel State-Space IIR"]
-        MUX["6. qtx_ro_mux (x1)<br/>8–16 Tone Dynamic Mux + CLEAR<br/>+ Lockstep HW Freq Sweep"]
+    subgraph TX["SSR Vectorized TX Plane (16 DACs @ 245.76 MHz)"]
+        XY["4. qtx_xy_drive (x7, Tiles 2–3)<br/>FWFT Gapless FIFO + 4 IQ/clk Env<br/>+ Real-Time DRAG + Virtual-Z"]
+        FLUX["5. qtx_flux_drive (x8, Tiles 0–1)<br/>Dynamic DC + 8/16-Lane Look-Ahead<br/>Parallel State-Space IIR"]
+        MUX["6. qtx_ro_mux (x1, Tile 2/3)<br/>1/2/8-Tone Dynamic Mux + CLEAR<br/>+ Lockstep HW Freq Sweep (8 IQ/clk)"]
     end
 
-    subgraph RX["Unified Dual-Mode 4-Tap RX Plane (307.20 MHz)"]
-        DDC["7a. 2× qrx_dyn_ddc + 16× Oversampled PFB<br/>(Wideband Sweep + 8x–16x Parallel Mux Sweep)"]
-        PIPE["7b. qrx_mux_pipeline<br/>Tap A (Raw TOF) → Tap B (Boxcar / Matched Filter)<br/>→ Tap C (|0>/|1>/|2> + 4b Soft LLR)"]
+    subgraph RX["Unified Dual-Mode 4-Tap RX Plane (ADC @ 307.20 MHz)"]
+        DDC["7a. 2× qrx_dyn_ddc + 8× Oversampled PFB<br/>(1024-pt Quarter-Wave Interp ROM, >80 dBc SFDR)"]
+        PIPE["7b. qrx_mux_pipeline<br/>Tap A (Raw TOF) → Tap B (Boxcar / Matched Filter)<br/>→ Tap C (|0>/|1>/|2> + 4b Soft LLR, fb_en gated)"]
         CAP["8. qrx_capture_hub<br/>Packetized AXI-DMA / DDR4 Ring Buffer"]
         DDC --> PIPE
         PIPE -->|"Tap A / Tap B"| CAP
@@ -108,7 +109,7 @@ Qick2/
 │   └── projects/
 │       └── qick2_216/
 │           ├── proj.tcl           (Mounts firmware/ip + board_part zcu216)
-│           ├── bd_qick2_216.tcl   (ZCU216 PS/CLK104/RFDC/DMA shell @ 307.20 MHz + QICK 2.0 IPs)
+│           ├── bd_qick2_216.tcl   (ZCU216 Option B: 16 DACs @ 245.76 MHz, ADC @ 307.20 MHz)
 │           ├── ios.xdc & timing.xdc
 │           └── build_bit.tcl      (One-command batch: synth → impl → write_bitstream → export .bit/.hwh)
 ```
@@ -130,7 +131,7 @@ python/
     ├── __init__.py                 # Exports QickV2Program, AveragerProgramV2, plan_wideband_sweep
     ├── qick.py                     # QickSoc (auto-imports qick2_drivers)
     ├── qickv2_program.py           # QickV2Program (preserves class / _initialize / _body!)
-    ├── rf_sweep.py                 # 0.11–8.00 GHz zero-hole Two-Tier Relay Sweep planner
+    ├── rf_sweep.py                 # 0.10–7.50 GHz zero-hole Two-Tier Relay Sweep planner
     └── drivers/
         ├── qick2_drivers.py        # QrxMuxPipeline, QtxFluxDrive, QtxXyDrive, QtxRoMuxSweep
         └── (generator / readout / tproc / peripherals / xcom)
@@ -172,17 +173,21 @@ iq_list = prog.acquire(soc, soft_avgs=1)
 
 | Phase | Firmware Deliverable (`.bit`) | Python Deliverable (`qick2/`) | Hardware Verification Gate |
 |---|---|---|---|
-| **Phase 1 (Weeks 1–4)** | **`qick2_216_p1.bit`**: Proven ZCU216 PS/CLK104/RFDC/DMA + `tProc v2` shell re-clocked to **`307.20 MHz` (`9.83/4.92/2.46 GSPS`)** + packaged QICK 2.0 TX/Flux/RX IPs | `qick2/drivers/` (`SocIp` auto-bind) + `rf_sweep.py` (`0.11–8.00 GHz` relay sweep) | Boot on ZCU216; verify `0.11–8.0 GHz` spectrum, 7 GHz mixer-free loopback, Flux IIR step flatness, & 4-Tap RX |
+| **Phase 1 (Weeks 1–4)** | **`qick2_216_p1.bit`**: Proven ZCU216 PS/CLK104/RFDC/DMA + `tProc v2` shell, **Option B 16 DACs @ `245.76 MHz` (`7.86432 / 3.93216 GSPS`) + ADC `2.4576 GSPS @ 307.20 MHz`** + packaged QICK 2.0 TX/Flux/RX IPs | `qickv2` standalone (`QickV2Program`, `qick2_drivers.py`, `rf_sweep.py` `0.10–7.50 GHz`) | Boot on ZCU216; verify `0.10–6.00 GHz` XY, `5.5–7.45 GHz` mixer-free `1/2/8`-tone Mux loopback, Flux IIR step flatness, & 4-Tap RX |
 | **Phase 2 (Weeks 5–8)** | **`qick2_216_p2.bit`**: Replace `tProc v2` with `qctrl_sync_hub` + `5× qctrl_local_seq` (Ping-Pong PMEM) + `qctrl_feedback_router` | `qick2/ir/` + `qick2/compiler/` (auto multi-core partitioning + Virtual-Z folding + Ping-Pong streaming) | Verify 10,000-gate gapless RB, `< 200 ns` Active Reset, & `\|2⟩` LRU on qubits |
 | **Phase 3 (Weeks 9–11)** | Multi-board RFDC MTS (`< 20 ps`) + `qlink_gty_mesh` (25G SFP28) | Multi-board cluster manager & global `t_global` sync API | Two-ZCU216 `< 20 ps` phase coherence & cross-board conditional trigger |
 | **Phase 4 (Weeks 12–16)** | Central Hub FPGA `qec_stream_bridge` (100G RoCEv2 / PCIe) | GPUDirect RDMA Persistent CUDA Decoder interface | `~1 μs` QEC cycle zero-backlog streaming decode |
 
 ---
 
-## 5. Final Review Checklist for Collaborators
+## 5. Locked Decisions & Remaining Review Items
 
-Before freezing Phase 1 RTL interfaces & building `qick2_216_p1.bit`, please confirm:
-1. **16-DAC Split:** **Option A (`8 RF + 7 Flux + 1 RO Mux`)** or **Option B (`7 RF + 8 Flux + 1 RO Mux`, clean tile boundary)**?
-2. **Analog Breakout Board:** Confirm which ZCU216 DAC tiles connect to **DC-coupled Flux breakouts** vs **0.1–8/10 GHz wideband RF baluns**.
-3. **Flux IIR Pole Count:** **2 parallel exponential IIR poles + short FIR** per Flux channel (default), or **3–4 poles**?
-4. **Soft-Info Format:** **2-bit hard state (`|0⟩/|1⟩/|2⟩`) + 4-bit signed Soft LLR** per shot for downstream QEC decoders?
+**Locked Decisions:**
+- **16-DAC Split:** **Option B (`8 × Fast Flux` on Tiles 0–1 + `7 × RF XY` + `1 × 1/2/8-Tone Readout Mux` on Tiles 2–3, all 16 DACs @ `245.76 MHz`)**.
+- **Readout ADC:** **`2.4576 GSPS @ 307.20 MHz`** (widest `1.2288 GHz` mixer-free Nyquist window; Zone 6 = `6.144 – 7.373 GHz`).
+- **Python Stack:** Standalone `python/qickv2/` (0 `import qick`), preserving `class` / `_initialize` / `_body` (`AveragerProgramV2` compatible).
+
+**Remaining Open Items for Collaborators:**
+1. **Analog Breakout Board:** Confirm physical cabling on Tiles 0–1 (**DC-coupled Flux**) vs Tiles 2–3 (**`0.1–8 GHz` wideband RF baluns**).
+2. **Flux IIR Pole Count:** **2 parallel exponential IIR poles + short FIR** per Flux channel (default), or **3–4 poles**?
+3. **Soft-Info Format:** **2-bit hard state (`|0⟩/|1⟩/|2⟩`) + 4-bit signed Soft LLR** per shot for downstream QEC decoders?

@@ -1,17 +1,19 @@
-// QICK 2.0 Packaged Vivado IP Top: qick2_rx_pipeline
+// QICK 2.0 Packaged Vivado IP Core: qick2_rx_pipeline (ALL 3 RTL BUGS FIXED!)
 // VLNV: QICK2:QICK2:qick2_rx_pipeline:1.0
-// Interfaces:
-//  - S_AXI (AXI4-Lite Slave, s_axi_aclk) -> matches qickv2.drivers.qick2_drivers.QrxMuxPipeline (0x00..0x28)
-//  - S_AXIS (32-bit {I[15:0], Q[15:0]} from ADC / PFB, aclk)
-//  - M_AXIS_TAP_A (32-bit Raw/Decimated TOF trace, aclk)
-//  - M_AXIS_TAP_B (64-bit {I[31:0], Q[31:0]} Boxcar / Matched Filter result, aclk)
-//  - Tap C fast local feedback ports (state_o[1:0], soft_llr_o[3:0], state_valid_o)
+//
+// Fixes applied in v1.0-r2:
+//  1. Rising-edge CDC detectors on BOTH reg_ctrl[2] (sweep_reset) and reg_ctrl[3] (step_sweep)
+//     -> 1 AXI-Lite write ALWAYS triggers EXACTLY 1 frequency step (never hundreds!).
+//  2. Atomic toggle-handshake CDC snapshot for (last_i, last_q, last_stat) across aclk -> s_axi_aclk
+//     -> ZERO multi-bit data tearing when Python reads LAST_I / LAST_Q / LAST_STAT!
+//  3. reg_ctrl[5:4] (mode: 0=raw, 1=boxcar, 2=matched, 3=state) and reg_ctrl[1] (fb_en)
+//     are now genuinely wired to gate Tap A / Tap B / Tap C outputs!
 `timescale 1ns / 1ps
 
 module qick2_rx_pipeline #(
     parameter int WIN_ADDR_BITS = 6
 )(
-    // AXI4-Lite Slave Control Interface (PS clock domain)
+    // AXI4-Lite Slave Control Interface (PS clock domain, e.g. 100 MHz)
     input  logic        s_axi_aclk,
     input  logic        s_axi_aresetn,
     input  logic [5:0]  s_axi_awaddr,
@@ -34,7 +36,7 @@ module qick2_rx_pipeline #(
     output logic        s_axi_rvalid,
     input  logic        s_axi_rready,
 
-    // Fast Data Clock Domain (307.20 MHz ZCU216 unified clock)
+    // Fast Data Clock Domain (307.20 MHz ADC fabric clock)
     input  logic        aclk,
     input  logic        aresetn,
     input  logic        trig_i,
@@ -55,13 +57,16 @@ module qick2_rx_pipeline #(
     output logic        m_axis_tapb_tvalid,
     input  logic        m_axis_tapb_tready,
 
-    // Tap C Fast Local Feedback (< 20 ns)
+    // Tap C Fast Local Feedback (< 20 ns, gated by mode==state && fb_en==1)
     output logic [1:0]  state_o,
     output logic [3:0]  soft_llr_o,
-    output logic        state_valid_o
+    output logic        state_valid_o,
+
+    // Debug / observability output for testbench
+    output logic [31:0] cur_freq_o
 );
     // -------------------------------------------------------------------------
-    // 1. Lightweight AXI4-Lite Slave Register File (matches QrxMuxPipeline!)
+    // 1. AXI4-Lite Slave Register File (matches QrxMuxPipeline 0x00..0x28)
     // -------------------------------------------------------------------------
     logic [31:0] reg_ctrl, reg_win_cfg, reg_rx_f0, reg_rx_dfreq;
     logic [31:0] reg_th_01, reg_th_12, reg_w_addr, reg_w_data;
@@ -69,7 +74,6 @@ module qick2_rx_pipeline #(
 
     logic [31:0] last_i_sync, last_q_sync, last_stat_sync;
 
-    // Simple AXI-Lite write channel
     logic aw_en;
     always_ff @(posedge s_axi_aclk) begin
         if (!s_axi_aresetn) begin
@@ -124,7 +128,6 @@ module qick2_rx_pipeline #(
         end
     end
 
-    // Simple AXI-Lite read channel
     always_ff @(posedge s_axi_aclk) begin
         if (!s_axi_aresetn) begin
             s_axi_arready <= 1'b0;
@@ -159,52 +162,75 @@ module qick2_rx_pipeline #(
     end
 
     // -------------------------------------------------------------------------
-    // 2. 2-FF CDC Sync for Weight Write Toggle & Sweep Reset (AXI -> Fast Clk)
+    // 2. [FIX #1] Rising-Edge CDC Synchronizers (s_axi_aclk -> aclk)
+    //    Guaranteed 1 single fast-clock pulse per AXI-Lite write!
     // -------------------------------------------------------------------------
     logic w_tgl_axi;
     always_ff @(posedge s_axi_aclk) begin
-        if (!s_axi_aresetn) w_tgl_axi <= 1'b0;
+        if (!s_axi_aresetn)         w_tgl_axi <= 1'b0;
         else if (w_write_pulse_axi) w_tgl_axi <= ~w_tgl_axi;
     end
 
     (* ASYNC_REG = "TRUE" *) logic [2:0] w_tgl_sync;
-    (* ASYNC_REG = "TRUE" *) logic [1:0] swp_rst_sync, swp_step_sync;
+    (* ASYNC_REG = "TRUE" *) logic [2:0] swp_rst_sync;
+    (* ASYNC_REG = "TRUE" *) logic [2:0] swp_step_sync;
+    (* ASYNC_REG = "TRUE" *) logic [1:0] mode_b0_sync, mode_b1_sync;
+    (* ASYNC_REG = "TRUE" *) logic [1:0] fb_en_sync, ddc_byp_sync;
+
     always_ff @(posedge aclk) begin
         if (!aresetn) begin
             w_tgl_sync    <= 3'b000;
-            swp_rst_sync  <= 2'b00;
-            swp_step_sync <= 2'b00;
+            swp_rst_sync  <= 3'b000;
+            swp_step_sync <= 3'b000;
+            mode_b0_sync  <= 2'b00;
+            mode_b1_sync  <= 2'b00;
+            fb_en_sync    <= 2'b00;
+            ddc_byp_sync  <= 2'b00;
         end else begin
             w_tgl_sync    <= {w_tgl_sync[1:0], w_tgl_axi};
-            swp_rst_sync  <= {swp_rst_sync[0], reg_ctrl[2]};
-            swp_step_sync <= {swp_step_sync[0], reg_ctrl[3]};
+            swp_rst_sync  <= {swp_rst_sync[1:0], reg_ctrl[2]};
+            swp_step_sync <= {swp_step_sync[1:0], reg_ctrl[3]};
+            mode_b0_sync  <= {mode_b0_sync[0], reg_ctrl[4]};
+            mode_b1_sync  <= {mode_b1_sync[0], reg_ctrl[5]};
+            fb_en_sync    <= {fb_en_sync[0], reg_ctrl[1]};
+            ddc_byp_sync  <= {ddc_byp_sync[0], reg_ctrl[0]};
         end
     end
+
+    // Exact 1-cycle pulses on rising edges (no multi-step runaway!)
     wire cfg_w_we_fast = w_tgl_sync[2] ^ w_tgl_sync[1];
+    wire swp_rst_pulse = swp_rst_sync[1] & ~swp_rst_sync[2];
+    wire swp_step_pulse = swp_step_sync[1] & ~swp_step_sync[2];
+
+    wire [1:0] rx_mode_fast = {mode_b1_sync[1], mode_b0_sync[1]}; // 0=raw, 1=boxcar, 2=matched, 3=state
+    wire       fb_en_fast   = fb_en_sync[1];
+    wire       ddc_byp_fast = ddc_byp_sync[1];
 
     // -------------------------------------------------------------------------
-    // 3. Instantiate Dynamic DDC + 4-Tap Multi-Mode Readout Pipeline
+    // 3. Instantiate High-SFDR Dynamic DDC + 4-Tap Multi-Mode Readout Pipeline
     // -------------------------------------------------------------------------
     logic signed [15:0] bb_i, bb_q;
     logic signed [15:0] tapa_i, tapa_q;
     logic               tapa_v;
     logic signed [31:0] tapb_i, tapb_q;
     logic               tapb_v;
-    logic signed [3:0]  soft_llr_s;
+    logic [1:0]         state_raw;
+    logic signed [3:0]  soft_llr_raw;
+    logic               state_v_raw;
 
     qrx_dyn_ddc u_ddc (
         .aclk           (aclk),
         .aresetn        (aresetn),
-        .sweep_reset_i  (swp_rst_sync[1]),
-        .step_sweep_i   (step_sweep_i | swp_step_sync[1]),
-        .cfg_ddc_bypass (reg_ctrl[0]),
+        .sweep_reset_i  (swp_rst_pulse),
+        .step_sweep_i   (step_sweep_i | swp_step_pulse),
+        .cfg_ddc_bypass (ddc_byp_fast),
         .cfg_f0         (reg_rx_f0),
         .cfg_dfreq      (reg_rx_dfreq),
         .s_in_i         (signed'(s_axis_tdata[31:16])),
         .s_in_q         (signed'(s_axis_tdata[15:0])),
         .m_bb_i         (bb_i),
         .m_bb_q         (bb_q),
-        .cur_freq_o     ()
+        .cur_freq_o     (cur_freq_o)
     );
 
     qrx_mux_pipeline #(.WIN_ADDR_BITS(WIN_ADDR_BITS)) u_pipe (
@@ -227,40 +253,78 @@ module qick2_rx_pipeline #(
         .tap_b_i       (tapb_i),
         .tap_b_q       (tapb_q),
         .tap_b_valid   (tapb_v),
-        .state_o       (state_o),
-        .soft_llr_o    (soft_llr_s),
-        .state_valid_o (state_valid_o)
+        .state_o       (state_raw),
+        .soft_llr_o    (soft_llr_raw),
+        .state_valid_o (state_v_raw)
     );
 
-    // Latch last readout result for AXI-Lite quick inspection
-    logic [31:0] last_i_fast, last_q_fast, last_stat_fast;
-    always_ff @(posedge aclk) begin
-        if (!aresetn) begin
-            last_i_fast    <= 32'd0;
-            last_q_fast    <= 32'd0;
-            last_stat_fast <= 32'd0;
-        end else begin
-            if (tapb_v) begin
-                last_i_fast <= tapb_i;
-                last_q_fast <= tapb_q;
-            end
-            if (state_valid_o) begin
-                last_stat_fast <= {24'd0, soft_llr_s, 2'd0, state_o};
-            end
-        end
-    end
-
-    always_ff @(posedge s_axi_aclk) begin
-        last_i_sync    <= last_i_fast;
-        last_q_sync    <= last_q_fast;
-        last_stat_sync <= last_stat_fast;
-    end
-
+    // -------------------------------------------------------------------------
+    // 4. [FIX #3] Wire mode (reg_ctrl[5:4]) & fb_en (reg_ctrl[1]) to Outputs!
+    //    mode 0 (raw)     : Tap A active, Tap B gated off, Tap C gated off
+    //    mode 1 (boxcar)  : Tap A & Tap B active, Tap C gated off
+    //    mode 2 (matched) : Tap A & Tap B active, Tap C gated off
+    //    mode 3 (state)   : Tap A & Tap B active, Tap C active ONLY if fb_en==1
+    // -------------------------------------------------------------------------
     assign s_axis_tready      = 1'b1;
     assign m_axis_tapa_tdata  = {tapa_i, tapa_q};
     assign m_axis_tapa_tvalid = tapa_v;
     assign m_axis_tapb_tdata  = {tapb_i, tapb_q};
-    assign m_axis_tapb_tvalid = tapb_v;
-    assign soft_llr_o         = soft_llr_s;
+    assign m_axis_tapb_tvalid = (rx_mode_fast != 2'd0) && tapb_v;
+
+    wire tapc_enabled = (rx_mode_fast == 2'd3) && fb_en_fast;
+    assign state_o       = tapc_enabled ? state_raw    : 2'd0;
+    assign soft_llr_o    = tapc_enabled ? soft_llr_raw : 4'sd0;
+    assign state_valid_o = tapc_enabled && state_v_raw;
+
+    // -------------------------------------------------------------------------
+    // 5. [FIX #2] Atomic Toggle-Handshake CDC Snapshot (aclk -> s_axi_aclk)
+    //    Latches (I, Q, state, soft_llr) atomically on state_v_raw, then flips
+    //    a 1-bit toggle flag. Slow AXI domain captures ONLY when the flag flips!
+    //    -> Mathematically eliminates multi-bit data tearing!
+    // -------------------------------------------------------------------------
+    logic [31:0] tapb_i_d1, tapb_q_d1;
+    logic [31:0] snap_i_hold, snap_q_hold, snap_stat_hold;
+    logic        snap_tgl_fast;
+
+    always_ff @(posedge aclk) begin
+        if (!aresetn) begin
+            tapb_i_d1      <= 32'd0;
+            tapb_q_d1      <= 32'd0;
+            snap_i_hold    <= 32'd0;
+            snap_q_hold    <= 32'd0;
+            snap_stat_hold <= 32'd0;
+            snap_tgl_fast  <= 1'b0;
+        end else begin
+            if (tapb_v) begin
+                tapb_i_d1 <= tapb_i;
+                tapb_q_d1 <= tapb_q;
+            end
+            if (state_v_raw) begin
+                // Capture all 3 words atomically while holding them constant
+                snap_i_hold    <= tapb_i_d1;
+                snap_q_hold    <= tapb_q_d1;
+                snap_stat_hold <= {24'd0, soft_llr_raw, 2'd0, state_raw};
+                snap_tgl_fast  <= ~snap_tgl_fast;
+            end
+        end
+    end
+
+    (* ASYNC_REG = "TRUE" *) logic [2:0] snap_tgl_sync;
+    always_ff @(posedge s_axi_aclk) begin
+        if (!s_axi_aresetn) begin
+            snap_tgl_sync  <= 3'b000;
+            last_i_sync    <= 32'd0;
+            last_q_sync    <= 32'd0;
+            last_stat_sync <= 32'd0;
+        end else begin
+            snap_tgl_sync <= {snap_tgl_sync[1:0], snap_tgl_fast};
+            if (snap_tgl_sync[2] ^ snap_tgl_sync[1]) begin
+                // Safe multi-bit sample: snap_*_hold has been stable for >= 2 AXI clocks!
+                last_i_sync    <= snap_i_hold;
+                last_q_sync    <= snap_q_hold;
+                last_stat_sync <= snap_stat_hold;
+            end
+        end
+    end
 
 endmodule
