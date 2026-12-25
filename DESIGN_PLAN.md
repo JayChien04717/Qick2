@@ -2,7 +2,7 @@
 
 **Status:** Finalized Architecture Specification for Peer Review  
 **Target Hardware:** AMD/Xilinx ZCU216 (`xczu49dr-ffvf1760-2-e`, Gen 3 RFSoC)  
-**Toolchain:** Vivado 2023.1 + PYNQ + Standalone `qick2` Python Package (Zero Edits to Upstream `qick_lib`)  
+**Toolchain:** Vivado 2023.1 + PYNQ + Standalone `qickv2` Python Package (Direct Fork/Copy — Zero `import qick` Dependency)  
 
 ---
 
@@ -16,7 +16,7 @@
 | **Readout Modes (Single `.bit`)** | **Dual-Mode RX** (`2× Wideband Dyn-DDC` + `8–16× 2x-Oversampled PFB` with **Lockstep HW Frequency Sweep**) $\rightarrow$ **4-Tap Pipeline**: `Tap A` (Raw TOF) $\rightarrow$ `Tap B` (Boxcar / Complex Matched Filter) $\rightarrow$ `Tap C` (`\|0⟩/\|1⟩/\|2⟩` Leakage + 4-bit Soft LLR + `< 20 ns` local feedback) $\rightarrow$ `Tap D` (QEC Syndrome) |
 | **Pulse & RB Capabilities** | **0-Cycle Gapless** FWFT Command FIFOs, BRAM envelopes, real-time **DRAG**, hardware **Virtual-Z**, **Look-Ahead Parallel IIR** Flux pre-distortion, and **Ping-Pong PMEM** for 10,000+ gate RB |
 | **Multi-Board & QEC Path** | `< 20 ps` RFDC MTS + 25G SFP28/GTY fixed-latency mesh + 100G RoCEv2 / PCIe **GPUDirect RDMA** $\rightarrow$ Persistent CUDA QEC Decoder |
-| **Python Compatibility** | **Standalone `qick2/` plugin package** (0 edits to upstream `qick_lib`), auto-bound via PYNQ `.hwh` `bindto`, preserving QICK-style experiment syntax |
+| **Python Compatibility** | **Fully standalone `qickv2/` package** (direct copy with zero `import qick`), auto-bound via PYNQ `.hwh` `bindto`, 100% preserving QICK `class / _initialize / _body` structure |
 
 ---
 
@@ -114,43 +114,34 @@ Qick2/
 
 ---
 
-## 3. Part B — Complete Python Solution (`qick2/` Standalone Package)
+## 3. Part B — Complete Python Solution (`python/qickv2/` Standalone Package)
 
-**Golden Rule: Zero Modifications to Upstream `qick_lib`!**  
-`qick2` sits alongside `qick_lib` as an independent Python package that inherits from `qick.ip.SocIp`. Importing `qick2` automatically registers all QICK 2.0 drivers via PYNQ `.hwh` `bindto` auto-discovery, keeping stock `qick_216.bit` 100% intact.
+**Golden Rule: Completely Self-Contained `qickv2/` — Zero `import qick`!**  
+`python/qickv2/` is a clean, independent copy of QICK's Python stack with all internal imports rewritten to `qickv2` (verified 0 top-level `qick` leaks via AST check) and all QICK 2.0 hardware drivers integrated directly in `qickv2/drivers/qick2_drivers.py`.
 
-### 3.1 Package Structure (`Qick2/python/qick2/`)
+### 3.1 Implemented Package Structure (`python/qickv2/`)
 
 ```text
-python/qick2/
-├── __init__.py               # Registers all QICK2 SocIp drivers with PYNQ on import
-├── drivers/                  # Layer 4: Thin HAL (auto-bound via .hwh VLNV)
-│   ├── xy_drive.py           # bindto = ['QICK2:QICK2:qtx_xy_drive:1.0']
-│   ├── flux_drive.py         # set_iir(poles, dc_offset)
-│   ├── ro_mux.py             # config_tones(), config_hw_sweep(f0, dfreq)
-│   └── rx_pipeline.py        # set_mode('raw'|'boxcar'|'matched'|'state'), load_weights(), set_thresholds()
-├── rf_sweep.py               # Automatic 0.11–8.00 GHz Two-Tier Relay Sweep (NCO + DynamicPLLConfig + HW Sweep)
-├── ir/                       # Layer 2 (Phase 2): Hardware-Agnostic Timeline IR
-│   ├── timeline.py           # Virtual-Z folding, gapless clock-grid validator
-│   └── partitioner.py        # Auto-splits single user script across 5 qctrl_local_seq + auto SYNC_BARRIER
-├── compiler/                 # Layer 3 (Phase 2): 128-bit Binary Assembler + Ping-Pong DMA chunker
-│   └── assembler.py
-└── programs/                 # Layer 1: QICK-Compatible User Experiment API
-    └── program.py            # Qick2Program (declare_gen, add_pulse, pulse, virtual_z, measure, if_state)
+python/
+├── pyproject.toml                  # pip install -e . (standalone qickv2)
+├── tests/test_qickv2.py            # Verified standalone unit test (0 qick dependency)
+└── qickv2/
+    ├── __init__.py                 # Exports QickV2Program, AveragerProgramV2, plan_wideband_sweep
+    ├── qick.py                     # QickSoc (auto-imports qick2_drivers)
+    ├── qickv2_program.py           # QickV2Program (preserves class / _initialize / _body!)
+    ├── rf_sweep.py                 # 0.11–8.00 GHz zero-hole Two-Tier Relay Sweep planner
+    └── drivers/
+        ├── qick2_drivers.py        # QrxMuxPipeline, QtxFluxDrive, QtxXyDrive, QtxRoMuxSweep
+        └── (generator / readout / tproc / peripherals / xcom)
 ```
 
 ### 3.2 User-Facing Python Experience (100% Preserving QICK `class` / `_initialize` / `_body` Structure)
 
-All existing QICK experiment patterns (`class MyExp(Qick2Program)` with `_initialize(self, cfg)` and `_body(self, cfg)`) are **strictly preserved** across both Phase 1 (`tProc v2` backend) and Phase 2 (distributed `5× qctrl_local_seq` backend):
-
 ```python
-import qick2
-from qick import QickSoc
-from qick2.programs import Qick2Program  # Subclasses AveragerProgramV2 (Phase 1) / IR backend (Phase 2)
+from qickv2 import QickSoc, QickV2Program, plan_wideband_sweep
 
-class ActiveResetRBProgram(Qick2Program):
+class ActiveResetRBProgram(QickV2Program):
     def _initialize(self, cfg):
-        # Standard QICK-style channel & pulse declarations
         self.declare_gen(ch=cfg["xy_ch"], nqz=2)
         self.declare_gen(ch=cfg["flux_ch"], nqz=1)
         self.declare_gen(ch=cfg["ro_mux_ch"], nqz=2)
@@ -158,31 +149,21 @@ class ActiveResetRBProgram(Qick2Program):
 
         # QICK 2.0 native hardware extensions (single-bitstream, zero .bit re-flash!)
         self.set_readout_mode(ch=cfg["ro_ch"], mode="state",
-                              weights=cfg["matched_w"], th_01=cfg["th01"], th_12=cfg["th12"])
-        self.set_flux_iir(ch=cfg["flux_ch"], poles=cfg["iir_poles"], dc_offset=cfg["dc_bias"])
+                              weights=cfg["matched_w"], th_01=cfg["th01"], th_12=cfg["th12"], fb_en=True)
+        self.set_flux_iir(ch=cfg["flux_ch"], tau_cycles=8.0, amp=0.40, dc_offset=500)
 
-        self.add_gauss(ch=cfg["xy_ch"], name="pi_half", sigma=cfg["sigma"], length=cfg["len"], drag=cfg["beta"])
+        self.add_gauss(ch=cfg["xy_ch"], name="pi_half", sigma=cfg["sigma"], length=cfg["len"])
         self.add_loop("shots", cfg["reps"])
 
     def _body(self, cfg):
-        # Familiar QICK body syntax — Compiler automatically handles Virtual-Z folding,
-        # 0-cycle Gapless RB queuing, multi-sequencer partitioning, and <200 ns feedback!
-        self.pulse(ch=cfg["xy_ch"], name="pi_half", gapless=True)
-        self.virtual_z(ch=cfg["xy_ch"], phase=90.0)
-        self.pulse(ch=cfg["flux_ch"], name="cz_pulse", t="auto")
+        self.pulse(ch=cfg["xy_ch"], name="pi_half", t=0)
+        self.pulse(ch=cfg["ro_mux_ch"], name="ro_pulse", t="auto")
+        self.trigger(ros=[cfg["ro_ch"]], t=0)
 
-        # Mid-circuit 3-state measurement + hardware |2> Leakage Reduction (<200 ns)
-        st = self.measure(gen_ch=cfg["ro_mux_ch"], ro_ch=cfg["ro_ch"])
-        with self.if_state(st, state=2):
-            self.pulse(ch=cfg["xy_ch"], name="ef_pi")
-
-# Load QICK 2.0 bitstream (PYNQ auto-binds all QICK2 drivers from qick2_216.hwh)
 soc = QickSoc("qick2_216.bit")
 prog = ActiveResetRBProgram(soc, reps=1000, final_delay=cfg["relax_delay"], cfg=cfg)
 iq_list = prog.acquire(soc, soft_avgs=1)
 ```
-
-*(Pre-calibration wideband sweeps `0.11–8.00 GHz` and lockstep Mux sweeps follow the exact same `class` / `_initialize` / `_body` pattern, with `qick2.rf_sweep` transparently handling coarse RFDC NCO hops and `DynamicPLLConfig` across $f_s/2$.)*
 
 ---
 

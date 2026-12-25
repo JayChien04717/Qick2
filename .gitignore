@@ -6,3 +6,8 @@ synth_work/
 *.pb
 *.wdb
 xsim.dir/
+
+# Python cache
+__pycache__/
+*.pyc
+*.egg-info/
