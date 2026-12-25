@@ -142,40 +142,65 @@ module qtx_gapless_xy #(
     end
 
     // -------------------------------------------------------------------------
-    // 4. Stage 1: Envelope BRAM Read + Real-Time DRAG Differentiator
+    // 4. Stage 1 & 1b: Envelope BRAM Read + Output Register (DOA_REG for 400 MHz!)
     // -------------------------------------------------------------------------
     logic               s1_active;
-    logic signed [15:0] s1_env_cur, s1_env_prev;
+    logic signed [15:0] s1_env_raw;
     logic signed [15:0] s1_gain;
     logic [15:0]        s1_phase;
     logic signed [7:0]  s1_drag_beta;
     logic               s1_drag_en;
     logic               s1_first_sample;
 
+    logic               s1b_active;
+    logic signed [15:0] s1b_env_cur, s1b_env_prev;
+    logic signed [15:0] s1b_gain;
+    logic [15:0]        s1b_phase;
+    logic signed [7:0]  s1b_drag_beta;
+    logic               s1b_drag_en;
+    logic               s1b_first_sample;
+
     always_ff @(posedge aclk) begin
         if (!aresetn) begin
-            s1_active       <= 1'b0;
-            s1_env_cur      <= 16'sd0;
-            s1_env_prev     <= 16'sd0;
-            s1_gain         <= 16'sd0;
-            s1_phase        <= 16'd0;
-            s1_drag_beta    <= 8'sd0;
-            s1_drag_en      <= 1'b0;
-            s1_first_sample <= 1'b0;
+            s1_active        <= 1'b0;
+            s1_env_raw       <= 16'sd0;
+            s1_gain          <= 16'sd0;
+            s1_phase         <= 16'd0;
+            s1_drag_beta     <= 8'sd0;
+            s1_drag_en       <= 1'b0;
+            s1_first_sample  <= 1'b0;
+            s1b_active       <= 1'b0;
+            s1b_env_cur      <= 16'sd0;
+            s1b_env_prev     <= 16'sd0;
+            s1b_gain         <= 16'sd0;
+            s1b_phase        <= 16'd0;
+            s1b_drag_beta    <= 8'sd0;
+            s1b_drag_en      <= 1'b0;
+            s1b_first_sample <= 1'b0;
         end else begin
+            // Stage 1: BRAM array read
             s1_active       <= s0_active;
-            s1_env_cur      <= env_mem[s0_env_ptr];
-            s1_env_prev     <= (s0_active && !s0_first_sample) ? s1_env_cur : 16'sd0;
+            s1_env_raw      <= env_mem[s0_env_ptr];
             s1_gain         <= s0_gain;
             s1_phase        <= s0_phase;
             s1_drag_beta    <= s0_drag_beta;
             s1_drag_en      <= s0_drag_en;
             s1_first_sample <= s0_first_sample;
+
+            // Stage 1b: BRAM DOA_REG output register (breaks RAMB18 -> DSP critical path!)
+            s1b_active       <= s1_active;
+            s1b_env_cur      <= s1_env_raw;
+            s1b_env_prev     <= (s1_active && !s1_first_sample) ? s1b_env_cur : 16'sd0;
+            s1b_gain         <= s1_gain;
+            s1b_phase        <= s1_phase;
+            s1b_drag_beta    <= s1_drag_beta;
+            s1b_drag_en      <= s1_drag_en;
+            s1b_first_sample <= s1_first_sample;
         end
     end
 
     // -------------------------------------------------------------------------
-    // 5. Stage 2: DRAG Differentiator + Beta Multiply (DSP #1, own 2.5 ns cycle)
+    // 5. Stage 2: DRAG Differentiator + Beta Multiply (DSP #1, own cycle)
     // -------------------------------------------------------------------------
     logic               s2_active;
     logic signed [15:0] s2_base_i, s2_base_q;
@@ -186,8 +211,8 @@ module qtx_gapless_xy #(
     logic signed [24:0] drag_prod;
 
     always_comb begin
-        env_diff  = s1_first_sample ? 17'sd0 : (17'(s1_env_cur) - 17'(s1_env_prev));
-        drag_prod = env_diff * s1_drag_beta; // Q1.7 beta
+        env_diff  = s1b_first_sample ? 17'sd0 : (17'(s1b_env_cur) - 17'(s1b_env_prev));
+        drag_prod = env_diff * s1b_drag_beta; // Q1.7 beta
     end
 
     always_ff @(posedge aclk) begin
@@ -198,11 +223,11 @@ module qtx_gapless_xy #(
             s2_gain   <= 16'sd0;
             s2_phase  <= 16'd0;
         end else begin
-            s2_active <= s1_active;
-            s2_base_i <= s1_env_cur;
-            s2_base_q <= s1_drag_en ? 16'(drag_prod >>> 5) : 16'sd0;
-            s2_gain   <= s1_gain;
-            s2_phase  <= s1_phase;
+            s2_active <= s1b_active;
+            s2_base_i <= s1b_env_cur;
+            s2_base_q <= s1b_drag_en ? 16'(drag_prod >>> 5) : 16'sd0;
+            s2_gain   <= s1b_gain;
+            s2_phase  <= s1b_phase;
         end
     end
 

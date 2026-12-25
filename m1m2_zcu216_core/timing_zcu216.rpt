@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version      : Vivado v.2023.1 (win64) Build 3865809 Sun May  7 15:05:29 MDT 2023
-| Date              : Fri Dec 25 10:11:46 2026
+| Date              : Fri Dec 25 12:54:28 2026
 | Host              : DESKTOP-J6AS8FH running 64-bit major release  (build 9200)
 | Command           : report_timing_summary -file C:/Users/zx123/Desktop/qick-main/FPGA_tutorial/m1m2_zcu216_core/timing_zcu216.rpt
 | Design            : qsys_m1m2_top
@@ -53,8 +53,8 @@ Table of Contents
 2. checking constant_clock (0)
 3. checking pulse_width_clock (0)
 4. checking unconstrained_internal_endpoints (0)
-5. checking no_input_delay (379)
-6. checking no_output_delay (157)
+5. checking no_input_delay (772)
+6. checking no_output_delay (190)
 7. checking multiple_clock (0)
 8. checking generated_clocks (0)
 9. checking loops (0)
@@ -84,16 +84,16 @@ Table of Contents
  There are 0 pins that are not constrained for maximum delay due to constant clock.
 
 
-5. checking no_input_delay (379)
+5. checking no_input_delay (772)
 --------------------------------
- There are 379 input ports with no input delay specified. (HIGH)
+ There are 772 input ports with no input delay specified. (HIGH)
 
  There are 0 input ports with no input delay but user has a false path constraint.
 
 
-6. checking no_output_delay (157)
+6. checking no_output_delay (190)
 ---------------------------------
- There are 157 ports with no output delay specified. (HIGH)
+ There are 190 ports with no output delay specified. (HIGH)
 
  There are 0 ports with no output delay but user has a false path constraint
 
@@ -138,7 +138,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-     -1.615      -61.359                     77                 2158        0.049        0.000                      0                 2158        0.708        0.000                       0                   524  
+     -0.256       -3.781                     16                 3983        0.049        0.000                      0                 3983        1.085        0.000                       0                  1051  
 
 
 Timing constraints are not met.
@@ -151,7 +151,7 @@ Timing constraints are not met.
 
 Clock  Waveform(ns)         Period(ns)      Frequency(MHz)
 -----  ------------         ----------      --------------
-aclk   {0.000 1.250}        2.500           400.000         
+aclk   {0.000 1.628}        3.255           307.220         
 
 
 ------------------------------------------------------------------------------------------------
@@ -161,7 +161,7 @@ aclk   {0.000 1.250}        2.500           400.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-aclk               -1.615      -61.359                     77                 2158        0.049        0.000                      0                 2158        0.708        0.000                       0                   524  
+aclk               -0.256       -3.781                     16                 3983        0.049        0.000                      0                 3983        1.085        0.000                       0                  1051  
 
 
 ------------------------------------------------------------------------------------------------
@@ -192,27 +192,27 @@ Path Group    From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing 
 From Clock:  aclk
   To Clock:  aclk
 
-Setup :           77  Failing Endpoints,  Worst Slack       -1.615ns,  Total Violation      -61.359ns
+Setup :           16  Failing Endpoints,  Worst Slack       -0.256ns,  Total Violation       -3.781ns
 Hold  :            0  Failing Endpoints,  Worst Slack        0.049ns,  Total Violation        0.000ns
-PW    :            0  Failing Endpoints,  Worst Slack        0.708ns,  Total Violation        0.000ns
+PW    :            0  Failing Endpoints,  Worst Slack        1.085ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (VIOLATED) :        -1.615ns  (required time - arrival time)
-  Source:                 u_xy/env_mem_reg_bram_0/CLKARDCLK
-                            (rising edge-triggered cell RAMB18E2 clocked by aclk  {rise@0.000ns fall@1.250ns period=2.500ns})
-  Destination:            u_xy/s3_scaled_q1/DSP_A_B_DATA_INST/A[25]
-                            (rising edge-triggered cell DSP_A_B_DATA clocked by aclk  {rise@0.000ns fall@1.250ns period=2.500ns})
+Slack (VIOLATED) :        -0.256ns  (required time - arrival time)
+  Source:                 u_flux/y_sum3/DSP_A_B_DATA_INST/CLK
+                            (rising edge-triggered cell DSP_A_B_DATA clocked by aclk  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            u_flux/m_flux_tdata_reg[12]/D
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@1.628ns period=3.255ns})
   Path Group:             aclk
   Path Type:              Setup (Max at Slow Process Corner)
-  Requirement:            2.500ns  (aclk rise@2.500ns - aclk rise@0.000ns)
-  Data Path Delay:        3.748ns  (logic 2.810ns (74.973%)  route 0.938ns (25.027%))
-  Logic Levels:           11  (CARRY8=3 DSP_A_B_DATA=1 DSP_ALU=1 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=1 DSP_PREADD_DATA=1 LUT2=2)
-  Clock Path Skew:        -0.033ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    0.043ns = ( 2.543 - 2.500 ) 
-    Source Clock Delay      (SCD):    0.076ns
+  Requirement:            3.255ns  (aclk rise@3.255ns - aclk rise@0.000ns)
+  Data Path Delay:        3.461ns  (logic 2.310ns (66.744%)  route 1.151ns (33.256%))
+  Logic Levels:           14  (CARRY8=5 DSP_ALU=1 DSP_M_DATA=1 DSP_MULTIPLIER=1 DSP_OUTPUT=1 DSP_PREADD_DATA=1 LUT2=1 LUT3=1 LUT4=1 LUT5=1)
+  Clock Path Skew:        -0.040ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.020ns = ( 3.275 - 3.255 ) 
+    Source Clock Delay      (SCD):    0.060ns
     Clock Pessimism Removal (CPR):    0.000ns
   Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
@@ -224,59 +224,65 @@ Slack (VIOLATED) :        -1.615ns  (required time - arrival time)
   -------------------------------------------------------------------    -------------------
                          (clock aclk rise edge)       0.000     0.000 r  
                                                       0.000     0.000 r  aclk (IN)
-                         net (fo=571, unset)          0.076     0.076    u_xy/aclk
-                         RAMB18E2                                     r  u_xy/env_mem_reg_bram_0/CLKARDCLK
+                         net (fo=1156, unset)         0.060     0.060    u_flux/y_sum3/CLK
+                         DSP_A_B_DATA                                 r  u_flux/y_sum3/DSP_A_B_DATA_INST/CLK
   -------------------------------------------------------------------    -------------------
-                         RAMB18E2 (Prop_RAMB18E2_CLKARDCLK_DOUTADOUT[0])
-                                                      0.932     1.008 r  u_xy/env_mem_reg_bram_0/DOUTADOUT[0]
-                         net (fo=4, unplaced)         0.200     1.208    u_xy/s1_env_cur[0]
-                         LUT2 (Prop_LUT2_I0_O)        0.053     1.261 r  u_xy/s2_base_q3_carry_i_8/O
-                         net (fo=1, unplaced)         0.020     1.281    u_xy/s2_base_q3_carry_i_8_n_0
-                         CARRY8 (Prop_CARRY8_S[0]_CO[7])
-                                                      0.199     1.480 r  u_xy/s2_base_q3_carry/CO[7]
-                         net (fo=1, unplaced)         0.005     1.485    u_xy/s2_base_q3_carry_n_0
+                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_CLK_A2_DATA[12])
+                                                      0.234     0.294 r  u_flux/y_sum3/DSP_A_B_DATA_INST/A2_DATA[12]
+                         net (fo=1, unplaced)         0.000     0.294    u_flux/y_sum3/DSP_A_B_DATA.A2_DATA<12>
+                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[12]_A2A1[12])
+                                                      0.076     0.370 r  u_flux/y_sum3/DSP_PREADD_DATA_INST/A2A1[12]
+                         net (fo=1, unplaced)         0.000     0.370    u_flux/y_sum3/DSP_PREADD_DATA.A2A1<12>
+                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[12]_U[13])
+                                                      0.505     0.875 f  u_flux/y_sum3/DSP_MULTIPLIER_INST/U[13]
+                         net (fo=1, unplaced)         0.000     0.875    u_flux/y_sum3/DSP_MULTIPLIER.U<13>
+                         DSP_M_DATA (Prop_DSP_M_DATA_U[13]_U_DATA[13])
+                                                      0.047     0.922 r  u_flux/y_sum3/DSP_M_DATA_INST/U_DATA[13]
+                         net (fo=1, unplaced)         0.000     0.922    u_flux/y_sum3/DSP_M_DATA.U_DATA<13>
+                         DSP_ALU (Prop_DSP_ALU_U_DATA[13]_ALU_OUT[13])
+                                                      0.585     1.507 f  u_flux/y_sum3/DSP_ALU_INST/ALU_OUT[13]
+                         net (fo=1, unplaced)         0.000     1.507    u_flux/y_sum3/DSP_ALU.ALU_OUT<13>
+                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[13]_P[13])
+                                                      0.109     1.616 r  u_flux/y_sum3/DSP_OUTPUT_INST/P[13]
+                         net (fo=2, unplaced)         0.211     1.827    u_flux/y_sum3_n_92
+                         LUT4 (Prop_LUT4_I0_O)        0.100     1.927 r  u_flux/m_flux_tdata10__0_carry_i_7/O
+                         net (fo=2, unplaced)         0.185     2.112    u_flux/m_flux_tdata10__0_carry_i_7_n_0
+                         LUT5 (Prop_LUT5_I4_O)        0.037     2.149 r  u_flux/m_flux_tdata10__0_carry_i_14/O
+                         net (fo=1, unplaced)         0.023     2.172    u_flux/m_flux_tdata10__0_carry_i_14_n_0
+                         CARRY8 (Prop_CARRY8_S[1]_CO[7])
+                                                      0.197     2.369 f  u_flux/m_flux_tdata10__0_carry/CO[7]
+                         net (fo=1, unplaced)         0.005     2.374    u_flux/m_flux_tdata10__0_carry_n_0
                          CARRY8 (Prop_CARRY8_CI_CO[7])
-                                                      0.022     1.507 r  u_xy/s2_base_q3_carry__0/CO[7]
-                         net (fo=1, unplaced)         0.005     1.512    u_xy/s2_base_q3_carry__0_n_0
+                                                      0.022     2.396 f  u_flux/m_flux_tdata10__0_carry__0/CO[7]
+                         net (fo=1, unplaced)         0.005     2.401    u_flux/m_flux_tdata10__0_carry__0_n_0
+                         CARRY8 (Prop_CARRY8_CI_CO[3])
+                                                      0.060     2.461 f  u_flux/m_flux_tdata10__0_carry__1/CO[3]
+                         net (fo=26, unplaced)        0.192     2.653    u_flux/m_flux_tdata10__0_carry__1_n_4
+                         LUT2 (Prop_LUT2_I0_O)        0.099     2.752 f  u_flux/m_flux_tdata1_carry_i_1/O
+                         net (fo=1, unplaced)         0.248     3.000    u_flux/m_flux_tdata1_carry_i_1_n_0
+                         CARRY8 (Prop_CARRY8_DI[2]_CO[7])
+                                                      0.117     3.117 f  u_flux/m_flux_tdata1_carry/CO[7]
+                         net (fo=1, unplaced)         0.005     3.122    u_flux/m_flux_tdata1_carry_n_0
                          CARRY8 (Prop_CARRY8_CI_CO[0])
-                                                      0.052     1.564 r  u_xy/s2_base_q1_i_18/CO[0]
-                         net (fo=1, unplaced)         0.185     1.749    u_xy/s2_base_q1_i_18_n_7
-                         LUT2 (Prop_LUT2_I0_O)        0.038     1.787 f  u_xy/s2_base_q1_i_1/O
-                         net (fo=14, unplaced)        0.256     2.043    u_xy/s2_base_q1/A[16]
-                         DSP_A_B_DATA (Prop_DSP_A_B_DATA_A[16]_A2_DATA[16])
-                                                      0.192     2.235 r  u_xy/s2_base_q1/DSP_A_B_DATA_INST/A2_DATA[16]
-                         net (fo=1, unplaced)         0.000     2.235    u_xy/s2_base_q1/DSP_A_B_DATA.A2_DATA<16>
-                         DSP_PREADD_DATA (Prop_DSP_PREADD_DATA_A2_DATA[16]_A2A1[16])
-                                                      0.076     2.311 r  u_xy/s2_base_q1/DSP_PREADD_DATA_INST/A2A1[16]
-                         net (fo=1, unplaced)         0.000     2.311    u_xy/s2_base_q1/DSP_PREADD_DATA.A2A1<16>
-                         DSP_MULTIPLIER (Prop_DSP_MULTIPLIER_A2A1[16]_U[20])
-                                                      0.505     2.816 f  u_xy/s2_base_q1/DSP_MULTIPLIER_INST/U[20]
-                         net (fo=1, unplaced)         0.000     2.816    u_xy/s2_base_q1/DSP_MULTIPLIER.U<20>
-                         DSP_M_DATA (Prop_DSP_M_DATA_U[20]_U_DATA[20])
-                                                      0.047     2.863 r  u_xy/s2_base_q1/DSP_M_DATA_INST/U_DATA[20]
-                         net (fo=1, unplaced)         0.000     2.863    u_xy/s2_base_q1/DSP_M_DATA.U_DATA<20>
-                         DSP_ALU (Prop_DSP_ALU_U_DATA[20]_ALU_OUT[20])
-                                                      0.585     3.448 f  u_xy/s2_base_q1/DSP_ALU_INST/ALU_OUT[20]
-                         net (fo=1, unplaced)         0.000     3.448    u_xy/s2_base_q1/DSP_ALU.ALU_OUT<20>
-                         DSP_OUTPUT (Prop_DSP_OUTPUT_ALU_OUT[20]_P[20])
-                                                      0.109     3.557 r  u_xy/s2_base_q1/DSP_OUTPUT_INST/P[20]
-                         net (fo=15, unplaced)        0.267     3.824    u_xy/s3_scaled_q1/A[25]
-                         DSP_A_B_DATA                                 r  u_xy/s3_scaled_q1/DSP_A_B_DATA_INST/A[25]
+                                                      0.052     3.174 f  u_flux/m_flux_tdata1_carry__0/CO[0]
+                         net (fo=16, unplaced)        0.229     3.403    u_flux/m_flux_tdata1__8
+                         LUT3 (Prop_LUT3_I1_O)        0.070     3.473 r  u_flux/m_flux_tdata[12]_i_1/O
+                         net (fo=1, unplaced)         0.048     3.521    u_flux/m_flux_tdata[12]_i_1_n_0
+                         FDRE                                         r  u_flux/m_flux_tdata_reg[12]/D
   -------------------------------------------------------------------    -------------------
 
-                         (clock aclk rise edge)       2.500     2.500 r  
-                                                      0.000     2.500 r  aclk (IN)
-                         net (fo=571, unset)          0.043     2.543    u_xy/s3_scaled_q1/CLK
-                         DSP_A_B_DATA                                 r  u_xy/s3_scaled_q1/DSP_A_B_DATA_INST/CLK
-                         clock pessimism              0.000     2.543    
-                         clock uncertainty           -0.035     2.508    
-                         DSP_A_B_DATA (Setup_DSP_A_B_DATA_CLK_A[25])
-                                                     -0.299     2.209    u_xy/s3_scaled_q1/DSP_A_B_DATA_INST
+                         (clock aclk rise edge)       3.255     3.255 r  
+                                                      0.000     3.255 r  aclk (IN)
+                         net (fo=1156, unset)         0.020     3.275    u_flux/aclk
+                         FDRE                                         r  u_flux/m_flux_tdata_reg[12]/C
+                         clock pessimism              0.000     3.275    
+                         clock uncertainty           -0.035     3.240    
+                         FDRE (Setup_FDRE_C_D)        0.025     3.265    u_flux/m_flux_tdata_reg[12]
   -------------------------------------------------------------------
-                         required time                          2.209    
-                         arrival time                          -3.824    
+                         required time                          3.265    
+                         arrival time                          -3.521    
   -------------------------------------------------------------------
-                         slack                                 -1.615    
+                         slack                                 -0.256    
 
 
 
@@ -286,9 +292,9 @@ Min Delay Paths
 --------------------------------------------------------------------------------------
 Slack (MET) :             0.049ns  (arrival time - required time)
   Source:                 u_xy/s0_env_ptr_reg[5]/C
-                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@1.250ns period=2.500ns})
+                            (rising edge-triggered cell FDRE clocked by aclk  {rise@0.000ns fall@1.628ns period=3.255ns})
   Destination:            u_xy/env_mem_reg_bram_0/ADDRARDADDR[9]
-                            (rising edge-triggered cell RAMB18E2 clocked by aclk  {rise@0.000ns fall@1.250ns period=2.500ns})
+                            (rising edge-triggered cell RAMB18E2 clocked by aclk  {rise@0.000ns fall@1.628ns period=3.255ns})
   Path Group:             aclk
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (aclk rise@0.000ns - aclk rise@0.000ns)
@@ -303,7 +309,7 @@ Slack (MET) :             0.049ns  (arrival time - required time)
   -------------------------------------------------------------------    -------------------
                          (clock aclk rise edge)       0.000     0.000 r  
                                                       0.000     0.000 r  aclk (IN)
-                         net (fo=571, unset)          0.012     0.012    u_xy/aclk
+                         net (fo=1156, unset)         0.012     0.012    u_xy/aclk
                          FDRE                                         r  u_xy/s0_env_ptr_reg[5]/C
   -------------------------------------------------------------------    -------------------
                          FDRE (Prop_FDRE_C_Q)         0.038     0.050 r  u_xy/s0_env_ptr_reg[5]/Q
@@ -313,7 +319,7 @@ Slack (MET) :             0.049ns  (arrival time - required time)
 
                          (clock aclk rise edge)       0.000     0.000 r  
                                                       0.000     0.000 r  aclk (IN)
-                         net (fo=571, unset)          0.053     0.053    u_xy/aclk
+                         net (fo=1156, unset)         0.053     0.053    u_xy/aclk
                          RAMB18E2                                     r  u_xy/env_mem_reg_bram_0/CLKARDCLK
                          clock pessimism              0.000     0.053    
                          RAMB18E2 (Hold_RAMB18E2_CLKARDCLK_ADDRARDADDR[9])
@@ -331,14 +337,14 @@ Slack (MET) :             0.049ns  (arrival time - required time)
 Pulse Width Checks
 --------------------------------------------------------------------------------------
 Clock Name:         aclk
-Waveform(ns):       { 0.000 1.250 }
-Period(ns):         2.500
+Waveform(ns):       { 0.000 1.628 }
+Period(ns):         3.255
 Sources:            { aclk }
 
 Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location  Pin
-Min Period        n/a     RAMB18E2/CLKBWRCLK  n/a            1.569         2.500       0.931                u_xy/env_mem_reg_bram_0/CLKBWRCLK
-Low Pulse Width   Slow    RAMB18E2/CLKARDCLK  n/a            0.542         1.250       0.708                u_xy/env_mem_reg_bram_0/CLKARDCLK
-High Pulse Width  Slow    RAMB18E2/CLKARDCLK  n/a            0.542         1.250       0.708                u_xy/env_mem_reg_bram_0/CLKARDCLK
+Min Period        n/a     RAMB18E2/CLKBWRCLK  n/a            1.569         3.255       1.686                u_xy/env_mem_reg_bram_0/CLKBWRCLK
+Low Pulse Width   Slow    RAMB18E2/CLKARDCLK  n/a            0.542         1.627       1.085                u_dyn_ddc/sel/CLKARDCLK
+High Pulse Width  Slow    RAMB18E2/CLKARDCLK  n/a            0.542         1.628       1.086                u_dyn_ddc/sel/CLKARDCLK
 
 
 
