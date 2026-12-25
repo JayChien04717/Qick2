@@ -4,7 +4,13 @@
 
 ---
 
-## 學習目錄
+## 核心架構審查文件 (Design Review Document)
+
+- **[DESIGN_PLAN.md — QICK 2.0 Architecture & Engineering Design Plan (For Peer Review)](./DESIGN_PLAN.md)**
+
+---
+
+## 學習與設計目錄
 
 - [單元一：拆解 ZCU216 官方 Block Design](./01_block_design_overview.md)
   - [番外篇：專業系統工程師如何構思 DAC / ADC RFSoC 架構？](./01b_system_architecture_thinking.md)
@@ -16,6 +22,8 @@
 - [單元七（真實實作規劃）：跳脫 QICK 框架的 10 顆核心自製 IP 藍圖](./07_custom_ip_architecture_plan.md)
 - [單元八（軟體與編譯器架構）：保留 QICK 風格的後端設計、多核編譯與 Gapless 長 RB 實現](./08_compiler_and_gapless_rb.md)
 - [實戰專案：M1 + M2 ZCU216 核心 RTL、Vivado 模擬波形與合成報告](./m1m2_zcu216_core/README.md)
+- [單元九（架構總審視）：對標 SchusterLab / QubiC 2.0 與真正產出整顆 `qick2_216.bit` 路線圖](./09_qick2_audit_and_bitstream_roadmap.md)
+- [單元十（ZCU216 全晶片 16-DAC 規格書）：1 路 Readout Mux + 半數 RF + 半數 Flux 的時脈與資源配置](./10_zcu216_16dac_qick2_floorplan.md)
 
 ---
 
