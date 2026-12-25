@@ -17,7 +17,8 @@ This document specifies the architecture and phased implementation plan for **QI
 2. **100% Mixer-Free Direct-RF TX & RX:**
    - Direct 2nd/3rd Nyquist RF-DAC output up to **9.5 GHz** without external IQ mixers or LOs.
    - Direct higher-Nyquist undersampling RF-ADC readout at **~7 GHz** (e.g., 6th Nyquist zone @ `2.4576 GSPS`) without external analog down-conversion mixers.
-3. **Single-Bitstream Multi-Mode Readout (Calibration-to-QEC Pipeline):**
+3. **Single-Bitstream Multi-Mode Readout (Spectroscopy, Calibration & QEC):**
+   - **Dual-Mode RX Front-End:** Combines **1–2 Wideband Dynamic-Frequency Sweep DDC lanes (`dyn_ddc`, like QICK `dyn_readout`)** for continuous, bin-edge-free hardware frequency sweeps across the full `1.2288 GHz` ADC Nyquist zone (resonator/qubit spectroscopy, punchout, 2D flux maps) **AND** **8–16 simultaneous PFB + fine-dynamic-NCO Mux lanes** for parallel multi-qubit tune-up and QEC.
    - Seamless register-controlled switching across **Raw/Decimated TOF Trace (`Tap A`)** $\rightarrow$ **Boxcar Integration Window (`Tap B`, weights=1)** $\rightarrow$ **Complex Matched Filter (`Tap B`, optimal weights)** $\rightarrow$ **3-State (`|0⟩`, `|1⟩`, `|2⟩` Leakage) + 4-bit Soft LLR Discriminator (`Tap C/D`)** without re-flashing `.bit`.
 4. **0-Cycle Gapless Long RB & Fast Mid-Circuit Feedback:**
    - Look-ahead FWFT Command FIFOs for **0-cycle gapless** pulse-to-pulse transitions, hardware **Virtual-Z** + real-time **DRAG**, Ping-Pong PMEM streaming for multi-thousand-gate Randomized Benchmarking (RB), and **`< 200 ns` total loop latency** (`< 20 ns` digital routing) for Active Reset and `|2⟩` Leakage Reduction Units (LRU).
@@ -98,7 +99,7 @@ flowchart TB
     end
 
     subgraph RX["Unified 4-Tap RX Plane (307.2 MHz)"]
-        PIPE["7. qrx_mux_pipeline (x8..16)<br/>PFB/DDC → Tap A (Raw TOF)<br/>→ Stage 2 Weighted Window / Tap B (IQ)<br/>→ Stage 3 3-State (|0>/|1>/|2>) + 4b Soft LLR"]
+        PIPE["7. qrx_mux_pipeline (2x Dyn-DDC + 8..16x PFB)<br/>Wideband Dyn Sweep / PFB Mux → Tap A (Raw TOF)<br/>→ Stage 2 Weighted Window / Tap B (IQ)<br/>→ Stage 3 3-State (|0>/|1>/|2>) + 4b Soft LLR"]
         CAP["8. qrx_capture_hub<br/>Packetized AXI-DMA / DDR4 Ring Buffer"]
         PIPE -->|"Tap A / Tap B"| CAP
         PIPE -->|"Tap C (<20 ns)"| FBR
@@ -117,7 +118,9 @@ flowchart TB
 
 ### Key Micro-Architectural Highlights
 - **SSR Look-Ahead Parallel IIR for Fast Flux (`qtx_flux_drive`):** Because 8 (or 16) real samples arrive every `307.20 MHz` clock, a serial recursion $s[n] = \alpha s[n-1] + (1-\alpha)x[n]$ cannot execute 8 times in `3.25 ns`. We unroll the state update via **Block State-Space Look-Ahead** ($s[n+8] = \alpha^8 s[n] + \sum_{k=0}^{7} \alpha^{7-k}(1-\alpha)x[n+k]$), computing all 8 pre-distorted samples in parallel in 1 pipelined clock per exponential pole.
-- **4-Tap Calibration-to-QEC Readout (`qrx_mux_pipeline`):**
+- **4-Tap Calibration-to-QEC Readout + Lockstep Dynamic Frequency Sweep (`qrx_mux_pipeline`):**
+  - *Wideband Hardware Frequency Sweep (`dyn_ddc`, 1–2 lanes):* Directly consumes per-shot 32-bit frequency + phase updates from the **Unified 128-bit Command Bus** (`qctrl_local_seq` Hardware Sweep Loop) on the full `2.4576 GSPS` ADC stream. Enables ultra-fast, zero-Python-overhead continuous sweeps across the entire `1.2288 GHz` Nyquist zone (resonator spectroscopy, punchout, 2D flux-vs-frequency maps) with **zero PFB bin-edge artifacts**, stepping in lockstep with TX frequency.
+  - *Parallel Multi-Tone Mux (`pfb_mux`, 8–16 lanes):* Each PFB channel also includes a per-shot fine dynamic NCO so all 8–16 resonators can be swept simultaneously within their local windows during fast multi-qubit tune-up, then locked for QEC.
   - *Pre-calibration:* `Tap A` streams raw decimated waveforms for TOF alignment; `Stage 2` weights initialized to `1 + 0j` act as a programmable Boxcar integrator (`Tap B`).
   - *Post-calibration:* Loading optimal complex weights $w[k] \propto (\mu_1[k]-\mu_0[k])^* / \sigma^2$ converts `Stage 2` into a zero-dead-time hardware **Matched Filter**.
   - *Mid-Circuit & QEC:* `Stage 3` classifies **`|0⟩`, `|1⟩`, and `|2⟩` (Leakage)** for instant local Active Reset / LRU via `Tap C`, while emitting **4-bit Soft LLR confidence** via `Tap D` to boost QEC decoder thresholds.
@@ -133,9 +136,9 @@ flowchart TB
 | `qtx_xy_drive` (4-lane complex + DRAG + VZ) | 8 | ~128 | 16 | ~18k |
 | `qtx_flux_drive` (8-lane SSR + 2-pole Parallel IIR) | 8 | ~384 | 16 | ~24k |
 | `qtx_ro_mux` (16-tone dynamic mux, 4-lane complex) | 1 | ~256 | 16 | ~14k |
-| `PFB + 16× qrx_mux_pipeline + qrx_capture_hub` | 1 (16 ch) | ~224 | 24 | ~22k |
+| `2× Dyn-DDC + PFB + 16× qrx_mux_pipeline + Capture Hub` | 1 (2 Dyn + 16 Mux) | ~264 | 26 | ~26k |
 | Control Core + PS/AXI/DMA/RFDC Infrastructure Shell | 1 | ~40 | 64 | ~35k |
-| **Estimated Full-Chip Total** | **16 DAC + 16 RX** | **~1,032 / 4,272 (24.2%)** | **~136 / 1,080 (12.6%)** | **~113k / 425k (26.6%)** |
+| **Estimated Full-Chip Total** | **16 DAC + 18 RX** | **~1,072 / 4,272 (25.1%)** | **~138 / 1,080 (12.8%)** | **~117k / 425k (27.5%)** |
 
 All metrics sit comfortably below the **30% mark** (vs. the 70% congestion ceiling), guaranteeing fast Place & Route (~30–45 min) and generous headroom at `307.20 MHz`.
 
