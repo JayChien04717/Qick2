@@ -1,0 +1,7 @@
+# Vivado simulation temporary artifacts
+sim_work/
+*.log
+*.jou
+*.pb
+*.wdb
+xsim.dir/
