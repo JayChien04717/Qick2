@@ -152,12 +152,23 @@ class QtxRoMuxSweep(SocIP):
         self.ctrl = 0
         self.tone_mask = 0
 
-    def config_tones(self, f0_words, dfreq_words, gains, mask=None):
-        """Program per-tone f0, hardware sweep dfreq, and gain."""
+    def config_tones(self, f0_words, dfreq_words, gains, mask=None, auto_scale=False):
+        """
+        Program per-tone f0, hardware sweep dfreq, and gain.
+        Dynamically supports 1, 2, or up to 8 simultaneous tones via `mask` (bitmask)
+        without re-flashing `.bit`. If `auto_scale=True`, scales gains by 1/N_active
+        to prevent DAC clipping while maximizing 1-tone/2-tone dynamic range.
+        """
         n = len(f0_words)
+        if n > self.N_TONES:
+            raise ValueError(f"Requested {n} tones, but hardware supports up to {self.N_TONES}")
+        active_mask = ((1 << n) - 1) if mask is None else int(mask)
+        n_active = max(1, bin(active_mask).count("1"))
+        scale = (1.0 / n_active) if auto_scale else 1.0
         for k in range(n):
             self.tone_sel = k
             self.tone_f0 = int(f0_words[k]) & 0xFFFFFFFF
             self.tone_df = int(dfreq_words[k]) & 0xFFFFFFFF
-            self.tone_gain = int(gains[k]) & 0xFFFF
-        self.tone_mask = ((1 << n) - 1) if mask is None else int(mask)
+            g = int(np.clip(np.round(gains[k] * scale), -32768, 32767))
+            self.tone_gain = g & 0xFFFF
+        self.tone_mask = active_mask

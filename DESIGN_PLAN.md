@@ -10,7 +10,7 @@
 
 | Category | Finalized QICK 2.0 Specification |
 |---|---|
-| **DAC Channel Density** | **16 / 16 Physical DACs Active**: `1 × 8-Tone Readout Mux` + `7 or 8 × Qubit RF (XY)` + `8 or 7 × Fast Flux (Z)` |
+| **DAC Channel Density** | **16 / 16 Physical DACs Active**: `1 × Readout Mux` (runtime-selectable **1, 2, or up to 8 tones** via bitmask + full-scale dynamic-range scaling) + `7 or 8 × Qubit RF (XY)` + `8 or 7 × Fast Flux (Z)` |
 | **Frequency Coverage (Mixer-Free)** | **Readout Mux (`5.5 – 7.5 GHz`)** + **Single-Tone Qubit XY (`0.10 – 6.00 GHz`, zero fold at 4.5–5.3 GHz transmon band!)** + **True DC – 1.6 GHz** Fast Flux + **Mixer-Free Direct ADC Readout (`5.5 – 7.5 GHz`)** |
 | **Unified Clock Tree** | **All 16 DACs on ONE `245.76 MHz` (`4.07 ns`) Clock** (`7.86432 GSPS` RF/Mux : `3.93216 GSPS` DC Flux = `2 : 1`) + **`2.4576 GSPS` (`307.20 MHz`) ADC** (widest `1.23 GHz` mixer-free Nyquist window) |
 | **Readout Modes (Single `.bit`)** | **Dual-Mode RX** (`2× Wideband Dyn-DDC` + `8× 2x-Oversampled PFB` with **Lockstep HW Frequency Sweep**) $\rightarrow$ **4-Tap Pipeline**: `Tap A` (Raw TOF) $\rightarrow$ `Tap B` (Boxcar / Complex Matched Filter) $\rightarrow$ `Tap C` (`\|0⟩/\|1⟩/\|2⟩` Leakage + 4-bit Soft LLR + `< 20 ns` local feedback) $\rightarrow$ `Tap D` (QEC Syndrome) |
