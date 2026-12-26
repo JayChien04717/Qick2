@@ -39,7 +39,7 @@ flowchart LR
 
 ## 三、Phase 1a 的 Block Design 改動清單
 
-1. **RFDC Tiles 2–3**：取樣率改 `3.93216 GSPS`、real 資料、mixer bypass、2× 內插、8 samples/clk、`Link_Coupling` 改 DC。改完後確認 IP 要求的 `s2/s3_axis_aclk` 是 `245.76 MHz`，且與實際接上的時脈一致。P1 就是這一步差了 2 倍。
+1. **RFDC Tiles 2–3**：取樣率改 `3.93216 GSPS`、`DAC_Mode = DUC 0 to Fs/2`（代碼 0）、real 資料、Mixer Mode `Real->Real`（代碼 2，Mixer Type 要選 `Coarse`，代碼 1）、2× 內插、8 samples/clk、`Link_Coupling` 改 DC。這組設定已用 RFDC IP 確認合法；`No DUC`（代碼 3）不能搭配 2× 內插。改完後確認 IP 要求的 `s2/s3_axis_aclk` 是 `245.76 MHz`，且與實際接上的時脈一致。P1 就是這一步差了 2 倍。
 2. **移除 8 顆 `axis_sg_int4_v2`** 與對應的 8 顆 `sg_translator`，換上 flux IP。邊緣波形沿用 `axis_switch_gen` 載入。
 3. **新增 flux 命令的 CDC。** v24 的 tProc 與 int4 都在 `clk_dac2`，中間不需要跨時脈。`t_clk` 改由 MMCM 產生後就需要，8 路都要加。
 4. **`clk_core`**：輸入改為 `245.76 MHz`，新增 `430.08 MHz` 輸出。原本掛在 `clk_dac2` 上的 tProc、`axis_tmux_v1`、`axis_cdcsync_v1`、`sg_translator` 與對應的 reset，全部改接新的 `t_clk`。
