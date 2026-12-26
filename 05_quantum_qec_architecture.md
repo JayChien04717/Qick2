@@ -1,73 +1,63 @@
 # 單元五（進階系統架構）：從 ZCU216 優化到多板同步與 QEC-GPU 解碼
 
-如果站在量子硬體系統架構師的角度，要以 QICK / ZCU216 為基礎重新設計並升級成可擴展至 **多板卡同步** 與 **即時量子錯誤更正（QEC）** 的控制系統，以下是最核心的四大架構演進方向。
+> **版本狀態**：v3.0（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。多板同步與 QEC 屬於 Phase 2b 之後的規劃。
+
+如果站在量子硬體系統架構師的角度，要以 QICK / ZCU216 為基礎重新設計並升級成可擴展至 **多板卡同步** 與 **即時量子錯誤更正（QEC）** 的控制系統，核心架構演進如下。
 
 ---
 
-## 1. DAC / ADC 通道特化分工（不要一顆萬用 IP 撐全部）
+## 1. DAC / ADC 通道特化分工 ＋ 雙 Bitstream 策略
 
 不同物理控制線的需求差異極大，若全部塞同一種 Signal Generator 會浪費大量 DSP 與 BRAM，應拆成三種特化鏈：
 
 ### ① Readout Mux 鏈（多工讀取核心）
-- **TX 端（Dynamic Mux）**：升級 `mixmux8` / `mixmux16`，讓每個 tone 具備獨立的振幅包絡與相位控制（支援多段式快速腔體清空 Cavity Reset）。
-- **RX 端（PFB + 硬體狀態分類器）**：在 `axis_pfb_readout` 後方直接串接一顆 **Single-Shot Discriminator IP**（硬體做旋轉 + 門檻判定，將 64-bit I/Q 直接壓縮成 1-bit `0/1` 或 2-bit `|0>/|1>/|2>`）。
-  - **關鍵效益**：對 QEC 與即時回饋來說，頻寬需求直接下降 **32–64 倍**，延遲也大幅縮減。
+- **TX 端（Dynamic Mux）**：升級 `mixmux8` / `mux8`，加入 **per-tone 硬體掃頻**、**共享輕量邊緣窗（降旁瓣）**、**`1024-pt` 插值 ROM**、與多段式 **CLEAR 快速清腔**，並修正 `GAIN_REG` 同步鎖存與 `qsel` 粗暴右移。
+- **RX 端（升級版 PFB + 硬體狀態分類器）**：升級 `axis_pfb_readout`（`12–16+` taps/branch、`18–24 bit` 內部精度、`pkt_align`、修 `ddsprod.sv` 截斷），後接 **Single-Shot Discriminator IP**（硬體做旋轉／GMM／超平面判定，壓縮為 2-bit `|0⟩/|1⟩/|2⟩` + 4-bit Soft LLR），頻寬需求下降 **16–64 倍**。
 
-### ② Qubit RF Drive 鏈（XY 脈衝，4–6 GHz）
-- 需要高時間解析度、DRAG 修正與 Virtual-Z 相位追蹤。
-- **優化策略**：盡量善用 **RFDC 內建的硬體 NCO 與內插器（Hard Mixer）** 做上變頻，FPGA 邏輯只負責低速的**基頻包絡（Baseband Envelope）＋ Virtual-Z 相位累加**，大幅省下 FPGA 的 DSP 與 LUT 資源。
+### ② Qubit RF Drive 鏈（XY 脈衝，搭配自製寬頻 Balun 轉接板）
+- RFDC 用 real bypass 模式直接合成：`7.86432 GSPS` 可用 `0.05–3.54` 與 `4.33–7.47 GHz`；Tile 0 之後改以 `9.58464 GSPS` 編譯，補到 `8 GHz`。
+- 兩個 Nyquist zone 都會有鏡像，掃頻時要用可切換濾波器，或以兩種取樣率比對，避免誤判成 qubit。
+- FPGA 邏輯專注基頻包絡、**單一基底 $\pi/2$ 波重用 + Virtual-Z（借鏡 QubiC 2.0）**。DRAG 直接寫進 I/Q 波形；官方 `signal_gen.v` 的截斷問題等時序有餘裕再修。
 
-### ③ Qubit Flux Drive 鏈（Z 脈衝，DC ~ 500 MHz）
-- 物理痛點完全不同：不需要 GHz 載波，但極度需要 **DC 偏壓穩定** 與 **低溫線路失真補償（Pre-distortion）**。
-- **必加新 IP — `axis_flux_predistort`（硬體即時 IIR + FIR 濾波器）**：
-  - 傳統做法在 Python 預先算好補償波形，但在動態回饋或長時間 QEC 實驗下無法事先算死。
-  - 將多組並聯指數衰減 IIR 濾波器直接做成硬體 IP 串在 Flux DAC 前，無論前面 tProc 怎麼動態發射脈衝，輸出都能即時保持平整。
+### ③ Qubit Flux Drive 鏈（Z 脈衝，DC ~ 2 GHz）
+- **硬體層**：搭配自製 **DC-coupled** 轉接板（主動差動轉單端放大＋符合 PG269 `DAC_Link_Coupling = DC` 共模/VOP 規範，**不可接磁性 Balun**）。
+- **FPGA 層（`qtx_flux_drive`）**：去掉 DDS（純實數基頻），Phase 1 先做 **4 極點高解析 IIR**（18-bit 係數、48-bit 狀態），短 FIR 為選配，**M×M Crosstalk 矩陣延到 Phase 2**，無論動態分支怎麼跑都能維持平整脈衝。
 
----
-
-## 2. tProcessor 架構升級：從「單一中央大核」到「主從分散式微核心」
-
-當通道數擴大，單一顆 `qick_processor` 會遇到兩大瓶頸：**指令發射頻寬不足**、以及**控制線拉滿整顆晶片導致繞線 Timing 爆掉**。
-
-- **優化架構（Master + Tile-Local Sequencers）**：
-  - 拆成 **1 顆中央協調核心（Global Branch / Sync Controller）** ＋ **多顆貼近各 DAC/ADC Tile 擺放的小型本地核心（Local Sequencer）**。
-  - **好處**：高速走線全部侷限在局部區域（Timing 輕鬆收斂），各組 Qubit 可平行獨立運作，只在需要跨區同步或 QEC 分支時與中央核心對齊。
+### ④ 獨立第二顆 Bitstream（之後再做）
+- 若需要 **`4–8 GHz` 單頻、`≤ 1 ns` 時間解析度、最低雜訊底的光發射偵測**，**獨立做 `emission_1dac.bit`**（只開 1 DAC + 1 ADC、關閉其餘 Tile 與邏輯，免類比 Mixer 靠雙時脈 `2.4576 / 2.21184 GSPS` + 外部 BPF + RFDC Fine NCO + `÷2` 高阻帶 FIR），不要混進 16-DAC 量子控制 `.bit` 裡。
 
 ---
 
-## 3. 多板卡同步（Multi-Board Synchronization）
+## 2. tProcessor 與記憶體分層升級
 
-從 1 張 ZCU216 擴展到數十張板卡，必須同時解決三個層次的同步：
-
-1. **類比時脈與相位同步（RF Phase Sync — RFDC MTS）**：
-   - 所有板子共用同一組低抖動參考時脈（經由分配器進各板 CLK104）與共用的 `SYSREF` 脈衝，開啟 Xilinx **MTS（Multi-Tile Synchronization）**，將所有板卡 DAC/ADC 的分頻相位鎖死在數十 ps 內。
-2. **數位時間戳同步（Global Counter Sync）**：
-   - 利用 ZCU216 的 **SFP28 / GTY 高速光纖收發器（10–25 Gbps）** 組成星狀或樹狀拓撲，透過固定延遲鏈路同步所有板卡的 tProc 全域計時器 `t_global`。
-3. **板間低延遲回饋匯流（Inter-Board Syndrome Bus）**：
-   - 走 GTY 裸協定光纖直連，**完全不經過 ARM CPU 或 Linux 網路堆疊**，在 ~100–200 ns 內將各板卡的測量結果匯聚到中央節點。
+- **控制核心演進**：
+  - **Phase 1**：沿用 `tProc v2` 外殼（降低風險、快速驗證新資料面），記憶體沿用 v24 的 BRAM 配置；需要長 RB 時再把 **`PMEM` / `DMEM` / `WMEM`** 搬進 **URAM**。
+  - **Phase 2**：拆成 **1 顆 `qctrl_sync_hub` + 多顆貼近各 Tile 的 `qctrl_local_seq` + `qctrl_feedback_router`**（借鏡 QubiC 2.0），時脈依 v3.0 重新規劃（RF `491.52`、flux `245.76`、ADC `307.20 MHz`）。
+- **三層記憶體分工**：**BRAM**（需 `INIT` ROM、雙時脈 FIFO、短包絡） / **URAM**（單時脈大記憶體、壓縮 RB `Gate-ID + VZ` 表、大 `avg_buffer`、raw burst） / **PL `ddr4_0`**（選配：統一成單一 DDR4 DMA 引擎，拔除舊 `axis_buffer_ddr` + `axis_switch_ddr` 迷宮）。
 
 ---
 
-## 4. QEC 階段：如何把資料低延遲送給 GPU 做 Decode？
+## 3. 多板卡同步：兩層務實路線
 
-超導量子位元的 QEC 單一週期僅約 **1 μs**，絕對不能走傳統的 `DMA → ARM Linux → Python → TCP/IP → GPU`（光是作業系統與網路堆疊就會耗掉數十～數百 μs）。
+1. **Tier 1（Phase 2–3，優先沿用官方現成成果）：`XCOM`（`arXiv:2603.18977`）**
+   - 直接複用本 repo 已有完整文件與驅動的 **`XCOM`**（FMC LVDS Data-Strobe 全網狀拓撲），達成 **`< 100 ps` 無漂移同步** 與 **`62–185 ns` 確定性全對全通訊**（支援 5–15 張 ZCU216），不用從零重造板間協定！
+2. **Tier 2（遠期 QEC 擴展，獨立多季專案）：GTY 25G + 外部 Hub FPGA**
+   - 依 **UG1390**，ZCU216 板載 **`4× zSFP+/SFP28`（25G/28G GTY，無原生 100G QSFP28）**，因此未來百板級擴展時由 ZCU216 經 25G 裸框光纖匯聚到**獨立的中央 Hub FPGA**（具備 100G QSFP28 / PCIe Gen4/5）。
+
+---
+
+## 4. QEC 階段：低延遲送往 GPU 解碼（遠期 Phase 4）
+
+超導 QEC 單輪僅約 **~1 μs**，不能走 `DMA → ARM Linux → TCP/IP → GPU`。
 
 ```mermaid
 flowchart LR
-    ADC["多張 ZCU216 ADC"] --> PFB["PFB Readout +<br/>硬體 1-bit 分類器"]
+    ADC["多張 ZCU216 ADC"] --> PFB["升級版 PFB +<br/>硬體 GMM / 3-State + Soft LLR"]
     PFB --> PACK["Bit-Packing +<br/>XOR Detection Event"]
-    PACK -->|GTY 光纖匯聚<br/>~100-200 ns| AGG["中央匯聚 FPGA"]
-    AGG -->|L1 簡易錯誤<br/>直接硬體解碼| FB["即時回饋廣播<br/>給各板 tProc"]
-    AGG -->|25G/100G UDP/RDMA<br/>GPUDirect 繞過 CPU| GPU["GPU 解碼器<br/>(MWPM / ML Decoder)"]
-    GPU -->|修正決策 /<br/>Pauli Frame 更新| AGG
+    PACK -->|Tier 1: XCOM (&lt;185 ns)<br/>Tier 2: 25G GTY 裸光纖| AGG["中央匯聚 Hub FPGA"]
+    AGG -->|L1 簡易錯誤<br/>直接硬體解碼| FB["廣播 Pauli Frame /<br/>條件回饋給各板"]
+    AGG -->|Hub FPGA: 100G RoCEv2 / PCIe P2P<br/>GPUDirect 繞過 CPU| GPU["GPU 解碼器<br/>(Persistent CUDA Kernel)"]
+    GPU -->|修正決策 / Pauli Frame| AGG
 ```
 
-### 三大關鍵設計
-1. **FPGA 端極致壓縮（Syndrome Extraction on FPGA）**：
-   - ADC → PFB → **硬體 1-bit 狀態分類器** → **Bit-Packing IP**（64 個 ancilla 測量結果壓成 1 個 64-bit word）→ 硬體直接與上一輪做 `XOR` 產生 **Detection Event**，只送出最精簡的錯誤徵兆。
-2. **繞過 CPU / OS 的超低延遲通道**：
-   - **方案 A（機房主流）：FPGA 裸光纖 UDP / RoCEv2 → NVIDIA ConnectX → GPUDirect RDMA**，封包直接寫入 GPU VRAM，完全繞過 Linux Kernel 與主機 CPU（延遲可壓在 ~1–3 μs）。
-   - **方案 B（直連極速）：PCIe Gen4/Gen5 + GPUDirect P2P**，中央匯聚 FPGA 直接透過 PCIe DMA 寫進同主機板的 GPU 記憶體（延遲可 < 1 μs）。
-   - **方案 C（分層混合解碼）**：簡單孤立錯誤在中央 FPGA 上用硬體解碼 IP（如 Union-Find）於 < 200 ns 內解掉；複雜錯誤才送 GPU 跑高精度解碼。
-3. **回饋與 Pauli Frame 管理**：
-   - Surface Code 中多數 Pauli 錯誤只需更新 **Pauli Frame**，不必每輪都打物理修正脈衝；僅在非 Clifford 閘（如 T gate）需要條件分支時，才由 GPU 經同一條低延遲通道將決策寫回中央 FPGA，廣播給各板 tProc 執行。
+- **延遲口徑提醒**：FPGA 內部純數位判斷僅 `< 20 ns`，但**實體 Active Reset round-trip**（含 RF 纜線、諧振腔 ringdown、RFDC/PFB 管線與 CDC）約 **`~200–400 ns`**；至於 `100G RoCEv2 + GPUDirect RDMA + Persistent CUDA Kernel` 屬於獨立的多個月期研發階段，不列入 Phase 1–2 的基礎時程。

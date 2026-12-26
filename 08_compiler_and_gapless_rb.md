@@ -1,69 +1,64 @@
-# 單元八（軟體與編譯器架構）：保留 QICK 風格的後端設計、多核編譯與 Gapless 長 RB 實現
+# 單元八（軟體與編譯器架構）：`python/qickv2/`、QubiC-IR 啟發多核編譯與壓縮版 Gapless 長 RB
 
-決定從 **Milestone 1 & 2（單板完整控制、多模式 Readout 與本地回饋）** 開始實作時，**硬體 IP** 與 **Python / Compiler 後端** 必須從第一天就協同設計（Hardware-Software Co-Design）。本單元針對「保留 QICK 寫作習慣」、「多區域 Sequencer 自動編譯」、以及「超長 RB 與 Pulse-to-Pulse Gapless」給出完整實作架構。
+> **版本狀態**：v3.0（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。Phase 1 建議先用上游 `qick`；壓縮 RB 與多核編譯屬於後續階段。
+
+硬體 IP 與 **Python / Compiler 後端** 必須從第一天協同設計。本單元說明如何在保留 QICK 寫作習慣的同時，徹底解決長 RB `compile()` 失敗與未來多核自動編譯。
 
 ---
 
-## 一、如何實現真正的 Pulse-to-Pulse Gapless（零間隙無縫銜接）？
-
-如果 Sequencer 等前一個脈衝播完才去取下一條指令、查波形表，中間一定會產生數個 clock 的死區（Gap）。要做到 **100% Gapless**，必須靠硬體與編譯器三管齊下：
+## 一、真正的 Pulse-to-Pulse Gapless（零間隙）
 
 ```mermaid
 flowchart LR
-    SEQ["qctrl_local_seq<br/>(提前送出未來 8~16 筆指令)"] --> FIFO["TX 內建 Command FIFO<br/>(Look-ahead 預取佇列)"]
-    FIFO -->|"最後 1 sample 自動切換<br/>0-cycle 死區"| GEN["Waveform Engine<br/>(BRAM 包絡 + Virtual-Z + DRAG)"]
-    GEN --> DAC["RFDC DAC<br/>(連續無縫波形)"]
+    SEQ["tProc v2 / qctrl_local_seq<br/>(提前送出未來指令)"] --> FIFO["TX 內建 FWFT Command FIFO<br/>(深度 16–32 預取佇列)"]
+    FIFO -->|"最後 1 clock 自動切換<br/>0-cycle 死區"| GEN["SSR Waveform Engine<br/>(單一基底 BRAM + Virtual-Z + DRAG)"]
+    GEN --> DAC["RFDC DAC"]
 ```
 
-1. **TX IP 內建 Command FIFO（預取佇列）**：
-   - `qtx_xy_drive`、`qtx_flux_drive`、`qtx_ro_mux` 的輸入端都內建深度 16–32 的 **Command FIFO**。
-   - `qctrl_local_seq` 不必死等前一個脈衝結束，而是提前把接下來幾個脈衝（含目標時間戳 `t_start` 或 `back_to_back` 旗標）推進 FIFO。
-   - 當第 $k$ 個脈衝播到**最後一個 clock** 時，波形引擎直接從 FIFO 彈出第 $k+1$ 筆指令，在**下一個 clock 0-cycle 無縫接軌**（同時瞬時更新 Virtual-Z 相位與 BRAM 指標）。
-2. **波形長度與時脈邊界對齊**：
-   - 因為 RFDC 每個 FPGA clock 同時輸出多個 sample（例如 16 samples/clk），若脈衝長度不是 16 samples 的整數倍，傳統做法會被迫補 0 產生微隙。
-   - **進階解法**：① 編譯器預設將常用單/雙量子位元閘長度對齊至 FPGA clock 邊界；② 若真需 sub-clock 解析度，TX IP 透過 **Barrel Shifter（樣本移位器）** 在最後一拍把下一個脈衝的頭接在上一個脈衝的尾。
+1. **FWFT Command FIFO 預取**：TX 引擎播到第 $k$ 個脈衝最後一拍時，零間隙彈出第 $k+1$ 筆指令並同步更新 Virtual-Z 相位。
+2. **Clock 邊界對齊**：編譯器預設將長度對齊各通道自己的 fabric 時脈：XY／mux `491.52 MHz`（`2.035 ns`）、flux `245.76 MHz`（`4.069 ns`）；如需 sub-clock 解析度再選配 Barrel Shifter。
 
 ---
 
-## 二、如何優雅支撐「超長 RB（數千～上萬個隨機 Clifford 閘）」？
+## 二、徹底根治長 RB `compile()` 失敗（三層方案）
 
-1. **極致壓縮波形與指令（Virtual-Z 合成法）**：
-   - 任何單量子位元 Clifford 閘都能分解成「最多 2 個固定 $X_{\pi/2}$ 脈衝 ＋ Virtual-Z 相位旋轉」。
-   - 因此 `qtx_xy_drive` 的 BRAM 裡只需存 **1 條 $\pi/2$ 波形**，RB 指令中只需傳入 16-bit 相位角，**1 個脈衝 = 1 條精簡指令**，大幅壓縮 PMEM 佔用量。
-2. **Ping-Pong PMEM（雙緩衝無縫串流，支援無限長 RB）**：
-   - 把 `qctrl_local_seq` 的指令記憶體切成 **Bank A / Bank B** 兩半。
-   - 當 Sequencer 正在執行 Bank A 的第 1–4000 個閘時，背景 DMA 悄悄把第 4001–8000 個閘灌進 Bank B；Bank A 跑完最後一拍無縫切到 Bank B，徹底突破片上 BRAM 容量上限！
-3. **硬體原生 RB 選項（選配）**：
-   - 若未來需要極大量單發隨機序列，可在 Sequencer 裡加一顆超輕量 **PRNG（Xoshiro/LFSR）** 查 Clifford LUT 即時生成序列。
+### 為什麼官方 QICK 長 RB 一定會爆？
+- 實查 6 個官方 `qick_tprocv2_*_standard` BD：**`PMEM_AW = 12`（4,096 指令）**、**`WMEM_AW = 10`（1,024 筆波形）**、**`DMEM_AW = 14`（16,384 words）**、`LIFO DEPTH = 8`，且 `asm_v2.py` L568 只要 `pmem_size > 2048` 每個跳轉就膨脹成 **2 條指令**。
+
+### QICK 2.0 的根治設計：**不要把 RB unroll 成 128-bit 原始指令！**
+
+1. **單一基底波形重用（借鏡 QubiC 2.0 Virtual-Z 分解法）**：  
+   任何單量子位元 Clifford 閘最多只需「2 個固定 $X_{\pi/2}$ 脈衝 + Virtual-Z 相位」。`qtx_xy_drive` BRAM 只需要存 **1 條 $\pi/2$ 波形**，BRAM 用量直接砍到原本 1/10 以下。
+2. **32-bit 壓縮 `Gate-ID + Virtual-Z` 序列（URAM + 選配 DDR4 Ping-Pong）**：
+   - 把每個 RB gate 壓縮成 **32-bit descriptor**（例如：`[Gate-ID 8b | VZ phase 16b | flags 8b]`），比直接串流 128-bit 原始指令省下 **4 倍頻寬與容量**！
+   - **短期（Phase 1，URAM 支援）**：直接塞進 URAM-backed `DMEM`（輕鬆 `128k–512k` 筆 gate，零 DMA 斷流風險，compile 幾毫秒完成）。
+   - **中長期（Phase 2，多核串流）**：5 顆 `qctrl_local_seq` 同時跑每 `20 ns` 一閘時，壓縮格式總頻寬僅 **`5 × 200 MB/s = 1,000 MB/s`**（遠低於 `> 3,000 MB/s` DDR4/DMA 頻寬；原本串流 128-bit 會飆到 `4,000 MB/s` 直接爆掉！），並強制加裝 **硬體 `underrun` 錯誤計數暫存器**（絕不允許靜默斷裂）。
+3. **選配硬體 PRNG（LFSR/Xoshiro）**：若要超長無重複隨機測試，可在 Sequencer 內直接查 Clifford LUT 即時生成。
 
 ---
 
-## 三、保留 QICK 習慣的四層後端軟體與 Compiler 架構
-
-你可以繼續用自己最習慣的 QICK Python 寫實驗，但把底層重構為乾淨的 **四層解耦架構**：
+## 三、四層解耦軟體架構（`python/qickv2/` 獨立套件，零 `import qick`）
 
 ```mermaid
 flowchart TB
-    L1["Layer 1: QICK-Style Python Frontend<br/>(declare_gen / add_pulse / pulse / measure / set_readout_mode / set_flux_iir)"]
-    L2["Layer 2: Hardware-Agnostic IR (時間軸中間表示層)<br/>• 自動 Virtual-Z 合併<br/>• Gapless 時間衝突檢查<br/>• 自動拆解成多個 Tile-Local Sequencer 程式 + 插入 SYNC"]
-    L3["Layer 3: Target Assembler<br/>(編成固定 64/128-bit 二進位指令流 + 波形/權重表)"]
-    L4["Layer 4: Thin HAL / Driver (PYNQ / Pyro / gRPC)<br/>(讀 .hwh / hw_manifest.json → AXI-Lite 設定 + DMA 搬運 + 回傳 NumPy)"]
+    L1["Layer 1: QICK-Style Frontend (python/qickv2/)<br/>QickV2Program / AveragerProgramV2 / 相容 slab_qick_calib 自動校正流程"]
+    L2["Layer 2: Lightweight Timeline IR (借鏡 QubiC-IR)<br/>• Virtual-Z Folding • Overlap / Clock 對齊檢查<br/>• 壓縮 RB Gate-ID 編譯 • Phase 2 自動拆多核 + 插 SYNC_BARRIER"]
+    L3["Layer 3: Target Assembler & DMA Packer<br/>(Phase 1: tProc v2 + URAM / Phase 2: 5× 128b + 32b 壓縮 RB 表)"]
+    L4["Layer 4: Thin PYNQ HAL + Verilator/xsim Emulator<br/>(讀 .hwh bindto 自動綁定；借鏡 qubic_emulator 免上板盲測)"]
 
     L1 --> L2 --> L3 --> L4
 ```
 
-### 為什麼一定要多出「Layer 2（IR 中間層）」？
-- **解耦實驗腳本與硬體細節**：你在 Python 裡還是像寫單一程式一樣寫多通道實驗；**Layer 2 Compiler 會自動把整張時間軸拆成各個 `qctrl_local_seq` 的獨立微程式**，並在需要全域對齊（如雙量子位元 CZ 閘、Mid-Circuit Measurement）處自動插入 `SYNC_BARRIER`。
-- **編譯期抓錯**：如果兩個脈衝重疊、違反 Gapless 對齊、或超過 FIFO 深度，在 Python 編譯期（幾毫秒內）就會立刻報錯，不用上板盲測。
-- **自動最佳化**：連續的 Virtual-Z 旋轉在編譯期自動合併為單一相位值，零硬體開銷。
+### 為什麼一定要把 Emulator 當一等公民？
+借鏡 QubiC 的 **`qubic_emulator`**，改完 IR、壓縮 RB 編譯器或 RTL 後，先在 PC 上跑 cycle-accurate 模擬確認 `0` underrun、`0` overlap 與預期相位，再燒錄上 ZCU216 實測，能省掉大量除錯時間。
 
 ---
 
-## 四、Milestone 1 & 2 軟硬體同步推進順序
+## 四、軟硬體同步推進順序
 
-| 階段 | 硬體先做（Vivado IP） | 後端同步做（Python / Compiler） | 驗收目標 |
-|---|---|---|---|
-| **M1-a** | `qctrl_sync_hub` + 1 顆 `qctrl_local_seq` + `qtx_ro_mux`（含 Command FIFO） | Layer 4 HAL + 精簡 Assembler + QICK-style API | DAC 打出連續 **Gapless** 多音脈衝，示波器確認零間隙 |
-| **M1-b** | `qrx_mux_pipeline`（Tap A/B：PFB + 加權積分窗）+ `qrx_capture_hub` | 加入 `set_readout_mode('raw'/'boxcar'/'matched')` | 一鍵完成 TOF（Raw）→ 掃積分窗 → 畫 I/Q Blob → 灌權重表升級 Matched Filter |
-| **M2-a** | `qtx_xy_drive`（即時 DRAG + Virtual-Z）+ `qtx_flux_drive`（硬體 IIR 預失真） | Layer 2 IR 加入自動 Virtual-Z 合併與多 Sequencer 自動切分 | 跑通數千閘 **Gapless 長 RB** 與 Flux 即時失真補償 |
-| **M2-b** | `qrx_mux_pipeline` Stage 3（3-State + LLR）+ `qctrl_feedback_router` | IR 加入條件分支語法（`if_state(|1⟩ / |2⟩)`） | 實測 < 300 ns Active Reset 與 `|2⟩` Leakage Reduction |
+| 階段 | 硬體（Vivado IP） | 軟體（`python/qickv2/`） | 驗收門檻 |
+| :--- | :--- | :--- | :--- |
+| **Phase 0** | flux IP 單獨繞線 | Python 逐位元參考模型＋testbench | 逐位元一致；`245.76 MHz` 時 `WNS ≥ +0.2 ns` |
+| **Phase 1** | v24 換上 8 路 flux；精簡 mux | 上游 `qick`＋flux／mux 驅動；flux 校正流程（步階響應 → 擬合 → 係數） | 全晶片 `WNS ≥ 0`；flux 步階響應通過；1–8 tone 正確 |
+| **Phase 2a** | Crosstalk matrix、選配 FIR | crosstalk 校正 | 依 Phase 1 實測資源決定 |
+| **Phase 2b** | 分散式多核＋`feedback_router`＋`underrun` 計數＋`XCOM` | IR 自動切核、`SYNC_BARRIER`、`if_state`、壓縮 RB、模擬器 | `0` underrun、`~200–400 ns` 實體 Active Reset、雙板同步 |

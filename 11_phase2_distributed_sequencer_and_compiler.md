@@ -1,84 +1,90 @@
-# 單元十一（Phase 2 詳細設計）：分散式區域時序核（`qctrl_local_seq`）、Ping-Pong 無限長 RB 與多核 Timeline IR 編譯器
+# 單元十一（Phase 2 詳細設計）：分散式 `qctrl_local_seq`、壓縮版無限長 RB 與多核 Timeline IR 編譯器
 
-Phase 1 借殼 `tProc v2` 驗證完所有新世代 TX/RX 物理資料面後，**Phase 2** 的目標是把「單一中央處理器」升級為 **分散式 Tile-Local 多核架構 + 自動切核編譯器**，徹底解決 16 路全開時的跨晶片繞線瓶頸、無限長 Gapless RB、以及 `< 200 ns` 多態條件回饋。
+> **版本狀態**：v3.0（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。屬於 Phase 2b。**文中以 `307.20 MHz`／`3.255 ns` 計算的數字來自 v2.1，開工前要依 v3.0 時脈重算。**
+
+Phase 1 借殼 `tProc v2` 驗證完所有新世代 TX/RX 物理資料面後，**Phase 2** 將控制核心演進為 **QubiC 2.0 啟發的分散式 Tile-Local 多核架構 + 自動切核 IR 編譯器**。
 
 ---
 
-## 一、Phase 2 硬體拓撲：`1 Sync Hub + 5 Local Sequencers + 1 Feedback Router`
+## 一、Phase 2 硬體拓撲：`1 Sync Hub + 5 Local Sequencers + 1 Feedback Router + XCOM`
+
+v3.0 有三個時脈域（RF `491.52`、flux `245.76`、ADC `307.20 MHz`），`t_global` 的基準時脈與 MTS 做法待開工前決定：
 
 ```mermaid
 flowchart TB
-    HUB["qctrl_sync_hub<br/>• 48-bit 全域 t_global<br/>• RFDC MTS SYSREF 對齊<br/>• SYNC_BARRIER 全員同步放行"]
-    FBR["qctrl_feedback_router<br/>• 廣播 32-bit 狀態匯流排<br/>  (16 qubits × 2-bit |0>/|1>/|2>)<br/>• 延遲僅 2 clocks (~6.5 ns)"]
+    HUB["qctrl_sync_hub<br/>• 48-bit 全域 t_global<br/>• RFDC MTS SYSREF 對齊<br/>• SYNC_BARRIER / XCOM 介面"]
+    FBR["qctrl_feedback_router (類 QubiC FPROC)<br/>• 廣播 32-bit state_bus (16 qubits × 2-bit |0>/|1>/|2>)<br/>• 純數位轉送延遲 ~2 clks (~6.5 ns)"]
 
-    S0["Seq_Tile0<br/>(貼近 DAC0: 4× Flux)"]
-    S1["Seq_Tile1<br/>(貼近 DAC1: 3× Flux + 1× RO Mux)"]
-    S2["Seq_Tile2<br/>(貼近 DAC2: 4× XY RF)"]
-    S3["Seq_Tile3<br/>(貼近 DAC3: 4× XY RF)"]
-    SRX["Seq_RX<br/>(貼近 ADC2: RX Trig + 掃頻步進)"]
+    S0["Seq_Tile0<br/>(DAC0: 4× RF XY)"]
+    S1["Seq_Tile1<br/>(DAC1: 1× RO Mux + 3× RF XY)"]
+    S2["Seq_Tile2<br/>(DAC2: 4× DC Flux)"]
+    S3["Seq_Tile3<br/>(DAC3: 4× DC Flux)"]
+    SRX["Seq_RX<br/>(ADC2: RX Trig + 掃頻步進)"]
 
     HUB -->|"t_global / barrier_go"| S0 & S1 & S2 & S3 & SRX
     SRX -->|"RX 狀態"| FBR
     FBR -->|"state_bus[31:0]"| S0 & S1 & S2 & S3 & SRX
 ```
 
-- **為什麼這樣擺？** 每顆 `qctrl_local_seq` 物理位置緊貼自己負責的 RFDC Tile，**128-bit 寬指令線只走幾毫米（局部繞線）**，在 `307.20 MHz` 下完全不會像單核 tProc 那樣跨晶片拉爆 Timing！
+*(註：已對齊 v3.0 —— Tiles 0–1 為 7 路 RF XY + 1 路 RO Mux，Tiles 2–3 為 8 路 DC Flux。)*
 
 ---
 
-## 二、`qctrl_local_seq` 精簡指令集（8 條定長 128-bit 指令）
-
-不做成肥大的通用 CPU，而是精簡成 **1 clock/指令** 的事件引擎：
+## 二、`qctrl_local_seq` 精簡指令集（8 條定長 128-bit 指令，參考 QubiC 2.0）
 
 | 指令 | 功能說明 |
-|---|---|
-| `PLAY_PULSE` | 直接將 128-bit 指令推進對應 TX 的 FWFT Command FIFO（達成 **0-cycle Gapless**） |
-| `WAIT_ABS(t)` / `WAIT_REL(dt)` | 精準等待至 `t_global >= t`（解析度 `3.255 ns` @ `307.20 MHz`） |
-| `SYNC_BARRIER(mask)` | 向 `qctrl_sync_hub` 舉手等待；全員到齊後在**同一個 clock 同時放行**（用於雙量子位元閘 / 測量同步） |
+| :--- | :--- |
+| `PLAY_PULSE` | 將 128-bit 命令推進 TX FWFT Command FIFO（**0-cycle Gapless**） |
+| `WAIT_ABS(t)` / `WAIT_REL(dt)` | 等候至 `t_global >= t`（解析度取決於 `t_global` 時脈） |
+| `SYNC_BARRIER(mask)` | 向 `qctrl_sync_hub` 舉手，全員到齊同拍放行（跨 Tile 雙閘 / 測量 / `XCOM` 同步） |
 | `LOOP_START / LOOP_END` | 4 層零開銷硬體迴圈 |
-| `SWEEP_STEP(ch_mask, df/dg/dt)` | 1 個 clock 同步步進 TX/RX 頻率、增益或延遲（零 CPU 參與） |
-| `BRANCH_ON_STATE(q_id, st, pc)` | 讀取 `qctrl_feedback_router` 的 `state_bus`，例如 `if state[q0] == |2⟩ goto LRU`（`< 20 ns` 數位決策） |
+| `SWEEP_STEP(ch_mask, df/dg/dt)` | 1 clock 同步步進 TX/RX 頻率、增益或延遲 |
+| `BRANCH_ON_STATE(q_id, st, pc)` | 讀 `state_bus` 決定分支（如 `\|2⟩` → LRU；**純數位決策 `< 20 ns`，實體 Active Reset round-trip 約 `~200–400 ns`**） |
 | `VZ_UPDATE / PAULI_XOR` | 0-cycle Virtual-Z 相位旋轉與 QEC Pauli Frame 更新 |
-| `BANK_SWAP / END` | 觸發 Ping-Pong PMEM 銀行切換或結束實驗 |
+| `RB_EXEC(ptr, len) / END` | **呼叫壓縮 RB 序列播放器**（讀取 32-bit `Gate-ID + VZ` 表）或結束 |
 
 ---
 
-## 三、無限長 Gapless RB 核心機關：Ping-Pong PMEM（雙緩衝串流）
+## 三、修正後的無限長 Gapless RB：壓縮串流 + URAM Ping-Pong + Underrun 偵測
+
+> [!WARNING]
+> **已修正舊版頻寬盲點**：若 5 顆 Sequencer 同時串流未壓縮 `128-bit` 指令（每 20 ns 1 閘），總頻寬高達 **`5 × 800 = 4,000 MB/s`**，超過典型 DDR4/DMA `> 3,000 MB/s` 預算！
 
 ```mermaid
 flowchart LR
-    DMA["PS DDR4 → AXI-DMA<br/>(> 3,000 MB/s 背景補貨)"]
-    BA["PMEM Bank A<br/>(4,096 條指令)"]
-    BB["PMEM Bank B<br/>(4,096 條指令)"]
-    EXEC["qctrl_local_seq 執行引擎<br/>(每 20 ns 1 閘 ≈ 800 MB/s)"]
+    DDR["PS/PL DDR4 → SG-DMA<br/>(> 3,000 MB/s 背景補貨)"]
+    BA["URAM Bank A<br/>(32b 壓縮 Gate-ID+VZ)"]
+    BB["URAM Bank B<br/>(32b 壓縮 Gate-ID+VZ)"]
+    DEC["硬體查表展開器<br/>(Gate-ID → 128b cmd + VZ)<br/>＋ underrun_cnt 錯誤計數器"]
+    EXEC["qctrl_local_seq<br/>(每 20 ns 1 閘 ≈ 200 MB/s/核<br/>5 核總計 1,000 MB/s!)"]
 
-    DMA -.->|"背景寫入空銀行"| BB
-    BA -->|"正在執行 (0-cycle 切換)"| EXEC
-    BB -.->|"Bank A 跑完無縫接軌"| EXEC
+    DDR -.->|"背景補滿空銀行"| BB
+    BA -->|"0-cycle 切換"| DEC --> EXEC
+    BB -.-> DEC
 ```
 
-- 每顆 Sequencer 配兩塊各 4,096 條指令的 BRAM（Bank A / Bank B）。
-- 跑 10,000+ 閘超長 RB 時：Sequencer 正在跑 Bank A，DMA 在背景悄悄把下一批 4,096 閘灌進 Bank B；Bank A 跑完最後一拍 **0-cycle 無縫跳進 Bank B** 並通知 DMA 補貨 Bank A。
-- 頻寬餘裕高達 **4 倍**（DMA `> 3 GB/s` vs 消耗 `~0.8 GB/s`），徹底突破片上 BRAM 容量天花板！
+1. **4× 頻寬壓縮**：每筆 RB gate 只存 **32-bit**（`Gate-ID 8b | VZ phase 16b | flags 8b`），由硬體查小型 native-gate LUT（搭配 QubiC 式單一 $\pi/2$ 基底波）即時展開。**5 核滿載僅 `1,000 MB/s`**，安全餘裕高達 **3 倍**！
+2. **URAM 深緩衝**：單核用 URAM 即可放數萬～數十萬筆 32-bit gate，大多數實驗甚至**不需啟動背景 DMA**。
+3. **絕不靜默斷裂**：必須實作 **硬體 `underrun_cnt` 暫存器**；若 Linux/DDR4 抖動導致 Bank 沒及時補滿，Python 讀回時立即報錯。
 
 ---
 
-## 四、Phase 2 的靈魂：Python Layer 2 Timeline IR 多核編譯器
+## 四、Python `Layer 2 Timeline IR` 多核編譯器（借鏡 `QubiC-IR`）
 
-使用者在 Python 端**完全不需要手動寫 5 支程式**，維持熟悉的 QICK 單一腳本寫法：
+使用者維持熟悉的單一腳本寫法：
 
 ```python
 with prog.loop("shots", 1000):
     prog.pulse("q0_xy", "pi_half", gapless=True)
     prog.virtual_z("q0_xy", 90)
-    prog.cz_gate("q0_flux", "q1_flux", length_ns=40)   # 跨 Tile 雙量子位元閘
+    prog.cz_gate("q0_flux", "q1_flux", length_ns=40)
     st = prog.measure("ro_mux", qubits=[0, 1])
-    with prog.if_state(st[0], 2):                      # 偵測 |2> Leakage!
+    with prog.if_state(st[0], 2):   # 偵測 |2⟩ Leakage!
         prog.pulse("q0_xy", "ef_pi")
 ```
 
-**Layer 2 Compiler 在幾毫秒內自動執行 4 個 Pass：**
-1. **Pass 1 — Virtual-Z Folding**：將連續 Virtual-Z 合併進下一個脈衝相位（零硬體時間）。
-2. **Pass 2 — Timeline & Gapless Check**：檢查脈衝時間重疊、驗證 `gapless=True` 是否對齊 clock 邊界，有錯直接於編譯期報錯。
-3. **Pass 3 — Auto-Partitioning（自動切核）**：依通道所屬 Tile 自動將單一時間軸拆成 **5 份獨立微程式**（`Seq_Tile0..3` + `Seq_RX`），並在跨核閘（如 `cz_gate`）與條件分支（`if_state`）自動安插 `SYNC_BARRIER`。
-4. **Pass 4 — 128-bit Binary Packing & Ping-Pong Chunking**：輸出 128-bit 機器碼；若超過單 Bank 4,096 條指令，自動切分為 Ping-Pong DMA 串流區塊。
+**4 個編譯 Pass（先在 `qubic_emulator` 風格模擬器驗證過，再上板！）：**
+1. **Virtual-Z Folding**：連續相位旋轉編譯期合併（零硬體週期）。
+2. **Timeline & Gapless Check**：檢查脈衝重疊、clock 邊界對齊、FIFO 深度。
+3. **Auto-Partitioning**：依 Tile 拆成 5 份微程式（`Seq_Tile0..3` + `Seq_RX`），在跨核閘／條件分支／`XCOM` 跨板事件自動插 `SYNC_BARRIER`。
+4. **Binary Packing & Compressed RB Chunking**：一般控制流輸出 128-bit 指令；RB 區段自動輸出 **32-bit 壓縮 `Gate-ID + VZ` 陣列**並切分為 URAM/Ping-Pong 區塊。

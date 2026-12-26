@@ -1,193 +1,248 @@
-# QICK 2.0 Final Master Design Plan: Full ZCU216 Bitstream (`.bit`) & Python (`qick2`) Upgrade Solution
+# QICK 2.0 Master Design Plan（唯一規格來源）
 
-**Status:** Finalized Architecture Specification for Peer Review  
-**Target Hardware:** AMD/Xilinx ZCU216 (`xczu49dr-ffvf1760-2-e`, Gen 3 RFSoC)  
-**Toolchain:** Vivado 2023.1 + PYNQ + Standalone `qickv2` Python Package (Direct Fork/Copy — Zero `import qick` Dependency)  
+**版本**：v3.0（2026-12-26）。v2.1 全文保留在 [archive/DESIGN_PLAN_v2.1.md](./archive/DESIGN_PLAN_v2.1.md)。  
+**硬體**：AMD/Xilinx ZCU216（`xczu49dr-ffvf1760-2-e`，Gen 3 RFSoC）＋自製類比轉接板（取代 XM655）  
+**工具**：Vivado 2023.1、PYNQ、QICK `0.2.436`  
+**基底設計**：`v24/mux8_7864_n9_pfb226_weight`（已繞線，`WNS = +0.021 ns`；`v24/` 在上層 `qick-main` 工作目錄，不在本 repo）  
 
----
-
-## 1. Final System Specification (All Requirements Unified)
-
-| Category | Finalized QICK 2.0 Specification |
-|---|---|
-| **DAC Channel Density** | **16 / 16 Physical DACs Active**: `1 × Readout Mux` (runtime-selectable **1, 2, or up to 8 tones** via bitmask + full-scale dynamic-range scaling) + `7 or 8 × Qubit RF (XY)` + `8 or 7 × Fast Flux (Z)` |
-| **Frequency Coverage (Mixer-Free)** | **Readout Mux (`5.5 – 7.5 GHz`)** + **Single-Tone Qubit XY (`0.10 – 6.00 GHz`, zero fold at 4.5–5.3 GHz transmon band!)** + **True DC – 1.6 GHz** Fast Flux + **Mixer-Free Direct ADC Readout (`5.5 – 7.5 GHz`)** |
-| **Unified Clock Tree** | **All 16 DACs on ONE `245.76 MHz` (`4.07 ns`) Clock** (`7.86432 GSPS` RF/Mux : `3.93216 GSPS` DC Flux = `2 : 1`) + **`2.4576 GSPS` (`307.20 MHz`) ADC** (widest `1.23 GHz` mixer-free Nyquist window) |
-| **Readout Modes (Single `.bit`)** | **Dual-Mode RX** (`2× Wideband Dyn-DDC` + `8× 2x-Oversampled PFB` with **Lockstep HW Frequency Sweep**) $\rightarrow$ **4-Tap Pipeline**: `Tap A` (Raw TOF) $\rightarrow$ `Tap B` (Boxcar / Complex Matched Filter) $\rightarrow$ `Tap C` (`\|0⟩/\|1⟩/\|2⟩` Leakage + 4-bit Soft LLR + `< 20 ns` local feedback) $\rightarrow$ `Tap D` (QEC Syndrome) |
-| **Pulse & RB Capabilities** | **0-Cycle Gapless** FWFT Command FIFOs, BRAM envelopes, real-time **DRAG**, hardware **Virtual-Z**, **Look-Ahead Parallel IIR** Flux pre-distortion, and **Ping-Pong PMEM** for 10,000+ gate RB |
-| **Multi-Board & QEC Path** | `< 20 ps` RFDC MTS + 25G SFP28/GTY fixed-latency mesh + 100G RoCEv2 / PCIe **GPUDirect RDMA** $\rightarrow$ Persistent CUDA QEC Decoder |
-| **Python Compatibility** | **Fully standalone `qickv2/` package** (direct copy with zero `import qick`), auto-bound via PYNQ `.hwh` `bindto`, 100% preserving QICK `class / _initialize / _body` structure |
+> [!IMPORTANT]
+> 本文件與 `05`–`12` 有出入時，以本文件為準。文中的數字分成「實測」「計算／模擬」「待驗證」三類，對照表在第 10 節。
 
 ---
 
-## 2. Part A — Complete `.bit` Firmware Solution (Hardware & Vivado Build)
+## 1. 需求與範圍
 
-### 2.1 Golden `245.76 MHz` DAC Clock Tree (`7.86432 / 3.93216 / 2.4576 GSPS`)
+| 功能 | 需求 | 不做 |
+| :--- | :--- | :--- |
+| **Readout mux** | 只用於 resonator readout，約 `5.5–7.5 GHz`；最多 8 tone，每個 pulse 可任選 1–8 個；ADC 端直接取樣解調 | 外部類比 mixer |
+| **Qubit XY** | 掃頻 `50 MHz–8 GHz`（盡量涵蓋） | 即時 DRAG |
+| **Flux** | DC pulse，搭配**高解析預失真**（最優先） | Crosstalk matrix（延到 Phase 2） |
 
-Why **`7.86432 GSPS` (`245.76 MHz × 32`, $f_s/2 = 3.932\text{ GHz}$)** is the exact sweet spot for `5.5–7.5 GHz` resonators + `0.1–6.0 GHz` qubits:
-- **Zero conflict with `4.3 – 6.0 GHz` Transmons:** Moving $f_s/2$ down to `3.932 GHz` places the Nyquist fold in the empty gap between Fluxonium (`< 3.55 GHz`) and Transmon (`> 4.30 GHz`), so **all `4.30 – 6.00 GHz` qubits AND all `5.50 – 7.45 GHz` readout resonators sit dead-center in 2nd Nyquist (`Gen3 Mix-Mode`)**!
-- **Ultra-Relaxed `245.76 MHz` (`4.069 ns`) Clock Across ALL 16 DACs:** Zero inter-DAC CDCs, effortless positive timing slack (`WNS > +0.8 ns`), and standard `0.1–8 GHz` baluns stay 100% within spec!
+### 相對 v2.1 的主要改變
+
+| 項目 | v2.1 | v3.0 | 原因 |
+| :--- | :--- | :--- | :--- |
+| 基底 | 新建 `qick2_216_p1` | 改以 `v24` weight 版為底 | P1 繞線後 `WNS = −0.617 ns`；v24 已有 7 XY＋1 mux8＋PFB 且時序收斂 |
+| Tile 分配 | 0–1 = Flux、2–3 = RF | **0–1 = RF、2–3 = Flux** | 沿用 v24 已收斂的 RF 部分。**轉接板必須跟著改** |
+| 時脈 | 全部 `307.20 MHz` | RF `491.52`、Flux `245.76`、ADC `307.20 MHz` | Flux IIR 較容易收斂；RF 用 bypass 模式才有足夠頻寬 |
+| Mux DAC 模式 | DUC＋NCO | Real bypass，`7.86432 GSPS` | 整段 `5.5–7.5 GHz` 都落在同一個 Nyquist zone |
+| Flux 濾波 | 2 極點 IIR＋FIR＋M×M crosstalk | **4 極點 IIR**；FIR 選配、crosstalk 延後 | 先把預失真精度做到位 |
+| URAM | Phase 1 必用 | Phase 1 不需要 | DC pulse 只存邊緣波形，不需要大波形記憶體 |
+
+---
+
+## 2. 系統規格
+
+### 2.1 通道與時脈
+
+| Tile | 用途 | 取樣率 | Fabric 介面 | 耦合 |
+| :--- | :--- | :--- | :--- | :--- |
+| DAC Tile 0（`DAC00..03`） | XY ×4 | `7.86432 GSPS` real bypass；Phase 1c 改以 `9.58464 GSPS` 編譯 | 16 real/clk @ `491.52 MHz`（1c：`599.04 MHz`） | AC |
+| DAC Tile 1（`DAC10`） | Readout mux ×1 | `7.86432 GSPS` real bypass | 16 real/clk @ `491.52 MHz` | AC |
+| DAC Tile 1（`DAC11..13`） | XY ×3 | 同上 | 同上 | AC |
+| DAC Tiles 2–3（`DAC20..23`、`DAC30..33`） | Flux ×8 | `3.93216 GSPS`（RFDC 2× 內插） | 8 real/clk @ `245.76 MHz` | **DC** |
+| ADC Tile 2 | Readout | `2.4576 GSPS`，可往下調 | `307.20 MHz` | AC |
+| ADC 另一個 tile（Phase 1c，視需要） | 第二組 readout 頻段 | 獨立設定 | ≤ `307.20 MHz` | AC |
+
+### 2.2 時脈規則
+
+1. **編譯時用最高取樣率。** QICK 驅動只允許把取樣率往下調，不能往上；而且只能在初始化時設定，不能在程式執行中切換。
+2. **共用時脈的 tile 必須同比例縮放。** v24 的 Tile 0 和 Tile 1 目前共用 `clk_dac0`，所以 Tile 0 無法單獨切換。Phase 1a 就要把 Tile 1 改接自己的 `clk_dac1`。
+3. **tProc 的 `t_clk` 維持 `430.08 MHz`。** v24 直接取自 Tile 2 的 `clk_dac2`，換成 flux 後該時脈會變成 `245.76 MHz`。改由 `clk_core` MMCM 產生：`245.76 × 3.5 = 860.16 MHz`（VCO），`÷2 = 430.08`（`t_clk`）、`÷4 = 215.04`（`c_clk`）。
+4. **Flux 的起始時間落在 `4.069 ns` 格點上**，這由 flux 的 fabric 時脈決定。更細的時間位置由邊緣波形處理，取樣點間隔為 `0.509 ns`。
+5. **MTS 目前沒有。** v24 的 `Multi_Tile_Sync = false`，QICK 驅動也沒有 MTS 流程。沒有 MTS 時，每次重新初始化後 XY 與 flux 的相對延遲都可能改變，需重新校正。若要加入，SYSREF 選 `3.84 MHz` 可相容本計畫所有取樣率。
+
+### 2.3 自製轉接板需求
+
+| 路徑 | 需求 |
+| :--- | :--- |
+| XY（Tile 0、`DAC11..13`） | 寬頻 balun，目標 `50 MHz–8 GHz`；可切換濾波器：低於 `3.5 GHz`／`4.3–7.5 GHz`（Tile 0 上到 8 GHz 時另加一段） |
+| Mux（`DAC10`） | `5.5–7.5 GHz` 帶通或高通，濾掉 `0.36–2.36 GHz` 的鏡像 |
+| Flux（Tiles 2–3） | 主動差動轉單端 DC 驅動，**不可用磁性 balun**；AVTT、VOP、共模電壓依 PG269／DS926 核對；RFDC 的 `Link_Coupling` 改為 DC |
+| ADC | 可更換的陡峭 BPF（`>40–60 dB` 阻帶），通帶對應 3.2 節的取樣率設定 |
+
+---
+
+## 3. Readout mux（5.5–7.5 GHz、1–8 tone、免 mixer）
+
+### 3.1 發射端
+
+- `7.86432 GSPS` 的 Zone 2 為 `3.93–7.86 GHz`，涵蓋整段目標。mix-mode 的理想響應在 `5.5–7.5 GHz` 內起伏小於 1 dB。
+- **1–8 tone 已由 mask 支援**，可任選組合。
+- **要修的是振幅縮放。** `sg_mux8.v` 依 tone 數做粗略右移，3、5、6、7 tone 時分別損失 `2.5`、`4.1`、`2.5`、`1.2 dB`。改成全精度相加後飽和，由軟體設定每個 tone 的 gain，總和不超過滿刻度。
+- **精簡架構**：每 tone 一個 DDS，再乘上 16 組固定相位旋轉，取代每 tone 16 個 DDS。估計從 `256 BRAM / 432 DSP` 降到約 `16 BRAM / 280 DSP`。旋轉係數由軟體算好後寫入，更新須與 `WE_REG` 同步。
+- 加上 8 tone 共用的上升／下降邊緣窗，降低旁瓣。
+
+### 3.2 接收端
+
+直接取樣可行，但**一顆 ADC 無法同時無混疊地收滿 2 GHz**。`2.4576 GSPS` 的一個 Nyquist zone 只有 `1.229 GHz`，扣掉兩側各 10% 後：
+
+| ADC 取樣率 | Fabric | 可用頻段 | 頻譜方向 |
+| :--- | :--- | :--- | :--- |
+| `2.1504 GSPS` | `268.80 MHz` | `5.48–6.34 GHz`（Zone 6） | 反轉 |
+| `2.21184 GSPS` | `276.48 MHz` | `5.64–6.52 GHz`（Zone 6） | 反轉 |
+| `2.4576 GSPS` | `307.20 MHz` | `6.27–7.25 GHz`（Zone 6） | 反轉 |
+| `2.21184 GSPS` | `276.48 MHz` | `6.75–7.63 GHz`（Zone 7） | 正常 |
+
+- **8 個 resonator 落在同一格**：一顆 ADC 即可，換晶片時改取樣率並換對應的 BPF。
+- **跨度更大**：用兩個 ADC tile（`2.21184`＋`2.4576 GSPS`）加兩組 PFB，同時涵蓋 `5.64–7.25 GHz`。
+- **不採用**一顆 ADC 配 2 GHz 寬 BPF：相鄰 zone 的雜訊會摺疊進來，最多差 3 dB，tone 也可能互相重疊。
+
+> [!WARNING]
+> DS926 列出 ZU4xDR 的 ADC 滿功率頻寬（−3 dB）典型值為 `6 GHz`，`6–7.5 GHz` 在規格之外。另外，`100 fs` RMS 抖動在 `7.5 GHz` 會把單點 SNR 限制在約 `46.5 dB`。**必須先用現有 v24 接訊號源實測，再定案轉接板。**
+
+---
+
+## 4. Qubit XY（掃頻 50 MHz–8 GHz）
+
+沿用 v24 的 `axis_signal_gen_v6`，不使用 P1 的 `qick2_xy_drive`。需要 DRAG 時直接寫進 I/Q 波形。
+
+| 取樣率 | Zone 1 | Zone 2 | 可用時間 |
+| :--- | :--- | :--- | :--- |
+| `7.86432 GSPS` | `0.05–3.54 GHz` | `4.33–7.47 GHz` | Phase 1a，7 路全部 |
+| `9.58464 GSPS` | `0.05–4.31 GHz` | `5.27–9.10 GHz` | Phase 1c，只有 Tile 0 的 4 路 |
+
+- **每一段可用一次硬體掃頻完成**；換 zone 或換取樣率要由軟體重新設定。
+- **`3.54–4.33 GHz` 在 Phase 1a 仍能輸出**，但鏡像離得太近（小於 `0.79 GHz`），難以用濾波器去除。若有 qubit 落在這裡，要等 Phase 1c，或用下面的雙取樣率比對。
+- **鏡像會造成假 qubit。** 驅動 `3.0 GHz` 時，`4.86 GHz` 會同時出現只低約 `4 dB` 的鏡像；用 Zone 2 時也有同樣情況。處理方式二選一：
+  1. 轉接板上的可切換濾波器。
+  2. 用兩種取樣率各掃一次：真的共振頻率不變，鏡像造成的會移動。
+- **Tile 0 上 `599.04 MHz` 的風險**：v24 最緊的路徑就在 `signal_gen_v6` 的相位計算（`491.52 MHz` 時只剩 `+0.021 ns`），需要額外加 pipeline。
+
+---
+
+## 5. Flux（DC pulse＋高解析預失真）
+
+### 5.1 架構
 
 ```mermaid
 flowchart LR
-    CLK["CLK104 245.76 MHz + SYSREF<br/>(RFDC MTS < 20 ps)"]
-    T_MUX["8-Tone Readout Mux (1 DAC)<br/>fs = 7.86432 GSPS (x32), 4x Hard DUC<br/>5.5–7.5 GHz (~1.6 GHz BW, Zone 2 Mix-Mode)"]
-    T_XY["Single-Tone Qubit XY (7..8 DACs)<br/>fs = 7.86432 GSPS (x32), 8x Hard DUC<br/>0.10–3.55 GHz (Zone 1) & 4.30–6.00 GHz (Zone 2)"]
-    T_FL["Fast Flux DC (8..7 DACs)<br/>fs = 3.93216 GSPS (x16), Mixer Bypass<br/>True DC – 1.6 GHz (8-lane Parallel IIR)"]
-    T_AD["Readout ADC (ADC20..21)<br/>fs = 2.4576 GSPS (x10) @ 307.20 MHz<br/>Direct Undersampling: Zone 5/6/7 (1.23 GHz/zone)"]
-    FAB["All 16 DACs Unified Fabric Domain<br/>245.76 MHz (4.07 ns, Zero Inter-DAC CDC)"]
-
-    CLK --> T_MUX & T_XY & T_FL & T_AD
-    T_MUX -->|"4x DUC (8 IQ/clk, 256b)"| FAB
-    T_XY -->|"8x DUC (4 IQ/clk, 128b)"| FAB
-    T_FL -->|"1x (16 real) / 2x (8 real)"| FAB
+    CMD["DC pulse 指令<br/>上升緣 / 平台值 / 下降緣"] --> EDGE["邊緣波形 RAM<br/>512 clk ≈ 2.08 µs / 路"]
+    EDGE --> SUM["x"]
+    SUM --> FAST["快極點 ×1<br/>8 lane 逐點精確計算"]
+    SUM --> SLOW["慢極點 ×3<br/>每 clk 更新一次 + 線性內插"]
+    FAST & SLOW --> ADD["y = x + Σ Bᵢ·(x − sᵢ)"]
+    XT["Crosstalk matrix<br/>(Phase 2 預留介面)"] -.-> SUM
+    ADD --> FIR["短 FIR<br/>(選配)"] --> SAT["+ DC bias<br/>rounding / 飽和旗標"] --> DAC["RFDC 2× 內插<br/>3.93216 GSPS"]
 ```
 
-- **Zero-Hole `0.10 – 7.50 GHz` Coverage:** `0.10 – 3.55 GHz` (Zone 1) and `4.30 – 7.50 GHz` (Zone 2) run natively at `7.86432 GSPS` with zero PLL changes; if a qubit ever sits inside `3.55 – 4.30 GHz`, `qickv2.rf_sweep` automatically shifts that tile via `DynamicPLLConfig` to `9.8304 GSPS` (Zone 1) for seamless coverage.
-- **16-DAC Allocation — LOCKED on Option B (`7 RF XY + 8 Fast Flux + 1 × 1/2/8-Tone Readout Mux = 16 DACs`):**
-  - **Tiles 0–1 (`DAC00..03`, `DAC10..13`) — 8 DACs:** Purely **DC-coupled Fast Flux (Z)** (`3.93216 GSPS @ 245.76 MHz`).
-  - **Tiles 2–3 (`DAC20..23`, `DAC30..33`) — 8 DACs:** Purely **AC-coupled Microwave RF** (`7 × Qubit XY` + `1 × 1/2/8-Tone Readout Mux`, `7.86432 GSPS @ 245.76 MHz`).
-  - **ADC Tile 2 (`ADC20..21`) — LOCKED on `2.4576 GSPS @ 307.20 MHz`** (widest `1.2288 GHz` mixer-free Nyquist window; Zone 6 = `6.144 – 7.373 GHz`).
+### 5.2 數值規格
 
-### 2.2 Complete 10-IP Hardware Architecture
+| 項目 | 規格 | 說明 |
+| :--- | :--- | :--- |
+| 極點 | 每路 4 個：1 快（`τ < 20 ns`）＋3 慢（`τ ≥ 20 ns`） | 正負振幅皆可 |
+| 係數 | 18-bit 尾數＋指數位移 | 長 `τ` 不會被捨入成 0 |
+| 狀態 | 48-bit | 避免長尾累積誤差 |
+| 洩漏係數 | **必須等於該極點輸入權重的總和** | 確保穩態補償量回到 0；P1 的 IIR 就是錯在這裡 |
+| 輸出 | 16-bit，convergent rounding | DAC 為 14-bit，不加 dither |
+| 溢位 | 飽和，並保留可讀回的旗標 | 不允許靜默溢位 |
+| 狀態清除 | 由軟體明確下指令 | 線路本身有記憶，pulse 之間不可自動清零 |
 
-```mermaid
-flowchart TB
-    subgraph CTRL["Control & Sync Plane (Phase 1: tProc v2 Shell → Phase 2: Distributed)"]
-        HUB["1. qctrl_sync_hub<br/>48b t_global + MTS + SYNC_BARRIER"]
-        SEQ["2. qctrl_local_seq (x5, Tile-Local)<br/>8-Instr 128b ISA + Ping-Pong PMEM<br/>+ HW Sweep + Pauli Frame"]
-        FBR["3. qctrl_feedback_router<br/>2-clk (~8 ns) 32-bit State Bus (1 tiny CDC from ADC)"]
-        HUB --> SEQ
-        FBR --> SEQ
-    end
+### 5.3 模擬結果
 
-    subgraph TX["SSR Vectorized TX Plane (16 DACs @ 245.76 MHz)"]
-        XY["4. qtx_xy_drive (x7, Tiles 2–3)<br/>FWFT Gapless FIFO + 4 IQ/clk Env<br/>+ Real-Time DRAG + Virtual-Z"]
-        FLUX["5. qtx_flux_drive (x8, Tiles 0–1)<br/>Dynamic DC + 8/16-Lane Look-Ahead<br/>Parallel State-Space IIR"]
-        MUX["6. qtx_ro_mux (x1, Tile 2/3)<br/>1/2/8-Tone Dynamic Mux + CLEAR<br/>+ Lockstep HW Freq Sweep (8 IQ/clk)"]
-    end
+線路模型為 `8 ns`、`60 ns`、`1 µs`、`30 µs` 四段失真（振幅 −5%、3%、−2%、1.5%），播放 `20 µs` DC pulse。數字為相對平台值的最大誤差：
 
-    subgraph RX["Unified Dual-Mode 4-Tap RX Plane (ADC @ 307.20 MHz)"]
-        DDC["7a. 2× qrx_dyn_ddc + 8× Oversampled PFB<br/>(1024-pt Quarter-Wave Interp ROM, >80 dBc SFDR)"]
-        PIPE["7b. qrx_mux_pipeline<br/>Tap A (Raw TOF) → Tap B (Boxcar / Matched Filter)<br/>→ Tap C (|0>/|1>/|2> + 4b Soft LLR, fb_en gated)"]
-        CAP["8. qrx_capture_hub<br/>Packetized AXI-DMA / DDR4 Ring Buffer"]
-        DDC --> PIPE
-        PIPE -->|"Tap A / Tap B"| CAP
-        PIPE -->|"Tap C (<20 ns)"| FBR
-    end
+| | 邊緣後 5–40 ns | 40 ns–1 µs | 15–20 µs | 關閉後的尾巴 |
+| :--- | :---: | :---: | :---: | :---: |
+| 不補償 | 1.31% | 1.08% | 0.91% | 0.81% |
+| P1 現有數值格式 | 0.12% | 0.054% | 0.14% | 0.16% |
+| **v3.0（含 14-bit DAC）** | **0.014%** | **0.013%** | **0.012%** | **0.012%** |
 
-    subgraph SCALE["Phase 3–4: Multi-Board & GPU QEC"]
-        GTY["9. qlink_gty_mesh (25G SFP28 Bare Link)"]
-        QEC["10. qec_stream_bridge (Hub FPGA → 100G GPUDirect RDMA)"]
-    end
+這是理想線路模型下的數位誤差。實際上限取決於線路步階響應量得多準，因此校正流程（量步階響應 → 擬合指數 → 換算反向極點）要和 IP 一起交付。
 
-    SEQ -->|"Unified 128-bit Cmd"| XY & FLUX & MUX & DDC
-    PIPE -->|"Tap D"| GTY
-    FBR <--> GTY
-    GTY <--> QEC
-```
+### 5.4 實作風險
 
-### 2.3 Full-Chip Resource Budget & Verified Prototype Evidence (`xczu49dr`)
-
-- **Full 16-DAC + 8-Tone Mux RX ZCU216 Estimate:** `~860 / 4,272 DSP48E2 (20.1%)`, `~116 / 1,080 BRAM36 (10.7%)`, `~95k / 425k LUTs (22.3%)` — ultra-light footprint with massive timing headroom at `245.76 MHz`.
-- **Already Verified in Vivado 2023.1 (`m1m2_zcu216_core/`):**
-  - All 5 core functions (Gapless RB + DRAG + VZ, Flux IIR, 4-tone Lockstep Mux TX + Dyn-DDC RX HW Sweep, Matched Filter, 3-State `|0⟩/|1⟩/|2⟩` + Soft LLR + `< 20 ns` Active Reset/LRU) passed **5/5 self-checking `xsim` tests (0 errors)** and synthesized on **`xczu49dr-ffvf1760-2-e`** with **0 errors, 0 critical warnings, 0 latches** (`1,292 LUTs / 0.30%`, `21 DSPs / 0.49%`, `3.5 BRAM / 0.32%`).
-
-![Verified Vivado 2023.1 QICK 2.0 Core Waveforms](./m1m2_zcu216_core/waveform_m1m2_vivado.svg)
-
-### 2.4 Reproducible `.bit` + `.hwh` Vivado Build Pipeline (Tcl-Driven)
-
-```text
-Qick2/
-├── firmware/
-│   ├── ip/
-│   │   ├── qick2_xy_drive/        (SSR RTL + AXI-Lite wrapper + package_ip.tcl → component.xml)
-│   │   ├── qick2_flux_predistort/ (8-lane Parallel IIR + AXI-Lite wrapper)
-│   │   ├── qick2_ro_mux_sweep/    (8–16 tone Mux TX + HW sweep + AXI-Lite wrapper)
-│   │   ├── qick2_rx_pipeline/     (Dyn-DDC + 4-Tap Matched Filter + 3-State/LLR)
-│   │   └── qick2_local_seq/       (Phase 2: qctrl_sync_hub + qctrl_local_seq + feedback_router)
-│   └── projects/
-│       └── qick2_216/
-│           ├── proj.tcl           (Mounts firmware/ip + board_part zcu216)
-│           ├── bd_qick2_216.tcl   (ZCU216 Option B: 16 DACs @ 245.76 MHz, ADC @ 307.20 MHz)
-│           ├── ios.xdc & timing.xdc
-│           └── build_bit.tcl      (One-command batch: synth → impl → write_bitstream → export .bit/.hwh)
-```
+- **單拍回授**：48-bit 狀態乘 18-bit 係數要在 `4.07 ns` 內完成，這是最可能不過的路徑。備案是改成 2-clk look-ahead，數學上等價，可多放一級 pipeline。
+- **RFDC 設定**：real 資料、mixer bypass 搭配 2× 內插是否合法，還沒用 Vivado 確認。備案是 `1.96608 GSPS`、1× 直接輸出 8 real/clk。
+- **過陡的邊緣**：2× 內插濾波器的通帶約到 `0.79 GHz`（以 80% Nyquist 估計），邊緣波形要先限頻寬，否則會有 ringing。
 
 ---
 
-## 3. Part B — Complete Python Solution (`python/qickv2/` Standalone Package)
+## 6. 資源預算
 
-**Golden Rule: Completely Self-Contained `qickv2/` — Zero `import qick`!**  
-`python/qickv2/` is a clean, independent copy of QICK's Python stack with all internal imports rewritten to `qickv2` (verified 0 top-level `qick` leaks via AST check) and all QICK 2.0 hardware drivers integrated directly in `qickv2/drivers/qick2_drivers.py`.
+### 6.1 真實基準
 
-### 3.1 Implemented Package Structure (`python/qickv2/`)
+| 設計 | LUT（/425,280） | DSP（/4,272） | BRAM（/1,080） | URAM | 時序 |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| `v24/mux8_7864_n9` | 156,330 | 2,124 | 1,041 | 0 | `+0.004 ns` |
+| `v24/mux8_7864_n9_pfb226` | 156,662 | 2,124 | 1,041 | 0 | **`−0.316 ns`，未收斂** |
+| **`v24/mux8_7864_n9_pfb226_weight`（本計畫基底）** | **159,660** | **2,160** | **1,042** | **0** | **`+0.021 ns`** |
+| `qick2_216_p1`（停用） | 176,839 | 3,167 | 868.5 | 0 | **`−0.617 ns`，未收斂** |
 
-```text
-python/
-├── pyproject.toml                  # pip install -e . (standalone qickv2)
-├── tests/test_qickv2.py            # Verified standalone unit test (0 qick dependency)
-└── qickv2/
-    ├── __init__.py                 # Exports QickV2Program, AveragerProgramV2, plan_wideband_sweep
-    ├── qick.py                     # QickSoc (auto-imports qick2_drivers)
-    ├── qickv2_program.py           # QickV2Program (preserves class / _initialize / _body!)
-    ├── rf_sweep.py                 # 0.10–7.50 GHz zero-hole Two-Tier Relay Sweep planner
-    └── drivers/
-        ├── qick2_drivers.py        # QrxMuxPipeline, QtxFluxDrive, QtxXyDrive, QtxRoMuxSweep
-        └── (generator / readout / tproc / peripherals / xcom)
-```
+> v2.1 把 `+0.004 ns` 記在 `pfb226` 上，那其實是 `mux8_7864_n9` 的結果。
 
-### 3.2 User-Facing Python Experience (100% Preserving QICK `class` / `_initialize` / `_body` Structure)
+### 6.2 v3.0 估算
 
-```python
-from qickv2 import QickSoc, QickV2Program, plan_wideband_sweep
+| 階段 | DSP | BRAM |
+| :--- | :---: | :---: |
+| 1a：8 路 int4 換成 flux | ~2,150（50%） | ~930（86%） |
+| 1b：加上精簡 mux | **~2,000（47%）** | **~690（64%）** |
+| 1c：再加第二組 ADC＋PFB | ~2,250（53%） | ~830（77%） |
+| 1b＋每路 16-tap FIR | ~3,020（71%） | ~690（64%） |
 
-class ActiveResetRBProgram(QickV2Program):
-    def _initialize(self, cfg):
-        self.declare_gen(ch=cfg["xy_ch"], nqz=2)
-        self.declare_gen(ch=cfg["flux_ch"], nqz=1)
-        self.declare_gen(ch=cfg["ro_mux_ch"], nqz=2)
-        self.declare_readout(ch=cfg["ro_ch"], length=cfg["ro_len"])
-
-        # QICK 2.0 native hardware extensions (single-bitstream, zero .bit re-flash!)
-        self.set_readout_mode(ch=cfg["ro_ch"], mode="state",
-                              weights=cfg["matched_w"], th_01=cfg["th01"], th_12=cfg["th12"], fb_en=True)
-        self.set_flux_iir(ch=cfg["flux_ch"], tau_cycles=8.0, amp=0.40, dc_offset=500)
-
-        self.add_gauss(ch=cfg["xy_ch"], name="pi_half", sigma=cfg["sigma"], length=cfg["len"])
-        self.add_loop("shots", cfg["reps"])
-
-    def _body(self, cfg):
-        self.pulse(ch=cfg["xy_ch"], name="pi_half", t=0)
-        self.pulse(ch=cfg["ro_mux_ch"], name="ro_pulse", t="auto")
-        self.trigger(ros=[cfg["ro_ch"]], t=0)
-
-soc = QickSoc("qick2_216.bit")
-prog = ActiveResetRBProgram(soc, reps=1000, final_delay=cfg["relax_delay"], cfg=cfg)
-iq_list = prog.acquire(soc, soft_avgs=1)
-```
+Flux 以每路約 90 DSP、2 BRAM 計。P1 在 74% DSP 時沒有收斂，因此 **FIR 與第二組 PFB 不要同時加入**，除非先用實測證明放得下。
 
 ---
 
-## 4. De-Risked 4-Phase Rollout Roadmap
+## 7. 開發階段
 
-| Phase | Firmware Deliverable (`.bit`) | Python Deliverable (`qick2/`) | Hardware Verification Gate |
-|---|---|---|---|
-| **Phase 1 (Weeks 1–4)** | **`qick2_216_p1.bit`**: Proven ZCU216 PS/CLK104/RFDC/DMA + `tProc v2` shell, **Option B 16 DACs @ `245.76 MHz` (`7.86432 / 3.93216 GSPS`) + ADC `2.4576 GSPS @ 307.20 MHz`** + packaged QICK 2.0 TX/Flux/RX IPs | `qickv2` standalone (`QickV2Program`, `qick2_drivers.py`, `rf_sweep.py` `0.10–7.50 GHz`) | Boot on ZCU216; verify `0.10–6.00 GHz` XY, `5.5–7.45 GHz` mixer-free `1/2/8`-tone Mux loopback, Flux IIR step flatness, & 4-Tap RX |
-| **Phase 2 (Weeks 5–8)** | **`qick2_216_p2.bit`**: Replace `tProc v2` with `qctrl_sync_hub` + `5× qctrl_local_seq` (Ping-Pong PMEM) + `qctrl_feedback_router` | `qick2/ir/` + `qick2/compiler/` (auto multi-core partitioning + Virtual-Z folding + Ping-Pong streaming) | Verify 10,000-gate gapless RB, `< 200 ns` Active Reset, & `\|2⟩` LRU on qubits |
-| **Phase 3 (Weeks 9–11)** | Multi-board RFDC MTS (`< 20 ps`) + `qlink_gty_mesh` (25G SFP28) | Multi-board cluster manager & global `t_global` sync API | Two-ZCU216 `< 20 ps` phase coherence & cross-board conditional trigger |
-| **Phase 4 (Weeks 12–16)** | Central Hub FPGA `qec_stream_bridge` (100G RoCEv2 / PCIe) | GPUDirect RDMA Persistent CUDA Decoder interface | `~1 μs` QEC cycle zero-backlog streaming decode |
+| 階段 | 工作 | 通過條件 |
+| :--- | :--- | :--- |
+| **0a** | 重寫 flux IP，並建立逐位元比對的 Python 參考模型與 testbench | RTL 與模型逐位元一致；5.3 節測例誤差 ≤ `0.02%`；單獨繞線 `245.76 MHz` 時 `WNS ≥ +0.2 ns` |
+| **0b** | 在 Vivado 確認 flux tile 的 RFDC 設定 | IP 驗證無錯，fabric 時脈與 BD 一致 |
+| **0c** | 用現有 v24 量 ADC 在 `5.5–7.5 GHz` 的增益、SNR、SFDR | 有實測曲線，可定案轉接板 BPF |
+| **1a** | v24 換上 8 路 flux；Tile 1 改接 `clk_dac1`；`t_clk` 改由 MMCM 產生 | 全晶片 `WNS ≥ 0`；上板後 XY、mux、readout 與 v24 表現一致；flux 步階響應通過 |
+| **1b** | 精簡 mux、每 tone gain、邊緣窗 | 1–8 tone 任意組合輸出正確；數位 SFDR ≥ 80 dBc；BRAM ≤ 70% |
+| **1c** | 視需要：第二個 ADC tile；Tile 0 改以 `9.58464 GSPS` 編譯 | `WNS ≥ 0`；Tile 0 能在兩種取樣率間切換 |
+| **2a** | Crosstalk matrix（8×8、8 lane 全速約 512 DSP，先評估稀疏版本）、選配 FIR | 依 1b 實測資源決定範圍 |
+| **2b** | 分散式 sequencer、`XCOM`（見 [`11`](./11_phase2_distributed_sequencer_and_compiler.md)） | 開工前依 v3.0 時脈重算 |
+| **3** | `emission_1dac.bit`：獨立專案 | 不變 |
+| **4** | Hub FPGA＋GPU QEC 解碼：遠期研發 | 不變 |
+
+Phase 1a 的 `.hwh` 與上游 `qick` 相容，建議先用上游套件，只為 flux 與新 mux 增加驅動。是否維持 v2.1 的獨立套件 `python/qickv2/` 見第 11 節。長 RB 的 32-bit 壓縮格式（見 [`08`](./08_compiler_and_gapless_rb.md)）維持為後續選項，不擋 Phase 1。
 
 ---
 
-## 5. Locked Decisions & Remaining Review Items
+## 8. 上游 QICK 的已知問題與處理
 
-**Locked Decisions:**
-- **16-DAC Split:** **Option B (`8 × Fast Flux` on Tiles 0–1 + `7 × RF XY` + `1 × 1/2/8-Tone Readout Mux` on Tiles 2–3, all 16 DACs @ `245.76 MHz`)**.
-- **Readout ADC:** **`2.4576 GSPS @ 307.20 MHz`** (widest `1.2288 GHz` mixer-free Nyquist window; Zone 6 = `6.144 – 7.373 GHz`).
-- **Python Stack:** Standalone `python/qickv2/` (0 `import qick`), preserving `class` / `_initialize` / `_body` (`AveragerProgramV2` compatible).
+| 問題（已對照原始碼） | v3.0 處理 |
+| :--- | :--- |
+| `signal_gen.v` 以截斷取代 rounding | Phase 1a 不動；確認時序有餘裕後再修 |
+| `sg_mux8.v` 粗略縮放、無邊緣窗；`dds_top.v` 的 `GAIN_REG` 沒有與 `WE_REG` 同步 | Phase 1b 隨精簡 mux 一併修正 |
+| `axis_pfb_readout_v4` 只有 7 taps/branch，且內部截斷 | 先量鄰近 tone 的實際串擾，不足再升級 |
+| `PMEM`／`WMEM`／`DMEM` 預設偏小，長 RB 編譯失敗 | 後續改用壓縮 RB 或加大記憶體 |
+| 17 顆 `sg_translator` | flux IP 直接接 tProc 格式可省 8 顆；其餘留到 Phase 2b |
 
-**Remaining Open Items for Collaborators:**
-1. **Analog Breakout Board:** Confirm physical cabling on Tiles 0–1 (**DC-coupled Flux**) vs Tiles 2–3 (**`0.1–8 GHz` wideband RF baluns**).
-2. **Flux IIR Pole Count:** **2 parallel exponential IIR poles + short FIR** per Flux channel (default), or **3–4 poles**?
-3. **Soft-Info Format:** **2-bit hard state (`|0⟩/|1⟩/|2⟩`) + 4-bit signed Soft LLR** per shot for downstream QEC decoders?
+---
+
+## 9. `qick2_216_p1` 的處置
+
+**停用，`.bit` 不可上板。** 除了時序沒過，RFDC 的 Tiles 2/3 需要 `122.88 MHz`，BD 卻給 `245.76 MHz`。若要重用其中的程式碼，先處理：
+
+| 元件 | 問題 |
+| :--- | :--- |
+| `qick2_flux_drive` | 係數用 `32767` 而非 `32768`，穩態會殘留補償量；設定暫存器跨時脈沒有同步 |
+| `qick2_xy_drive` | DRAG 接在相位旋轉之後且只加到 Q，Virtual-Z 不為 0°／180° 時就錯 |
+| `qick2_ro_mux` | `step_sweep_i` 沒有邊緣偵測，一次觸發會跳約 10 步 |
+| `qick2_rx_pipeline` | 忽略 `tvalid`、積分窗最長 63 clk、觸發訊號沒有同步 |
+| `python/qickv2` | `trace_forward` 不認得新 IP；`QtxXyDrive` 的暫存器表與 RTL 不符 |
+
+---
+
+## 10. 證據狀態
+
+| 類別 | 內容 |
+| :--- | :--- |
+| **實測**（Vivado 報告、HWH、原始碼） | 6.1 節全部數字；v24 的 tile 時脈接法與 `Multi_Tile_Sync`；取樣率只能調降；第 8、9 節的 RTL 問題 |
+| **計算／模擬** | 頻段與鏡像、mix-mode 響應、tone 縮放損失、flux 誤差、6.2 節資源估算 |
+| **待驗證** | ADC 在 `6–7.5 GHz` 的表現（0c）；bypass 模式的可用頻段比例（取 `0–0.45` 與 `0.55–0.95 Fs`，PG269 原文未能逐字核對）；flux tile 的 RFDC 設定（0b）；flux 回授路徑時序（0a）；Tile 0 在 `599.04 MHz` 收斂（1c） |
+
+---
+
+## 11. 待決定
+
+1. **8 個 resonator 的最低與最高頻率？** 決定用一顆還是兩顆 ADC，也決定 BPF。
+2. **是否有 qubit 落在 `3.54–4.33 GHz`？** 若有，Phase 1c 的 Tile 0 升級要提前。
+3. **能否接受每次初始化後重新校正 XY 與 flux 的相對延遲？** 不能的話，MTS 要排進 Phase 1。
+4. **線路步階響應的最短與最長時間常數？** 決定 4 個極點夠不夠，以及是否需要硬體 FIR。
+5. **Python 套件維持獨立的 `python/qickv2/`，還是改成在上游 `qick` 外加驅動？** 建議後者：`qickv2` 目前幾乎是上游的整份複製，之後每次上游修正都要手動搬。
