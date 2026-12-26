@@ -27,13 +27,13 @@ flowchart LR
     D0["DAC Tile 0<br/>7.86432 GSPS"] -->|"clk_dac0 491.52 MHz"| XY0["XY ×4"]
     D1["DAC Tile 1<br/>7.86432 GSPS"] -->|"clk_dac1 491.52 MHz<br/>(1a 新接)"| MX["mux ×1 + XY ×3"]
     D2["DAC Tiles 2–3<br/>3.93216 GSPS"] -->|"clk_dac2 245.76 MHz"| FL["Flux ×8"]
-    D2 --> MM["clk_core MMCM<br/>VCO 1290.24 MHz (×5.25)"]
-    MM -->|"÷3 = 430.08 MHz"| TT["tProc t_clk"]
-    MM -->|"÷6 = 215.04 MHz"| TC["tProc c_clk"]
+    D2 -->|"clk_dac2 245.76 MHz"| TT["tProc t_clk"]
+    D2 --> MM["clk_core MMCM<br/>VCO 1505.28 MHz (×6.125)"]
+    MM -->|"÷7 = 215.04 MHz"| TC["tProc c_clk"]
     A2["ADC Tile 2 (226)<br/>2.4576 GSPS"] -->|"clk_adc2 307.20 MHz"| RX["PFB / DDC / buffer"]
 ```
 
-各時脈域都來自同一個參考時脈，但沒有 MTS，因此彼此之間一律當成**非同步**處理。此外需注意：**`t_clk / Flux = 7/4`、`XY / t_clk = 8/7` 不是整數比**，命令起始時間會有固定的拍差：XY `1.75 ns`、flux `3.49 ns`（峰對峰），每 `16.276 ns` 重複，加了 MTS 也還在。避開方法與驗證步驟見 `DESIGN_PLAN.md` 2.2 節；Phase 1c 雙 ADC 若要跑不同 `fs`，必須由 `ADC2_Clock_Dist` **轉送 `245.76 MHz` refclk（非採樣時脈）** 給**相鄰**的 ADC Tile 1 或 3（CLK104 的參考時脈只接 Tile 226），並啟用各自獨立的 PLL。代碼用 `1`（Input Refclk），不可用 `2`（PLL output）。
+各時脈域都來自同一個參考時脈，但沒有 MTS，因此彼此之間一律當成**非同步**處理，`491.52 / 245.76` 雖然剛好是 2 也一樣。**tProc 與 flux 共用同一條 `clk_dac2`，兩者之間沒有跨時脈電路**；`t_clk` 選 `245.76 MHz` 的理由、代價與驗證步驟見 `DESIGN_PLAN.md` 2.2 節。Phase 1c 雙 ADC 若要跑不同 `fs`，必須由 `ADC2_Clock_Dist` **轉送 `245.76 MHz` refclk（非採樣時脈）** 給**相鄰**的 ADC Tile 1 或 3（CLK104 的參考時脈只接 Tile 226），並啟用各自獨立的 PLL。代碼用 `1`（Input Refclk），不可用 `2`（PLL output）。
 
 ---
 
@@ -41,14 +41,16 @@ flowchart LR
 
 1. **RFDC Tiles 2–3**：取樣率改 `3.93216 GSPS`、`DAC_Mode = DUC 0 to Fs/2`（代碼 0）、real 資料、Mixer Mode `Real->Real`（代碼 2，Mixer Type 要選 `Coarse`，代碼 1）、2× 內插、8 samples/clk、`Link_Coupling` 改 DC。這組設定已用 RFDC IP 確認合法；`No DUC`（代碼 3）不能搭配 2× 內插。改完後確認 IP 要求的 `s2/s3_axis_aclk` 是 `245.76 MHz`，且與實際接上的時脈一致。P1 就是這一步差了 2 倍。
 2. **移除 8 顆 `axis_sg_int4_v2`，換上 `qick2_flux_predist`**（忙線保護已補上並重新驗證）。對應的 8 顆 `sg_translator` **保留**，因為 flux IP 沿用 `signal_gen_v6` 的 160-bit 命令格式。邊緣波形沿用 `axis_switch_gen` 的 `M07–M14` 載入。**`s0_axis` 格式已確認相容**：`axis_switch_gen` 與 flux IP 都是 32-bit，QICK 每個取樣打包成 `{Q[31:16], I[15:0]}`，flux IP 只取低 16-bit 的 I，Q 會被忽略。
-3. **新增 flux 命令的 CDC。** v24 的 tProc 與 int4 都在 `clk_dac2`，中間不需要跨時脈。`t_clk` 改由 MMCM 產生後就需要，8 路都要加。
-4. **`clk_core`**：輸入改為 `245.76 MHz`，**VCO 設為 `1290.24 MHz`（`×5.25`）**，`÷3 = 430.08 MHz`（`t_clk`）、`÷6 = 215.04 MHz`（`c_clk`）。原本掛在 `clk_dac2` 上的 tProc、`axis_tmux_v1`、`axis_cdcsync_v1`、`sg_translator` 與對應的 reset，全部改接新的 `t_clk`。
+3. **Flux 命令不需要 CDC。** tProc、`sg_translator`、`axis_tmux_v1` 與 flux IP 都在 `clk_dac2`，接法與 v24 的 int4 相同。flux IP 內建 16 筆命令佇列。到 XY、mux、readout 的 CDC 全部保留。
+4. **`clk_core`**：輸入改為 `245.76 MHz`，只輸出 `c_clk = 215.04 MHz`（`×6.125`、`÷7`，VCO `1505.28 MHz`）。`t_clk` 留在 `clk_dac2`，不經過 MMCM。
 5. **Tile 1 改接 `clk_dac1`**：包含 `s1_axis_aclk`、mux、`DAC11..13` 的三顆 `signal_gen_v6`、它們的 `axis_clock_converter`，並新增一顆 `proc_sys_reset`。
-6. **`timing.xdc`**：現有約束把 `clk_dac2` 當成 tProc 時脈。要改指向 MMCM 的 `t_clk`，並為 `clk_dac1`、flux 的 `clk_dac2` 補上非同步群組。漏掉的話，Vivado 會硬要收斂 `430.08 ↔ 245.76 MHz` 之間的路徑。
+6. **`timing.xdc`**：`clk_dac2` 仍是 tProc 時脈，另外為 `clk_dac1` 補上非同步群組。`clk_dac2 ↔ clk_dac0／clk_dac1` 一定要設成非同步：頻率比是整數，漏掉的話 Vivado 會把它們當成同步路徑去收斂。
 
 **Phase 1c 前置提醒**：`qick_processor` 的 `IN_PORT_QTY` 與 `axis_switch` 的 slave 埠上限都是 `16`。v24 已有 8 路 PFB＋1 路 `dyn_readout`，第二組 PFB 若各自配 buffer 就是 17 路，因此鎖定**兩組 PFB 共用 8 組 readout buffer**；備案與埠數對照見 `DESIGN_PLAN.md` 6.2 節。轉接板信號順序為 **`LNA → 分路器/雙工器 → 各自獨立 SMA BPF_A / BPF_B → ADC A / ADC B`**。
 
 **1a 完成後的檢查**：`report_cdc` 沒有未處理的項目、`report_clock_interaction` 沒有意外的同步路徑、`WNS ≥ 0`，且 QICK 能載入 `.hwh` 並列出全部 16 個產生器。
+
+**目前結果（2026-12-27）**：前三項已通過（`WNS = 0.000 ns`、繞線錯誤 0），RFDC 時脈與 `f_time` 也已從 `.hwh` 核對。**「列出 16 個產生器」還沒通過**：QICK 還沒有 `qick2_flux_predist` 的 Python 驅動，也還沒上板。數字見[專案說明](./firmware/projects/qick2_216_1a/README.md)。
 
 ---
 

@@ -41,4 +41,33 @@ foreach l [split [read_file $here/reports/synth_no_clock.rpt] \n] {
   if {[regexp {^\s*(\S+/\S+)\s*$} $l -> pin] && ![string match */ddr4_0/inst/*/u_ddr_cal_top/* $pin] && ![string match */PS8_i/EMIO* $pin]} { lappend nc $pin }
 }
 puts "@@NO_CLOCK_UNEXPECTED [expr {[info exists nc] ? [llength $nc] : 0}]"
+
+# Gate for the long implementation run. Everything below must hold before impl.tcl is started.
+set bad {}
+set in 0
+foreach l [split [read_file $here/reports/synth_timing.rpt] \n] {
+  if {[string match "| Intra Clock Table*" $l]} { set in 1 } elseif {[string match "| Inter Clock Table*" $l]} { set in 0 }
+  if {$in && [regexp {^\s*(\S+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(\d+)\s+\d+\s+-?\d+\.\d+} $l -> c wns tns n]} {
+    puts "@@CLOCK $c setup estimate $wns failing $n"
+    if {$wns < 0} { lappend bad "setup $c $wns" }
+  }
+}
+# Critical CDC findings that are understood: the stock QICK blocks have the same ones in v24, the two flux control bits
+# are held by the update handshake, and rst_dac2 feeds one synchronizer in each of the two DAC tiles.
+set known {
+  {^axis_sg_mux8_v1_0 axis_sg_mux8_v1_0 } {^axis_pfb_readout_v4_0 axis_pfb_readout_v4_0 } {^axis_weighted_buffer_(\d+) axis_weighted_buffer_\1 }
+  {^qick_processor_0 qick_processor_0 } {^qick_processor_0 mr_buffer_et_0 } {^mr_buffer_et_0 mr_buffer_et_0 } {^mr_buffer_et_0 axis_switch_mr }
+  {^rst_dac2 usp_rf_data_converter_0 .*cdc_dac[23]_clk_valid_i} {^qick2_flux_predist_(\d) qick2_flux_predist_\1 .*r_ctrl_reg\[[12]\]}
+}
+foreach l [split [read_file $here/reports/synth_cdc_critical.rpt] \n] {
+  if {![regexp {CDC-\d+\s+Critical.*\sd_1_i/([^/\s]+)(/\S+)\s+d_1_i/([^/\s]+)(/\S+)} $l -> b1 p1 b2 p2]} continue
+  set ok 0
+  foreach k $known { if {[regexp $k "$b1 $b2 $p1 $p2"]} { set ok 1; break } }
+  if {$ok} { dict incr cdc "[regsub {_\d+$} $b1 {}] -> [regsub {_\d+$} $b2 {}]" } else { lappend bad "CDC $b1$p1 -> $b2$p2" }
+}
+if {[info exists cdc]} { dict for {k n} $cdc { puts "@@CDC_KNOWN $n $k" } }
+if {[info exists nc]} { lappend bad "[llength $nc] registers without a clock" }
+if {[regexp {qick2_flux_predist} $drc]} { lappend bad "DSP pipeline warnings in the flux IP" }
+foreach b $bad { puts "@@BAD $b" }
+puts "@@SYNTH_GATE [expr {[llength $bad] ? {FAIL} : {PASS}}]"
 puts "@@REPORT_OK"

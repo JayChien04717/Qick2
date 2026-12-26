@@ -7,7 +7,7 @@
 ## 核心架構審查文件 (Single Source of Truth)
 
 - **[DESIGN_PLAN.md — QICK 2.0 Master Design Plan (v3.1)](./DESIGN_PLAN.md)**
-  - **目前方向**：以已收斂的 `v24/mux8_7864_n9_pfb226_weight`（`WNS = +0.021 ns`）為底，Tiles 0–1 保留 7 路 XY＋1 路 `qick2_sg_mux8`（`4.5 BRAM / 292 DSP / 97.3 dBc`），Tiles 2–3 換成 8 路 `qick2_flux_predist`（4 極點高解析預失真；**Flux Crosstalk 先移除，等單路穩定後再評估**）。Active Reset 先沿用官方 `tProc v2` 內建 `read_and_jump`。`qick2_216_p1` 已停用（`WNS = -0.617 ns` 且 Tiles 2/3 時脈差 2×，不可上板）；`emission_1dac.bit` 仍是之後的獨立專案。
+  - **目前方向**：以已收斂的 `v24/mux8_7864_n9_pfb226_weight`（`WNS = +0.021 ns`）為底，Tiles 0–1 保留 7 路 XY＋1 路 `qick2_sg_mux8`（`4.5 BRAM / 292 DSP / 97.3 dBc`），Tiles 2–3 換成 8 路 `qick2_flux_predist`（4 極點高解析預失真；**Flux Crosstalk 先移除，等單路穩定後再評估**）。[Phase 1a](./firmware/projects/qick2_216_1a/README.md) 已完成全晶片繞線（`WNS = 0.000 ns`，符合時序但沒有餘裕），尚未上板。Active Reset 先沿用官方 `tProc v2` 內建 `read_and_jump`。`qick2_216_p1` 已停用（`WNS = -0.617 ns` 且 Tiles 2/3 時脈差 2×，不可上板）；`emission_1dac.bit` 仍是之後的獨立專案。
   - 舊版 v2.1 保留在 [`archive/`](./archive/)。
 
 ---

@@ -8,10 +8,14 @@
 | :--- | :--- | :--- |
 | `clk_dac0` | 491.52 MHz | XY ×4（Tile 0） |
 | `clk_dac1` | 491.52 MHz | mux ×1、XY ×3（Tile 1，1a 起獨立） |
-| `clk_dac2` | 245.76 MHz | flux ×8（Tiles 2–3），並驅動 `clk_core` |
-| `clk_core/clk_out2` | 430.08 MHz | tProc `t_clk` |
+| `clk_dac2` | 245.76 MHz | flux ×8（Tiles 2–3）與 tProc `t_clk`，並驅動 `clk_core` |
 | `clk_core/clk_out1` | 215.04 MHz | tProc `c_clk` |
 | `clk_adc2` | 307.20 MHz | readout |
+
+tProc 與 flux 在同一條時脈上，中間沒有 CDC；到 XY、mux、readout 都有。`t_clk` 選 `245.76 MHz` 的理由見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 2.2 節。使用時要注意：
+
+- `flat_top` 的上升緣至少 `12.21 ns`，同一通道的命令間隔也是。
+- 不可使用 `TIME updt` 指令與 `time_update()`。
 
 ## 建置
 
@@ -20,8 +24,9 @@
 ```bash
 vivado -mode batch -source proj.tcl                    # 建立 ./top，並驗證 Block Design
 vivado -mode batch -source synth.tcl -tclargs 3        # 只跑合成，參數是同時執行的工作數
-vivado -mode batch -source report.tcl                  # 資源、時脈、CDC、DSP 檢查，輸出到 ./reports
-python check_hwh.py <d_1.hwh>                          # RFDC 需要的時脈與實際接上的時脈是否一致
+vivado -mode batch -source report.tcl                  # 資源、時脈、CDC、DSP 檢查，輸出到 ./reports；要看到 @@SYNTH_GATE PASS
+python check_hwh.py <d_1.hwh>                          # RFDC 時脈、tProc 到每個通道的路徑、QICK 讀到的 f_time
+vivado -mode batch -source impl.tcl                    # 布局繞線；時序或繞線沒過就不輸出 .bit，通過則放到 ./release
 ```
 
 | 檔案 | 內容 |
@@ -29,23 +34,60 @@ python check_hwh.py <d_1.hwh>                          # RFDC 需要的時脈與
 | `bd_v24_base.tcl` | 從 v24 專案匯出的 Block Design，不要修改 |
 | `bd_1a.tcl` | Phase 1a 的全部改動；結尾會檢查有沒有電路留在改過的時脈上 |
 | `timing.xdc`、`ios.xdc` | 跨時脈約束與腳位 |
+| `hook_threads.tcl`、`hook_signoff.tcl` | 由 `impl.tcl` 掛上：限制執行緒數；繞線後輸出全部報告並檢查時序 |
 
-## 合成結果（2026-12-26，Vivado 2023.1）
+布局繞線用 2 個執行緒約 7 小時，Vivado 最高用到 24.5 GB 記憶體。開始前要有至少這麼多可用的虛擬記憶體，並關掉其他大型程式。`top/`、`reports/`、`release/` 都不進 repo。
 
-合成通過，沒有錯誤，也沒有 critical warning。**尚未布局繞線，沒有 `.bit`，也還沒上板。**
+## 繞線結果（`t_clk = 245.76 MHz`，2026-12-27，Vivado 2023.1）
+
+**時序與繞線都通過，已產生 `.bit`，但還沒上板。**
+
+| 項目 | 1a | v24（比較用） |
+| :--- | :--- | :--- |
+| Setup `WNS` | **`0.000 ns`**，0 個失敗 | `+0.021 ns` |
+| Hold `WHS` | `+0.010 ns`，0 個失敗 | `+0.009 ns` |
+| 繞線錯誤 | 0 | 0 |
+| LUT／FF | 173,314（40.8%）／309,632（36.4%） | 159,660（37.5%）／— |
+| DSP／BRAM | 1,904（44.6%）／930（86.1%） | 2,160（50.6%）／1,042（96.5%） |
+| 功耗估計（Vivado，未量測） | 30.6 W | 33.3 W |
+
+各時脈的 setup 餘裕：
+
+| 時脈 | 餘裕 | 內容 |
+| :--- | :--- | :--- |
+| `clk_dac1` | `0.000 ns` | mux、XY ×3 |
+| `clk_dac0` | `+0.009 ns` | XY ×4 |
+| `clk_dac2` | `+0.027 ns` | flux ×8、tProc `t_clk` |
+| `clk_core` | `+0.042 ns` | tProc `c_clk` |
+| `clk_adc2` | `+0.080 ns` | readout |
+| DDR4 | `+0.093 ns` | PL DDR4 控制器 |
+
+- **沒有時序餘裕。** `0.000 ns` 已包含 Vivado 的最差製程、溫度、電壓與時脈不確定度，所以符合規格，但任何改動都可能讓它變負。繞線剛結束時還有 1 條路徑是 `−0.028 ns`，由繞線後的最佳化修正。
+- **最緊的路徑在官方 XY IP 內**（`signal_gen_v6` 的相位計算，Tile 1 的 `axis_signal_gen_v6_5`，Tile 0 的 `axis_signal_gen_v6_3`），不在 flux 或 tProc 裡。要拿回餘裕，得替這段加 pipeline。
+- **脈寬檢查的 `0.000 ns`** 是 PS 的 `MAXIGP1ACLK` 固定規格，v24 也一樣。
+- **CDC**：critical 項目與合成時相同，沒有新增；非同步 FIFO 的 bus skew 最小餘裕 `+0.997 ns`。
+- **DRC**：0 個 error、0 個 critical warning；flux 的 DSP pipeline 警告是 0。
+
+上板前還缺 `qick2_flux_predist` 的 QICK Python 驅動；沒有它，QICK 不會列出 flux 通道。
+
+## 合成結果（`t_clk = 245.76 MHz`，2026-12-27，Vivado 2023.1）
+
+合成通過，沒有錯誤，也沒有 critical warning。
 
 | 項目 | 結果 |
 | :--- | :--- |
-| LUT／FF | 202,729（47.7%）／339,250（39.9%） |
+| LUT／FF | 201,230（47.3%）／335,298（39.4%） |
 | DSP | 1,920（44.9%），其中 flux 472 |
 | BRAM | 935（86.6%） |
 | RFDC 時脈 | 5 個啟用的 tile，需要的頻率與實際接上的都一致 |
+| tProc 命令路徑 | 8 路 flux 與 tProc 在同一條時脈；XY、mux、readout 各經過一個 CDC；QICK 讀到 `f_time = 245.76 MHz` |
 | 不同時脈之間 | 沒有意外的同步路徑 |
-| Setup 估計（布局前） | 所有時脈都是正值；最小是 `clk_dac1` 的 `+0.304 ns`、`t_clk` 為 `+0.825 ns`、flux 的 `clk_dac2` 為 `+1.905 ns` |
+| Setup 估計（布局前） | 所有時脈都是正值；最小是 `clk_dac1` 的 `+0.304 ns`，`t_clk` 與 flux 共用的 `clk_dac2` 為 `+1.905 ns` |
+| 脈寬檢查（布局前） | 只有 DDR4 官方 IP 內 8 項為 `−0.088 ns`（PHY 時脈偏移的估計）；v24 有同一顆 IP，繞線後為 `0` 違規 |
 | flux 的 DSP pipeline 警告 | 0 |
 | 沒有時脈的暫存器 | 沒有意外的項目：265 個在 DDR4 校正的除錯電路（`dbg_hub` 要到實作階段才展開），8 個是 PS 未使用的 EMIO 時脈輸出 |
 
-Setup 數字是布局前的估計，**不代表繞線後會收斂**。
+Setup 數字是布局前的估計，實際值見上面的繞線結果。
 
 `report_cdc` 的 critical 項目，除下列兩類外都在 v24 原有的 IP 內：
 
