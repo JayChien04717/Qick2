@@ -10,6 +10,7 @@
 //   5  ID (RO)     0x46580100 | N_FAST << 4 | N_SLOW    6  BS  sum of the slow amplitudes
 //   16+20*i  fast pole i: w11 w21 w22 w41 w42 w43 w44 a1..a8 la1 la2 g(+e) b
 //   64+4*i   slow pole i: la1 la2 g(+e) b
+//   A write that follows CTRL waits on the bus until the update is taken, normally a few AXI clocks.
 //   Coefficients are signed Q0.17 in [17:0]. For g the extra right shift e is in [23:20].
 `timescale 1ns / 1ps
 `default_nettype none

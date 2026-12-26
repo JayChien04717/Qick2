@@ -12,5 +12,5 @@ echo "\`define TB_N_FAST $NF
 "$VIVADO_BIN/xelab.bat" tb_flux_predist -s sim > xelab.out 2>&1 || { grep ERROR xelab.out; exit 1; }
 "$VIVADO_BIN/xsim.bat" sim -R > xsim.out 2>&1
 grep -q TB_DONE xsim.out || { tail -5 xsim.out; exit 1; }
-echo "register reads: $(grep -c ' ok' xsim.out) ok, $(grep -c BAD xsim.out || true) bad"; ! grep BAD xsim.out
+echo "register reads: $(grep -c ' ok' xsim.out) ok, $(grep -c BAD xsim.out || true) bad"; if grep BAD xsim.out; then exit 1; fi
 "$PYTHON" "$(cygpath -m "$H" 2>/dev/null || echo "$H")/run_test.py" check . $NF $NS

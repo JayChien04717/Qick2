@@ -34,7 +34,7 @@
 ### 原型實作與驗證
 - [實戰專案：`m1m2_zcu216_core` 1-sample/clk 邏輯原型、Vivado 模擬波形與繞線報告](./m1m2_zcu216_core/README.md)
 - [已封裝 IP：`qick2_rx_pipeline`（雙時脈 CDC 修正與 `90.49–91.66 dBc` 數位 DDC 驗證）](./firmware/ip/qick2_rx_pipeline/README.md)
-- [已驗證 IP：`qick2_flux_predist`（8-lane 4 極點高解析預失真，`WNS = +1.576 ns`）](./firmware/ip/qick2_flux_predist/README.md)
+- [已驗證 IP：`qick2_flux_predist`（8-lane 4 極點高解析預失真，`WNS = +1.417 ns`）](./firmware/ip/qick2_flux_predist/README.md)
 - [已驗證 IP：`qick2_sg_mux8`（精簡 8-tone Mux，`4.5 BRAM / 97.3 dBc`）](./firmware/ip/qick2_sg_mux8/README.md)
 - **Vivado 2023.1 模擬截圖**：[SFDR 升級前後實測對照 (`+37.32 dB`)](./firmware/ip/sfdr_before_after.png)｜[Mux 1/2/8-tone + TX→RX Loopback](./firmware/ip/mux_tx_rx_verify.png)
 

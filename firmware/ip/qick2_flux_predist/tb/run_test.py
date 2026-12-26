@@ -48,12 +48,18 @@ def gen(d, nf, ns):
     for i, c in enumerate(cs):
         L += ["C 0 %x" % M.command_word(dict(outsel=3, gain=0, nsamp=2)), "D 100 0"]        # back to zero
         w = M.register_writes(c["fast"], c["slow"], c["dc"], c.get("enable", True), clear=True)
-        L += ["W %x %x" % v for v in w] + ["D 100 0", "D 100 0", "P %x 0" % (i + 1)]
+        # The last write is CTRL. New values that follow it at once belong to the next update, not to this one.
+        late = [(3, 0x5555), (6, 0x15555)] + [(v[0], v[1] ^ 0x2AAAA) for v in w[:-1] if v[0] >= 16]
+        L += ["W %x %x" % v for v in w[:-1]] + ["Q %x %x" % w[-1]] + ["Q %x %x" % v for v in (late if i % 2 else late[::-1])]
+        L += ["M 14 0", "D 100 0", "D 100 0", "P %x 0" % (i + 1)]
         for x in c["cmds"]:
             L += ["C 0 %x" % M.command_word(x)] + (["D %x 0" % (int(x["nsamp"] * (x["repeat"] - 0.5)))] if "repeat" in x else [])
         n = sum(x["nsamp"] * x.get("repeat", 1) for x in c["cmds"])
         L += ["D %x 0" % (n + c.get("wait", 200)), "R 4 %x" % (2 | int(c.get("sat", False)))]
-        L += ["R %x %x" % v for v in w[:-1] if v[0] >= 16][:3] + ["P 0 0"]
+        L += ["R %x %x" % v for v in late[2:5]] + ["P 0 0"]
+    # Two updates in a row: the second must win. Then two updates with a stopped fabric clock: no hang, none lost.
+    L += ["C 0 %x" % M.command_word(dict(outsel=3, gain=0, nsamp=2)), "D 100 0", "Q 3 111", "Q 0 0", "Q 3 222", "Q 0 0", "D 40 0", "Y 222 0"]
+    L += ["S 0 0", "Q 3 333", "Q 0 0", "Q 3 444", "Q 0 0", "M 46 0", "R 4 0", "S 1 0", "D 40 0", "R 4 2", "Y 444 0"]
     open(os.path.join(d, "stim.txt"), "w").write("\n".join(L) + "\n")
 
 

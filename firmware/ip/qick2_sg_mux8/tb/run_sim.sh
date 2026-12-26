@@ -11,5 +11,5 @@ F=(); for f in "$R"/*.sv "$R"/*.v "$H"/tb_sg_mux8.sv; do F+=("$(cygpath -m "$f" 
 "$VIVADO_BIN/xelab.bat" tb_sg_mux8 -s sim > xelab.out 2>&1 || { grep ERROR xelab.out; exit 1; }
 "$VIVADO_BIN/xsim.bat" sim -R > xsim.out 2>&1
 grep -q TB_DONE xsim.out || { tail -5 xsim.out; exit 1; }
-echo "register reads: $(grep -c ' ok' xsim.out) ok, $(grep -c BAD xsim.out || true) bad"; ! grep BAD xsim.out
+echo "register reads: $(grep -c ' ok' xsim.out) ok, $(grep -c BAD xsim.out || true) bad"; if grep BAD xsim.out; then exit 1; fi
 "$PYTHON" "$P" check .

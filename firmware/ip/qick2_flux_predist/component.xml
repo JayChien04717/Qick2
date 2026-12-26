@@ -436,7 +436,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>910b46c1</spirit:value>
+            <spirit:value>d1be957c</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -452,7 +452,7 @@
         <spirit:parameters>
           <spirit:parameter>
             <spirit:name>viewChecksum</spirit:name>
-            <spirit:value>910b46c1</spirit:value>
+            <spirit:value>d1be957c</spirit:value>
           </spirit:parameter>
         </spirit:parameters>
       </spirit:view>
@@ -1064,7 +1064,7 @@
       <spirit:file>
         <spirit:name>src/qick2_flux_predist.v</spirit:name>
         <spirit:fileType>verilogSource</spirit:fileType>
-        <spirit:userFileType>CHECKSUM_7ecca1af</spirit:userFileType>
+        <spirit:userFileType>CHECKSUM_36530723</spirit:userFileType>
       </spirit:file>
     </spirit:fileSet>
     <spirit:fileSet>
@@ -1168,13 +1168,13 @@
       <xilinx:displayName>QICK 2.0 flux generator with pre-distortion</xilinx:displayName>
       <xilinx:definitionSource>package_project</xilinx:definitionSource>
       <xilinx:coreRevision>1</xilinx:coreRevision>
-      <xilinx:coreCreationDateTime>2026-12-26T07:53:53Z</xilinx:coreCreationDateTime>
+      <xilinx:coreCreationDateTime>2026-12-26T12:52:53Z</xilinx:coreCreationDateTime>
     </xilinx:coreExtensions>
     <xilinx:packagingInfo>
       <xilinx:xilinxVersion>2023.1</xilinx:xilinxVersion>
       <xilinx:checksum xilinx:scope="busInterfaces" xilinx:value="7bc6fa3d"/>
       <xilinx:checksum xilinx:scope="memoryMaps" xilinx:value="c930e363"/>
-      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="58e0254b"/>
+      <xilinx:checksum xilinx:scope="fileGroups" xilinx:value="bb8170e0"/>
       <xilinx:checksum xilinx:scope="ports" xilinx:value="19fe2c60"/>
       <xilinx:checksum xilinx:scope="hdlParameters" xilinx:value="57fd9d2b"/>
       <xilinx:checksum xilinx:scope="parameters" xilinx:value="d1e7d359"/>

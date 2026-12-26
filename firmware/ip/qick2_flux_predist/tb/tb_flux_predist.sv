@@ -4,9 +4,9 @@
 `include "tb_cfg.vh"
 module tb_flux_predist;
     parameter integer N_FAST = `TB_N_FAST, N_SLOW = `TB_N_SLOW;
-    reg axi_clk = 0, clk = 0, rstn = 0;
+    reg axi_clk = 0, clk = 0, rstn = 0, run = 1;
     always #5 axi_clk = ~axi_clk;
-    always #2.0345 clk = ~clk;
+    always #2.0345 if (run) clk = ~clk;
 
     reg  [8:0] awaddr = 0, araddr = 0;  reg [31:0] wdata = 0;
     reg  awvalid = 0, wvalid = 0, arvalid = 0;
@@ -24,7 +24,7 @@ module tb_flux_predist;
         .aclk(clk), .aresetn(rstn), .s1_axis_tdata(cd), .s1_axis_tvalid(cv), .s1_axis_tready(cr),
         .m_axis_tdata(m), .m_axis_tvalid(mv), .m_axis_tready(1'b1));
 
-    integer fi, fo, fe, r, n, k, phase = 0;
+    integer fi, fo, fe, r, n, k, phase = 0, w = 0, wmax = 0;
     reg [7:0] op;  reg [159:0] val;  reg [31:0] a;
     always @(posedge clk) if (rstn)
         $fwrite(fo, "%0d %b %h%h%h%h%h%h%h%h %h\n", phase, cv && cr, {3'b0, dut.u_core.x[7]}, {3'b0, dut.u_core.x[6]},
@@ -38,6 +38,13 @@ module tb_flux_predist;
             if (r == 3) case (op)
                 "W": begin @(posedge axi_clk); #1 awaddr = a << 2;  wdata = val;  awvalid = 1;  wvalid = 1;
                            @(posedge axi_clk); while (!awready) @(posedge axi_clk);  #1 awvalid = 0;  wvalid = 0;  @(posedge axi_clk); end
+                // the same without idle clocks, so it follows the previous write as closely as the bus allows
+                "Q": begin awaddr = a << 2;  wdata = val;  awvalid = 1;  wvalid = 1;  w = 0;
+                           @(negedge axi_clk); while (!awready) begin w = w + 1;  @(negedge axi_clk); end
+                           if (w > wmax) wmax = w;  @(posedge axi_clk); #1 awvalid = 0;  wvalid = 0; end
+                "Y": $display("DC %h expect %h %s", m[15:0], a[15:0], m[15:0] === a[15:0] ? "ok" : "BAD");
+                "S": run = a[0];                                   // stop or restart the fabric clock
+                "M": begin $display("WAIT longest %0d AXI clocks, limit %0d %s", wmax, a, wmax <= a ? "ok" : "BAD");  wmax = 0; end
                 "R": begin @(posedge axi_clk); #1 araddr = a << 2;  arvalid = 1;  @(posedge axi_clk); while (!arready) @(posedge axi_clk);
                            #1 arvalid = 0;  while (!rvalid) @(posedge axi_clk);
                            $display("READ %0d %h expect %h %s", a, rdata, val[31:0], rdata === val[31:0] ? "ok" : "BAD");  @(posedge axi_clk); end

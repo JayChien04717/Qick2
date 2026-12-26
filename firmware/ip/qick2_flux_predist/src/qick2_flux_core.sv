@@ -37,22 +37,30 @@ module qick2_flux_core #(
     reg  [23:0] cfg [0:127];                            // plain registers, unused ones are trimmed
     reg  [31:0] r_start = 0;
     reg  [2:0]  r_ctrl = 0;
-    reg         r_we = 0, upd_t = 0, upd_p = 0;
+    reg         r_we = 0, upd_t = 0, pend = 0;
     reg  [15:0] r_dc = 0;
     reg  [17:0] r_bs = 0;
     wire        ack_s, sat_s;
     initial for (k = 0; k < 128; k = k + 1) cfg[k] = 0;
 
-    wire wr = s_axi_awvalid && s_axi_wvalid && !s_axi_bvalid;
+    // The fabric clock reads these registers directly, so they must not change until it has taken them.
+    // Writes therefore wait while an update is on its way (a few clocks). If the fabric clock is
+    // stopped the wait ends after 64 clocks, so the bus never hangs; the update then stays pending.
+    wire        busy = pend || (ack_s != upd_t);
+    wire        aw   = s_axi_awvalid && s_axi_wvalid && !s_axi_bvalid;
+    reg  [6:0]  hold = 0;
+    wire        wr   = aw && (!busy || hold[6]);
+    always @(posedge s_axi_aclk) hold <= (!s_axi_aresetn || !aw || wr) ? 7'd0 : hold + 1'b1;
     assign s_axi_awready = wr;
     assign s_axi_wready  = wr;
     always @(posedge s_axi_aclk) begin
         if (!s_axi_aresetn) begin
-            s_axi_bvalid <= 0;  r_start <= 0;  r_ctrl <= 0;  r_we <= 0;  r_dc <= 0;  r_bs <= 0;  upd_t <= 0;  upd_p <= 0;
+            s_axi_bvalid <= 0;  r_start <= 0;  r_ctrl <= 0;  r_we <= 0;  r_dc <= 0;  r_bs <= 0;  upd_t <= 0;  pend <= 0;
         end else begin
             if (s_axi_bready) s_axi_bvalid <= 0;
-            upd_p <= wr && (s_axi_awaddr == 7'd0);
-            if (upd_p) upd_t <= ~upd_t;              // one clock after CTRL, so CTRL is already stable
+            // one clock after CTRL, so CTRL is already stable; a second request waits for the first
+            if (wr && s_axi_awaddr == 7'd0)  pend <= 1;
+            else if (pend && ack_s == upd_t) begin upd_t <= ~upd_t;  pend <= 0; end
             if (wr) begin
                 s_axi_bvalid <= 1;
                 case (s_axi_awaddr)
@@ -78,7 +86,7 @@ module qick2_flux_core #(
                 7'd1: s_axi_rdata <= r_start;
                 7'd2: s_axi_rdata <= {31'd0, r_we};
                 7'd3: s_axi_rdata <= {{16{r_dc[15]}}, r_dc};
-                7'd4: s_axi_rdata <= {30'd0, (ack_s == upd_t) && !upd_p, sat_s};
+                7'd4: s_axi_rdata <= {30'd0, !busy, sat_s};
                 7'd5: s_axi_rdata <= 32'h46580100 | (N_FAST << 4) | N_SLOW;
                 7'd6: s_axi_rdata <= {{14{r_bs[17]}}, r_bs};
                 default: s_axi_rdata <= {8'd0, cfg[s_axi_araddr]};
