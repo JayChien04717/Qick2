@@ -1,0 +1,6 @@
+_pkg_proj/
+tb/work_*/
+ooc/run/
+.Xil/
+*.jou
+*.log
