@@ -11,7 +11,7 @@
 | 維度 | Upstream QICK / `SchusterLab` (`openquantumhardware/qick`) | LBNL **QubiC 2.0** (`arXiv:2309.10333`) | 我們的 **QICK 2.0** 定位 |
 | :--- | :--- | :--- | :--- |
 | **核心時序** | `tProc v2`（`c_clk`/`t_clk` 分離、`ARITH`/`DIV`/`LFSR`）；但標準版 `PMEM_AW=12`、`WMEM_AW=10`、`LIFO DEPTH=8`、11-bit jump | **分散式輕量多核**（`500 MHz`，72-bit 命令緩衝）＋ **FPROC** 低延遲回饋 | **Phase 1 借殼 `tProc v2`（改 URAM）**；**Phase 2 轉分散式多核 + FPROC 風格回饋**，同時消滅 18× `sg_translator` |
-| **波形與相位** | `sg_v6`/`int4_v2`/`mixmux8`；實查存在 `signal_gen.v` L354/L372 截斷與 `sg_mux8` 無包絡/無掃頻/`GAIN_REG` 不同步 | **BRAM 包絡重用 ＋ 即時 Virtual-Z（CORDIC）** | 吸收基底波重用 + Virtual-Z，補上**即時 DRAG**、**Rounding/TPDF**、**Mux 硬體掃頻 + 邊緣窗 + `1024-pt` ROM** |
+| **波形與相位** | `sg_v6`/`int4_v2`/`mixmux8`；實查存在 `signal_gen.v` L354/L372 截斷與 `sg_mux8` 無包絡/無掃頻/`GAIN_REG` 不同步 | **BRAM 包絡重用 ＋ 即時 Virtual-Z（CORDIC）** | 吸收基底波重用 + Virtual-Z，補上**即時 DRAG**、**Rounding/TPDF**、**Mux 邊緣窗 + `1024-pt` ROM** |
 | **Flux / Z 預失真** | `peripherals.py` 僅有 `QICK_XTalk_Compensation` 框架，標準版無完整 DC IIR/FIR 鏈 | 偏重微波 XY 閘 | 專設 **DC-coupled `qtx_flux_drive`**：**4 極點高解析 IIR**（配自製 DC 板）；短 FIR 選配，Crosstalk 矩陣在 Phase 2 |
 | **Readout / PFB** | `pfb_v4` 僅 7 taps/branch、16-bit 內寬、`ddsprod.sv` 純截斷、無 `pkt_align`、`v3/v4` 重複 | 硬體狀態分類（GMM）直進 FPROC | **單一 4-Tap 管線**（含 **pre-mixer raw Tap A** 取代 `mr_buffer_et`）+ 升級版 PFB（`12–16+` taps、`18–24 bit`、`pkt_align`） |
 | **軟體 / 模擬** | `QickProgramV2` / `AveragerProgramV2` + `slab_qick_calib` 自動校正 | **`QubiC-IR`** + **`qubic_emulator`** | `python/qickv2/`（保留 QICK 寫法 + 輕量 IR + **壓縮 RB `Gate-ID + VZ`** + cycle-accurate 模擬） |

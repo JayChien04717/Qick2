@@ -11,7 +11,7 @@
 不同物理控制線的需求差異極大，若全部塞同一種 Signal Generator 會浪費大量 DSP 與 BRAM，應拆成三種特化鏈：
 
 ### ① Readout Mux 鏈（多工讀取核心）
-- **TX 端（Dynamic Mux）**：升級 `mixmux8` / `mux8`，加入 **per-tone 硬體掃頻**、**共享輕量邊緣窗（降旁瓣）**、**`1024-pt` 插值 ROM**、與多段式 **CLEAR 快速清腔**，並修正 `GAIN_REG` 同步鎖存與 `qsel` 粗暴右移。
+- **TX 端（Dynamic Mux）**：升級 `mixmux8` / `mux8`，加入 **共享輕量邊緣窗（降旁瓣）**、**`1024-pt` 插值 ROM**、與多段式 **CLEAR 快速清腔**，並修正 `GAIN_REG` 同步鎖存與 `qsel` 粗暴右移。
 - **RX 端（升級版 PFB + 硬體狀態分類器）**：升級 `axis_pfb_readout`（`12–16+` taps/branch、`18–24 bit` 內部精度、`pkt_align`、修 `ddsprod.sv` 截斷），後接 **Single-Shot Discriminator IP**（硬體做旋轉／GMM／超平面判定，壓縮為 2-bit `|0⟩/|1⟩/|2⟩` + 4-bit Soft LLR），頻寬需求下降 **16–64 倍**。
 
 ### ② Qubit RF Drive 鏈（XY 脈衝，搭配自製寬頻 Balun 轉接板）

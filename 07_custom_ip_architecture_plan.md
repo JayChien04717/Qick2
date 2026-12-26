@@ -7,7 +7,7 @@ QICK 是極佳的開源起點，但在 ZCU216 16-DAC 全開時存在 4 個真實
 1. **介面碎片化**：官方 ZCU216 v2 標準版塞了 **18 顆 `sg_translator`** 做格式翻譯。
 2. **BRAM 爆滿、URAM 閒置**：真實 `v24/mux8_7864_n9_pfb226_release` 繞線結果為 **`1,041 / 1,080 BRAM (96.39%)`**、**`0 / 80 URAM (0.00%)`**。
 3. **Buffer 過度割裂**：`dyn_readout`、`pfb_readout`、`avg_buffer`、`mr_buffer_et`、`ddr4` 之間塞滿 `axis_switch` 與 `broadcaster`，且 `signal_gen.v` / `ddsprod.sv` / `sg_mux8.v` 有截斷與 `GAIN_REG` 不同步瑕疵。
-4. **缺少關鍵硬體加速**：缺少 **Flux 即時預失真（Look-Ahead Parallel IIR + FIR + Crosstalk）**、**Mux 硬體掃頻＋邊緣窗**、以及 **統一 4-Tap 3-State + Soft LLR Pipeline**。
+4. **缺少關鍵硬體加速**：缺少 **Flux 即時預失真（Look-Ahead Parallel IIR + FIR + Crosstalk）**、**Mux 邊緣窗**、以及 **統一 4-Tap 3-State + Soft LLR Pipeline**。
 
 ---
 
@@ -37,7 +37,7 @@ flowchart TB
     subgraph TX["B. 發射層 TX (3 顆，RF 491.52 / flux 245.76 MHz)"]
         XY["4. qtx_xy_drive (×7)<br/>Phase 1 沿用 signal_gen_v6"]
         FLUX["5. qtx_flux_drive (×8)<br/>純實數 8 lane + 4 極點 IIR<br/>(FIR 選配，Crosstalk Phase 2)"]
-        ROMUX["6. qtx_ro_mux (×1)<br/>1024-pt ROM + 邊緣窗 + 硬體掃頻 + CLEAR"]
+        ROMUX["6. qtx_ro_mux (×1)<br/>1024-pt ROM + 邊緣窗 + CLEAR"]
     end
 
     subgraph RX["C. 接收層 RX (2 顆，取代 mr_buf/avg_buf 迷宮)"]

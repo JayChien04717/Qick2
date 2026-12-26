@@ -41,7 +41,7 @@ flowchart LR
 
 | 通道類型 | 專用 IP | 核心優化重點 |
 | :--- | :--- | :--- |
-| **Readout Mux TX** | `qtx_ro_mux` | `1024-pt` 插值 ROM (`>90 dBc` 數位 SFDR)、**per-tone 硬體掃頻**、**共享輕量邊緣窗**（消 sinc 旁瓣）、**CLEAR 快速清腔**、原子 `WE_REG` + PAPR 縮放 |
+| **Readout Mux TX** | `qtx_ro_mux` | `1024-pt` 插值 ROM (`>90 dBc` 數位 SFDR)、**共享輕量邊緣窗**（消 sinc 旁瓣）、**CLEAR 快速清腔**、原子 `WE_REG` + PAPR 縮放 |
 | **Qubit RF Drive (XY)** | `axis_signal_gen_v6`（沿用 v24） | Real bypass 直接合成，`7.86432 GSPS`；Tile 0 之後可切 `9.58464 GSPS`，掃頻涵蓋 `50 MHz–8 GHz`；DRAG 寫進波形 |
 | **Qubit Flux Drive (Z)** | 新 flux IP | `3.93216 GSPS` 純實數、DC-coupled；DC pulse＋**4 極點高解析 IIR**；短 FIR 選配，crosstalk 矩陣延到 Phase 2 |
 
