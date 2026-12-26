@@ -1,13 +1,13 @@
 # 單元七（真實實作規劃）：跳脫 QICK 框架的 10 顆核心自製 IP 藍圖
 
-> **版本狀態**：v3.0（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。本單元的 10 顆 IP 是長期藍圖；Phase 1 只做 flux IP 與精簡 mux，其餘沿用 v24。
+> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。本單元的 10 顆 IP 是長期藍圖；Phase 1 只做 flux IP 與精簡 mux，其餘沿用 v24（Active Reset 先沿用官方 `tProc v2` `read_and_jump`）。
 
 QICK 是極佳的開源起點，但在 ZCU216 16-DAC 全開時存在 4 個真實瓶頸（已由本 repo 原始碼與 `v24` 實測報告確認）：
 
 1. **介面碎片化**：官方 ZCU216 v2 標準版塞了 **18 顆 `sg_translator`** 做格式翻譯。
 2. **BRAM 爆滿、URAM 閒置**：真實 `v24/mux8_7864_n9_pfb226_release` 繞線結果為 **`1,041 / 1,080 BRAM (96.39%)`**、**`0 / 80 URAM (0.00%)`**。
 3. **Buffer 過度割裂**：`dyn_readout`、`pfb_readout`、`avg_buffer`、`mr_buffer_et`、`ddr4` 之間塞滿 `axis_switch` 與 `broadcaster`，且 `signal_gen.v` / `ddsprod.sv` / `sg_mux8.v` 有截斷與 `GAIN_REG` 不同步瑕疵。
-4. **缺少關鍵硬體加速**：缺少 **Flux 即時預失真（Look-Ahead Parallel IIR + FIR + Crosstalk）**、**Mux 邊緣窗**、以及 **統一 4-Tap 3-State + Soft LLR Pipeline**。
+4. **缺少關鍵硬體加速**：缺少 **Flux 即時預失真（4 極點 Look-Ahead Parallel IIR）**、**Mux 邊緣窗**、以及（長期選配）**統一 4-Tap 3-State + Soft LLR Pipeline**。
 
 ---
 
@@ -36,7 +36,7 @@ flowchart TB
 
     subgraph TX["B. 發射層 TX (3 顆，RF 491.52 / flux 245.76 MHz)"]
         XY["4. qtx_xy_drive (×7)<br/>Phase 1 沿用 signal_gen_v6"]
-        FLUX["5. qtx_flux_drive (×8)<br/>純實數 8 lane + 4 極點 IIR<br/>(FIR 選配，Crosstalk Phase 2)"]
+        FLUX["5. qtx_flux_drive (×8)<br/>純實數 8 lane + 4 極點 IIR<br/>(FIR 選配，Crosstalk 先移除)"]
         ROMUX["6. qtx_ro_mux (×1)<br/>1024-pt ROM + 邊緣窗 + CLEAR"]
     end
 
@@ -75,6 +75,6 @@ flowchart TB
 
 1. **Phase 0–1a**：第 5 顆（flux）。
 2. **Phase 1b**：第 6 顆（mux，先做精簡版）。
-3. **Phase 2a**：flux 的 crosstalk matrix 與選配 FIR。
+3. **Phase 2a**：選配短 FIR（依 1c 實測資源決定）；Crosstalk matrix 先移除，等單路預失真穩定後再視需要新增。
 4. **Phase 2b**：第 1–3、7–9 顆。
 5. **Phase 3／4**：`emission_1dac.bit` 為獨立專案；第 10 顆為遠期 QEC。

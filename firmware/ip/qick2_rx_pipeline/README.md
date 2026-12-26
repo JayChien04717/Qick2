@@ -2,9 +2,15 @@
 
 Unified Dual-Mode 4-Tap Readout IP matching `qickv2.drivers.qick2_drivers.QrxMuxPipeline` (`0x00..0x28`).
 
-## Verification Screenshot (Dual-Clock `100 MHz` AXI-Lite / `307.20 MHz` ADC + FFT SFDR)
+## Verification Screenshots (Dual-Clock `100 MHz` AXI-Lite / `307.20 MHz` ADC + FFT SFDR)
 
-![Fixed qick2_rx_pipeline Vivado Verification & 90.49 dBc SFDR](./waveform_rx_pipeline_fixed.svg)
+- **Head-to-Head SFDR Proof (`54.34 dBc → 91.66 dBc`, `+37.32 dB`):** [sfdr_before_after.png](../sfdr_before_after.png) ([SVG](../sfdr_before_after.svg))
+- **Mux TX (1/2/8-tone + HW Sweep) & Live TX→RX Loopback:** [mux_tx_rx_verify.png](../mux_tx_rx_verify.png) ([SVG](../mux_tx_rx_verify.svg))
+- **Dual-Clock Fixed Pipeline Capture:** [waveform_rx_pipeline_fixed.png](./waveform_rx_pipeline_fixed.png) *(note: top trace window stops at `cyc <= 460` before trigger shot arrives; see `mux_tx_rx_verify.png` Panel 4 for full active loopback pulses).*
+
+## Known v3.1 Review Notes (Before Full-Chip Reuse)
+- In `qick2_rx_pipeline`, `s_axis_tvalid` is currently ignored, `trig_i` relies on XDC `set_false_path` rather than a 2-FF synchronizer, and the integration window is capped at `63` clocks.
+- Upstream `tProc v2` already supports basic single-threshold Active Reset (`read_and_jump`); Phase 1 uses `v24`'s stock readout chain and defers this 4-Tap IP until `|2⟩` leakage or Soft LLR is required.
 
 ## All 4 Verified Upgrades & Fixes (0 Errors)
 1. **Rising-edge CDC sweep step (`FIX #1`):** Holding `reg_ctrl[3]=1` for ~31 fast ADC clocks increments frequency **EXACTLY 1 step** (`0x10000000 → 0x11000000 → 0x12000000`).

@@ -65,4 +65,8 @@ vivado -mode batch -source package_ip.tcl                    # 重新產生 comp
 - `report_cdc` 有 2 個 `CDC-1`（`CTRL[1]`、`CTRL[2]`）。它們由同步後的更新觸發訊號保護，且比觸發訊號早一個 AXI clock 穩定，屬於設計內的行為。
 - 放進 Block Design 時，`timing.xdc` 必須把 `aclk` 與 AXI／DMA 時脈設成非同步群組。
 
-尚未完成：QICK 驅動、全晶片整合（Phase 1a）、上板驗證，以及量測線路步階響應並擬合指數的流程。
+## 已知待修項目（Phase 1a 整合前）
+- `qick2_flux_core.sv` 第 53–62 行的 `upd_p` 目前**缺少 `ack_s == upd_t` 忙線保護**（對照 `qick2_sg_mux8/src/mx_core.sv`）。若軟體寫完 `CTRL` 下一拍立刻修改 `DC` 或係數，可能發生跨時脈撕裂；整合前請補上 `pend`／busy guard 並重跑模擬與 OOC 繞線。
+- 預設邊緣記憶體 `N = 9`（`512 clk ≈ 2.08 µs`）；若未來要跑慢速 adiabatic CZ（`2–5 µs`），因單路僅佔 2 BRAM，可直接調整參數至 `N = 10` 或 `11`。
+
+尚未完成：忙線保護修正、QICK 驅動、全晶片整合（Phase 1a）、上板驗證，以及量測線路步階響應並擬合指數的流程。

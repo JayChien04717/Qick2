@@ -1,6 +1,6 @@
 # 單元六（前沿架構設計）：面向未來 5 年的 Advanced Superconducting Qubit FPGA 系統與 IP 藍圖
 
-> **版本狀態**：v3.0（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。IP 群組 1、3–5 是長期藍圖，不等於 Phase 1 範圍。
+> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。IP 群組 1、3–5 是長期藍圖，不等於 Phase 1 範圍；一般 Active Reset 已可先由官方 `tProc v2`（`read_and_jump`）完成。
 
 量子計算近十年已從「幾顆 Qubit 手動調參數（Rabi / Ramsey）」演進到「多顆 Qubit 全自動校正、Mid-Circuit Measurement、洩漏態（Leakage）抑制、與即時容錯解碼（Real-Time QEC）」。若要設計面向未來的超導量子 FPGA 控制架構，五大核心需求與對應 IP 設計如下。
 
@@ -43,7 +43,7 @@ flowchart LR
 | :--- | :--- | :--- |
 | **Readout Mux TX** | `qtx_ro_mux` | `1024-pt` 插值 ROM (`>90 dBc` 數位 SFDR)、**共享輕量邊緣窗**（消 sinc 旁瓣）、**CLEAR 快速清腔**、原子 `WE_REG` + PAPR 縮放 |
 | **Qubit RF Drive (XY)** | `axis_signal_gen_v6`（沿用 v24） | Real bypass 直接合成，`7.86432 GSPS`；Tile 0 之後可切 `9.58464 GSPS`，掃頻涵蓋 `50 MHz–8 GHz`；DRAG 寫進波形 |
-| **Qubit Flux Drive (Z)** | 新 flux IP | `3.93216 GSPS` 純實數、DC-coupled；DC pulse＋**4 極點高解析 IIR**；短 FIR 選配，crosstalk 矩陣延到 Phase 2 |
+| **Qubit Flux Drive (Z)** | `qick2_flux_predist` | `3.93216 GSPS` 純實數、DC-coupled；DC pulse＋**4 極點高解析 IIR**；短 FIR 選配，**Crosstalk 矩陣先移除（穩定後再評估）** |
 
 ---
 

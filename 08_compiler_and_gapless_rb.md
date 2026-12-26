@@ -1,6 +1,6 @@
 # 單元八（軟體與編譯器架構）：`python/qickv2/`、QubiC-IR 啟發多核編譯與壓縮版 Gapless 長 RB
 
-> **版本狀態**：v3.0（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。Phase 1 建議先用上游 `qick`；壓縮 RB 與多核編譯屬於後續階段。
+> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。Python 套件維持獨立 `python/qickv2/` 或退回上游 `qick` 外加驅動待使用者拍板；壓縮 RB 與多核編譯屬於後續階段。
 
 硬體 IP 與 **Python / Compiler 後端** 必須從第一天協同設計。本單元說明如何在保留 QICK 寫作習慣的同時，徹底解決長 RB `compile()` 失敗與未來多核自動編譯。
 
@@ -59,6 +59,6 @@ flowchart TB
 | 階段 | 硬體（Vivado IP） | 軟體（`python/qickv2/`） | 驗收門檻 |
 | :--- | :--- | :--- | :--- |
 | **Phase 0** | flux IP 單獨繞線 | Python 逐位元參考模型＋testbench | 逐位元一致；`245.76 MHz` 時 `WNS ≥ +0.2 ns` |
-| **Phase 1** | v24 換上 8 路 flux；精簡 mux | 上游 `qick`＋flux／mux 驅動；flux 校正流程（步階響應 → 擬合 → 係數） | 全晶片 `WNS ≥ 0`；flux 步階響應通過；1–8 tone 正確 |
-| **Phase 2a** | Crosstalk matrix、選配 FIR | crosstalk 校正 | 依 Phase 1 實測資源決定 |
+| **Phase 1** | v24 換上 8 路 flux；精簡 mux | flux／mux 驅動；flux 校正流程（步階響應 → 擬合 → 係數） | 全晶片 `WNS ≥ 0`；flux 步階響應通過；1–8 tone 正確 |
+| **Phase 2a** | 選配短 FIR（Crosstalk 先移除，等單路穩定再評估） | 依需要補齊 FIR 校正 | 依 Phase 1 實測資源決定 |
 | **Phase 2b** | 分散式多核＋`feedback_router`＋`underrun` 計數＋`XCOM` | IR 自動切核、`SYNC_BARRIER`、`if_state`、壓縮 RB、模擬器 | `0` underrun、`~200–400 ns` 實體 Active Reset、雙板同步 |

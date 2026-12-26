@@ -1,6 +1,6 @@
 # 單元十一（Phase 2 詳細設計）：分散式 `qctrl_local_seq`、壓縮版無限長 RB 與多核 Timeline IR 編譯器
 
-> **版本狀態**：v3.0（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。屬於 Phase 2b。**文中以 `307.20 MHz`／`3.255 ns` 計算的數字來自 v2.1，開工前要依 v3.0 時脈重算。**
+> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。屬於 Phase 2b。**文中以 `307.20 MHz`／`3.255 ns` 計算的數字來自 v2.1，開工前要依 v3.1 時脈重算，並避免 `7:4`／`8:7` 等非整數比 CDC 拍差。**
 
 Phase 1 借殼 `tProc v2` 驗證完所有新世代 TX/RX 物理資料面後，**Phase 2** 將控制核心演進為 **QubiC 2.0 啟發的分散式 Tile-Local 多核架構 + 自動切核 IR 編譯器**。
 
@@ -8,7 +8,7 @@ Phase 1 借殼 `tProc v2` 驗證完所有新世代 TX/RX 物理資料面後，**
 
 ## 一、Phase 2 硬體拓撲：`1 Sync Hub + 5 Local Sequencers + 1 Feedback Router + XCOM`
 
-v3.0 有三個時脈域（RF `491.52`、flux `245.76`、ADC `307.20 MHz`），`t_global` 的基準時脈與 MTS 做法待開工前決定：
+v3.1 有三個時脈域（RF `491.52`、flux `245.76`、ADC `307.20 MHz`），`t_global` 建議優先選與 RF/flux 成整數倍的基準時脈（`245.76` 或 `491.52 MHz`）以消除拍差：
 
 ```mermaid
 flowchart TB
@@ -26,7 +26,7 @@ flowchart TB
     FBR -->|"state_bus[31:0]"| S0 & S1 & S2 & S3 & SRX
 ```
 
-*(註：已對齊 v3.0 —— Tiles 0–1 為 7 路 RF XY + 1 路 RO Mux，Tiles 2–3 為 8 路 DC Flux。)*
+*(註：已對齊 v3.1 —— Tiles 0–1 為 7 路 RF XY + 1 路 RO Mux，Tiles 2–3 為 8 路 DC Flux。)*
 
 ---
 

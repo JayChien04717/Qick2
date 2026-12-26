@@ -121,7 +121,7 @@ draw_panel("1. FIX #1 — Edge-Detected AXI-Lite Sweep Step (cur_freq[31:20]: ex
            58, 120, 0, 320, [(freq_hi, "#fbbf24", "cur_freq_o >> 20")])
 draw_panel("2. ADC Input Shots (mode=raw | mode=state+fb_off | mode=state+fb_on: |0>, |1>, |2>)",
            212, 115, -50, 600, [(adc_i, "#34d399", "s_axis_tdata (I)")])
-draw_panel("3. FIX #3 — Mode & fb_en Output Gating (Tap A / Tap B / Tap C Valid Pulses)",
+draw_panel("3. FIX #3 — Mode &amp; fb_en Output Gating (Tap A / Tap B / Tap C Valid Pulses)",
            362, 120, -0.1, 1.35, [
                (tapa_v, "#60a5fa", "Tap A valid (always in window)"),
                (tapb_v, "#a78bfa", "Tap B valid (gated off in raw)"),

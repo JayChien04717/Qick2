@@ -1,6 +1,6 @@
 # 單元五（進階系統架構）：從 ZCU216 優化到多板同步與 QEC-GPU 解碼
 
-> **版本狀態**：v3.0（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。多板同步與 QEC 屬於 Phase 2b 之後的規劃。
+> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。多板同步與 QEC 屬於 Phase 2b 之後的規劃。
 
 如果站在量子硬體系統架構師的角度，要以 QICK / ZCU216 為基礎重新設計並升級成可擴展至 **多板卡同步** 與 **即時量子錯誤更正（QEC）** 的控制系統，核心架構演進如下。
 
@@ -21,7 +21,7 @@
 
 ### ③ Qubit Flux Drive 鏈（Z 脈衝，DC ~ 2 GHz）
 - **硬體層**：搭配自製 **DC-coupled** 轉接板（主動差動轉單端放大＋符合 PG269 `DAC_Link_Coupling = DC` 共模/VOP 規範，**不可接磁性 Balun**）。
-- **FPGA 層（`qtx_flux_drive`）**：去掉 DDS（純實數基頻），Phase 1 先做 **4 極點高解析 IIR**（18-bit 係數、48-bit 狀態），短 FIR 為選配，**M×M Crosstalk 矩陣延到 Phase 2**，無論動態分支怎麼跑都能維持平整脈衝。
+- **FPGA 層（`qick2_flux_predist`）**：去掉 DDS（純實數基頻），Phase 1 做 **4 極點高解析 IIR**（18-bit 係數、48-bit 狀態），短 FIR 為選配，**Crosstalk 矩陣暫時移除（等單路穩定後再視需要新增）**，無論動態分支怎麼跑都能維持平整脈衝。
 
 ### ④ 獨立第二顆 Bitstream（之後再做）
 - 若需要 **`4–8 GHz` 單頻、`≤ 1 ns` 時間解析度、最低雜訊底的光發射偵測**，**獨立做 `emission_1dac.bit`**（只開 1 DAC + 1 ADC、關閉其餘 Tile 與邏輯，免類比 Mixer 靠雙時脈 `2.4576 / 2.21184 GSPS` + 外部 BPF + RFDC Fine NCO + `÷2` 高阻帶 FIR），不要混進 16-DAC 量子控制 `.bit` 裡。
@@ -32,7 +32,7 @@
 
 - **控制核心演進**：
   - **Phase 1**：沿用 `tProc v2` 外殼（降低風險、快速驗證新資料面），記憶體沿用 v24 的 BRAM 配置；需要長 RB 時再把 **`PMEM` / `DMEM` / `WMEM`** 搬進 **URAM**。
-  - **Phase 2**：拆成 **1 顆 `qctrl_sync_hub` + 多顆貼近各 Tile 的 `qctrl_local_seq` + `qctrl_feedback_router`**（借鏡 QubiC 2.0），時脈依 v3.0 重新規劃（RF `491.52`、flux `245.76`、ADC `307.20 MHz`）。
+  - **Phase 2**：拆成 **1 顆 `qctrl_sync_hub` + 多顆貼近各 Tile 的 `qctrl_local_seq` + `qctrl_feedback_router`**（借鏡 QubiC 2.0），時脈依 v3.1 重新規劃（RF `491.52`、flux `245.76`、ADC `307.20 MHz`）。
 - **三層記憶體分工**：**BRAM**（需 `INIT` ROM、雙時脈 FIFO、短包絡） / **URAM**（單時脈大記憶體、壓縮 RB `Gate-ID + VZ` 表、大 `avg_buffer`、raw burst） / **PL `ddr4_0`**（選配：統一成單一 DDR4 DMA 引擎，拔除舊 `axis_buffer_ddr` + `axis_switch_ddr` 迷宮）。
 
 ---

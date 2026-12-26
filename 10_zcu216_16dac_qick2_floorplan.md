@@ -1,14 +1,14 @@
-# 單元十（ZCU216 16-DAC 實作規格）：通道、時脈樹、記憶體與 v24 → v3.0 改動清單
+# 單元十（ZCU216 16-DAC 實作規格）：通道、時脈樹、記憶體與 v24 → v3.1 改動清單
 
-> **版本狀態**：v3.0（2026-12-26，對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。舊版「統一 `307.20 MHz`、Tiles 0–1 = Flux」的方案保留在 [archive](./archive/10_zcu216_16dac_qick2_floorplan_v2.1.md)。
+> **版本狀態**：v3.1（2026-12-26，對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。舊版「統一 `307.20 MHz`、Tiles 0–1 = Flux」的方案保留在 [archive](./archive/10_zcu216_16dac_qick2_floorplan_v2.1.md)。
 
-本單元說明如何把 `v24/mux8_7864_n9_pfb226_weight` 改成 v3.0。規格與理由以 `DESIGN_PLAN.md` 為準，這裡只寫實作細節。
+本單元說明如何把 `v24/mux8_7864_n9_pfb226_weight` 改成 v3.1。規格與理由以 `DESIGN_PLAN.md` 為準，這裡只寫實作細節。
 
 ---
 
 ## 一、通道對照
 
-| DAC | v24 現況 | v3.0 |
+| DAC | v24 現況 | v3.1 |
 | :--- | :--- | :--- |
 | `DAC00..03` | `axis_signal_gen_v6` ×4 | 不變（XY） |
 | `DAC10` | `axis_sg_mux8_v1` | 1a 不變；1b 換成 `qick2_sg_mux8` |
@@ -27,24 +27,26 @@ flowchart LR
     D0["DAC Tile 0<br/>7.86432 GSPS"] -->|"clk_dac0 491.52 MHz"| XY0["XY ×4"]
     D1["DAC Tile 1<br/>7.86432 GSPS"] -->|"clk_dac1 491.52 MHz<br/>(1a 新接)"| MX["mux ×1 + XY ×3"]
     D2["DAC Tiles 2–3<br/>3.93216 GSPS"] -->|"clk_dac2 245.76 MHz"| FL["Flux ×8"]
-    D2 --> MM["clk_core MMCM<br/>VCO 860.16 MHz"]
-    MM -->|"÷2 = 430.08 MHz"| TT["tProc t_clk"]
-    MM -->|"÷4 = 215.04 MHz"| TC["tProc c_clk"]
-    A2["ADC Tile 2<br/>2.4576 GSPS"] -->|"clk_adc2 307.20 MHz"| RX["PFB / DDC / buffer"]
+    D2 --> MM["clk_core MMCM<br/>VCO 1290.24 MHz (×5.25)"]
+    MM -->|"÷3 = 430.08 MHz"| TT["tProc t_clk"]
+    MM -->|"÷6 = 215.04 MHz"| TC["tProc c_clk"]
+    A2["ADC Tile 2 (226)<br/>2.4576 GSPS"] -->|"clk_adc2 307.20 MHz"| RX["PFB / DDC / buffer"]
 ```
 
-各時脈域都來自同一個參考時脈，但沒有 MTS，因此彼此之間一律當成**非同步**處理。
+各時脈域都來自同一個參考時脈，但沒有 MTS，因此彼此之間一律當成**非同步**處理。此外需注意：**`t_clk / Flux = 7/4`、`XY / t_clk = 8/7` 為非整數比 CDC**，即使未來加了 MTS 仍會存在脈衝間相對拍差（Beat Jitter），Phase 1a 需實測驗證是否影響雙比特門；Phase 1c 雙 ADC 若要跑不同 `fs`，必須由 `ADC2_Clock_Dist` **轉送 `245.76 MHz` refclk（非採樣時脈）** 給另一顆 ADC Tile（依 UG1390，CLK104 只直連 Tile 226）並啟用各自獨立 PLL。
 
 ---
 
 ## 三、Phase 1a 的 Block Design 改動清單
 
 1. **RFDC Tiles 2–3**：取樣率改 `3.93216 GSPS`、`DAC_Mode = DUC 0 to Fs/2`（代碼 0）、real 資料、Mixer Mode `Real->Real`（代碼 2，Mixer Type 要選 `Coarse`，代碼 1）、2× 內插、8 samples/clk、`Link_Coupling` 改 DC。這組設定已用 RFDC IP 確認合法；`No DUC`（代碼 3）不能搭配 2× 內插。改完後確認 IP 要求的 `s2/s3_axis_aclk` 是 `245.76 MHz`，且與實際接上的時脈一致。P1 就是這一步差了 2 倍。
-2. **移除 8 顆 `axis_sg_int4_v2`** 與對應的 8 顆 `sg_translator`，換上 flux IP。邊緣波形沿用 `axis_switch_gen` 載入。
+2. **移除 8 顆 `axis_sg_int4_v2`** 與對應的 8 顆 `sg_translator`，換上 `qick2_flux_predist`（整合前先補齊 `qick2_flux_core.sv` 的 `ack_s == upd_t` 忙線保護）。邊緣波形沿用 `axis_switch_gen` 載入，**確認 `s0_axis` 載入格式（32-bit 取低 16-bit）與 `axis_dma_gen` 搬運相容**。
 3. **新增 flux 命令的 CDC。** v24 的 tProc 與 int4 都在 `clk_dac2`，中間不需要跨時脈。`t_clk` 改由 MMCM 產生後就需要，8 路都要加。
-4. **`clk_core`**：輸入改為 `245.76 MHz`，新增 `430.08 MHz` 輸出。原本掛在 `clk_dac2` 上的 tProc、`axis_tmux_v1`、`axis_cdcsync_v1`、`sg_translator` 與對應的 reset，全部改接新的 `t_clk`。
+4. **`clk_core`**：輸入改為 `245.76 MHz`，**VCO 設為 `1290.24 MHz`（`×5.25`）**，`÷3 = 430.08 MHz`（`t_clk`）、`÷6 = 215.04 MHz`（`c_clk`）。原本掛在 `clk_dac2` 上的 tProc、`axis_tmux_v1`、`axis_cdcsync_v1`、`sg_translator` 與對應的 reset，全部改接新的 `t_clk`。
 5. **Tile 1 改接 `clk_dac1`**：包含 `s1_axis_aclk`、mux、`DAC11..13` 的三顆 `signal_gen_v6`、它們的 `axis_clock_converter`，並新增一顆 `proc_sys_reset`。
 6. **`timing.xdc`**：現有約束把 `clk_dac2` 當成 tProc 時脈。要改指向 MMCM 的 `t_clk`，並為 `clk_dac1`、flux 的 `clk_dac2` 補上非同步群組。漏掉的話，Vivado 會硬要收斂 `430.08 ↔ 245.76 MHz` 之間的路徑。
+
+**Phase 1c 前置提醒**：`qick_processor` 的 `IN_PORT_QTY` 上限只有 `16`（`component.xml`），雙 PFB（8+8）無法再同時保留 2 路 `dyn_readout`（共 18 路），必須改共用 8 組 readout buffer 或移除 `dyn_readout`；並確認轉接板信號順序為 **`LNA → 分路器/雙工器 → 各自獨立 SMA BPF_A / BPF_B → ADC A / ADC B`**。
 
 **1a 完成後的檢查**：`report_cdc` 沒有未處理的項目、`report_clock_interaction` 沒有意外的同步路徑、`WNS ≥ 0`，且 QICK 能載入 `.hwh` 並列出全部 16 個產生器。
 
@@ -54,7 +56,7 @@ flowchart LR
 
 v24 用掉 `1,042 / 1,080` BRAM，主要用在這些地方：
 
-| 模組 | BRAM | v3.0 處理 |
+| 模組 | BRAM | v3.1 處理 |
 | :--- | :---: | :--- |
 | `axis_signal_gen_v6` ×7 | 336 | 保留；XY 只做掃頻時可縮短波形長度，再省一部分 |
 | `axis_sg_mux8_v1` ×1 | 256 | 1b 換成 `qick2_sg_mux8`，降到 4.5 |
@@ -71,7 +73,7 @@ v24 用掉 `1,042 / 1,080` BRAM，主要用在這些地方：
 ## 五、ADC 直接取樣的檢查項目（Phase 0c）
 
 1. **頻率響應**：在 `5.5–7.5 GHz` 每 100 MHz 量一點，記錄增益與回波損耗。DS926 的 −3 dB 典型值是 `6 GHz`，之後會繼續滾降。
-2. **SNR 與抖動**：`100 fs` RMS 抖動下的單點 SNR 上限，`5.5 / 6.5 / 7.5 GHz` 分別為 `49.2 / 47.8 / 46.5 dB`。
+2. **SNR 與抖動**：`100 fs` RMS 抖動下的**單樣本（全 Nyquist 頻寬）**SNR 上限，`5.5 / 6.5 / 7.5 GHz` 分別為 `49.2 / 47.8 / 46.5 dB`（`1 µs` 解調積分後可再補回 `+25–30 dB` 處理增益，實務重點在 CLK104 LMX2594 近端相位雜訊）。
 3. **雜訊摺疊**：比較加與不加 BPF 的底噪。
 4. **取樣率切換**：確認 `2.4576`、`2.39616`、`2.33472`、`2.21184`、`2.1504 GSPS` 都能鎖定，且頻率讀值正確。Zone 6 的頻譜方向是反的，Zone 7 是正的。
 5. **頻段邊緣**：量 `DESIGN_PLAN.md` 3.2 節 L、H 兩種設定的邊緣與重疊區，確認 10% 保護帶是否足夠。
