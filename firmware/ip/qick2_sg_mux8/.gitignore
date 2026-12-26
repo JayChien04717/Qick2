@@ -1,0 +1,7 @@
+_pkg_proj/
+tb/work*/
+ooc/run/
+.Xil/
+*.jou
+*.log
+__pycache__/

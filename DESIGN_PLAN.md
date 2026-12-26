@@ -72,7 +72,8 @@
 - `7.86432 GSPS` 的 Zone 2 為 `3.93–7.86 GHz`，涵蓋整段目標。mix-mode 的理想響應在 `5.5–7.5 GHz` 內起伏小於 1 dB。
 - **1–8 tone 已由 mask 支援**，可任選組合。
 - **要修的是振幅縮放。** `sg_mux8.v` 依 tone 數做粗略右移，3、5、6、7 tone 時分別損失 `2.5`、`4.1`、`2.5`、`1.2 dB`。改成全精度相加後飽和，由軟體設定每個 tone 的 gain，總和不超過滿刻度。
-- **精簡架構**：每 tone 一個 DDS，再乘上 16 組固定相位旋轉，取代每 tone 16 個 DDS。估計從 `256 BRAM / 432 DSP` 降到約 `16 BRAM / 280 DSP`。旋轉係數由軟體算好後寫入，更新須與 `WE_REG` 同步。
+- **精簡架構**：每 tone 一個 DDS，再乘上 16 組固定相位旋轉，取代每 tone 16 個 DDS。從 `256 BRAM / 432 DSP` 降到 `4.5 BRAM / 292 DSP`（單獨繞線實測）。旋轉係數由硬體依 `PINC` 與 `GAIN` 計算，寫 `WE_REG` 後約 0.55 µs 在同一個樣本切換，暫存器表與 `axis_sg_mux8_v1` 相容。
+- **換用時的差異**：gain 不再依 tone 數自動縮小，8 個等振幅 tone 時每個最多設 1/8；脈衝長度為 `nsamp`（舊 IP 是 `nsamp + 2`）；命令到輸出固定 32 clk（65 ns），readout 觸發時間要重新校正。
 - 加上 8 tone 共用的上升／下降邊緣窗，降低旁瓣。
 
 ### 3.2 接收端
@@ -203,10 +204,10 @@ Look-ahead 架構另以逐位元整數模型驗證：同一條線路、`8 µs` D
 | 階段 | DSP | BRAM |
 | :--- | :---: | :---: |
 | 1a：8 路 int4 換成 flux | ~1,900（45%） | ~930（86%） |
-| 1b：加上精簡 mux | **~1,750（41%）** | **~690（64%）** |
-| 1c：再加第二組 ADC＋PFB | **~2,000（47%）** | **~830（77%）** |
-| 1c＋每路 8-tap FIR | ~2,520（59%） | ~830（77%） |
-| 1c＋每路 16-tap FIR | ~3,030（71%） | ~830（77%） |
+| 1b：加上精簡 mux | **~1,760（41%）** | **~680（63%）** |
+| 1c：再加第二組 ADC＋PFB | **~2,010（47%）** | **~820（76%）** |
+| 1c＋每路 8-tap FIR | ~2,530（59%） | ~820（76%） |
+| 1c＋每路 16-tap FIR | ~3,040（71%） | ~820（76%） |
 
 Flux 以每路 59 DSP、2 BRAM 計，這是 0a 單獨繞線的實際用量（1 快＋3 慢）。若改用 2 快＋2 慢，每路 86 DSP，8 路共多 216 DSP。第二組 PFB 已確定要做，而 P1 在 74% DSP 時沒有收斂，因此 **FIR 上限先定為每路 8 tap**，且要等 1c 收斂後才評估。
 
@@ -222,7 +223,7 @@ Flux 以每路 59 DSP、2 BRAM 計，這是 0a 單獨繞線的實際用量（1 �
 | **0b（IP 設定已確認）** | Flux tile：`DUC 0 to Fs/2`、Real→Real、2×、8 samples/clk、DC coupling → `245.76 MHz`；ADC 五種取樣率（real、1×、8 samples/clk）與 Tile 0 `9.58464 GSPS` → `599.04 MHz` 也都合法 | 剩下的檢查併入 1a：BD 實際接上的時脈與 IP 要求一致 |
 | **0c** | 用現有 v24 量 ADC 在 `5.5–7.5 GHz` 的增益、SNR、SFDR | 有實測曲線，可定案轉接板的分路與 BPF |
 | **1a** | v24 換上 8 路 flux；Tile 1 改接 `clk_dac1`；`t_clk` 改由 MMCM 產生 | 全晶片 `WNS ≥ 0`；上板後 XY、mux、readout 與 v24 表現一致；flux 步階響應通過 |
-| **1b** | 精簡 mux、每 tone gain、邊緣窗 | 1–8 tone 任意組合輸出正確；數位 SFDR ≥ 80 dBc；BRAM ≤ 70% |
+| **1b** | 精簡 mux [`qick2_sg_mux8`](./firmware/ip/qick2_sg_mux8/README.md)、每 tone gain、邊緣窗。**IP 單獨驗證已通過**，尚未放進全晶片 | IP：255 種 tone 組合與模型逐位元一致；數位 SFDR 最差 `97 dBc`（規格 `80 dBc`）；`491.52 MHz` 單獨繞線 `WNS = +0.351 ns`（規格 `+0.2 ns`）。全晶片：`WNS ≥ 0`、BRAM ≤ 70% |
 | **1c** | 第二個 ADC tile＋第二組 PFB；視需要將 Tile 0 改以 `9.58464 GSPS` 編譯 | `WNS ≥ 0`；L、H 兩種設定都能鎖定；重疊區的 tone 在兩顆 ADC 量到相同頻率；Tile 0 能在兩種取樣率間切換 |
 | **2a** | Crosstalk matrix（8×8、8 lane 全速約 512 DSP，先評估稀疏版本）、選配 FIR | 依 1c 實測資源決定範圍 |
 | **2b** | 分散式 sequencer、`XCOM`（見 [`11`](./11_phase2_distributed_sequencer_and_compiler.md)） | 開工前依 v3.0 時脈重算 |
@@ -245,7 +246,7 @@ Phase 1a 的 `.hwh` 與上游 `qick` 相容，建議先用上游套件，只為 
 | 問題（已對照原始碼） | v3.0 處理 |
 | :--- | :--- |
 | `signal_gen.v` 以截斷取代 rounding | Phase 1a 不動；確認時序有餘裕後再修 |
-| `sg_mux8.v` 粗略縮放、無邊緣窗；`dds_top.v` 的 `GAIN_REG` 沒有與 `WE_REG` 同步 | Phase 1b 隨精簡 mux 一併修正 |
+| `sg_mux8.v` 粗略縮放、無邊緣窗；`dds_top.v` 的 `GAIN_REG` 沒有與 `WE_REG` 同步 | 已在 `qick2_sg_mux8` 修正，Phase 1b 換上 |
 | mux 與 PFB 的頻率不受 tProc 控制 | 不改；初期掃頻用軟體即可（3.3 節） |
 | `axis_pfb_readout_v4` 只有 7 taps/branch，且內部截斷 | 先量鄰近 tone 的實際串擾，不足再升級 |
 | `PMEM`／`WMEM`／`DMEM` 預設偏小，長 RB 編譯失敗 | 後續改用壓縮 RB 或加大記憶體 |
@@ -290,9 +291,9 @@ Phase 1a 的 `.hwh` 與上游 `qick` 相容，建議先用上游套件，只為 
 
 | 類別 | 內容 |
 | :--- | :--- |
-| **實測**（Vivado 報告、HWH、原始碼） | 6.1 節全部數字；9.1 節 P1 繞線結果；5.4 節回授迴路與 0a flux IP 的單獨繞線；RFDC IP 接受的 flux、ADC、Tile 0 設定（0b）；v24 的 tile 時脈接法與 `Multi_Tile_Sync`；取樣率只能調降；mux 與 PFB 頻率由 AXI 暫存器設定；第 8、9 節的 RTL 問題 |
-| **計算／模擬** | 頻段與鏡像、L／H 兩種 ADC 設定、mix-mode 響應、tone 縮放損失、flux 誤差（逐位元模型）、6.2 節資源估算 |
-| **待驗證** | ADC 在 `6–7.5 GHz` 的表現（0c）；bypass 模式的可用頻段比例（取 `0–0.45` 與 `0.55–0.95 Fs`，PG269 原文未能逐字核對）；flux IP 在全晶片中的時序（1a）；RFDC 2× 內插濾波器的實際通帶；軟體掃頻時各點之間的相位連續性；Tile 0 在 `599.04 MHz` 收斂（1c） |
+| **實測**（Vivado 報告、HWH、原始碼） | 6.1 節全部數字；9.1 節 P1 繞線結果；5.4 節回授迴路、0a flux IP 與 1b mux IP 的單獨繞線；RFDC IP 接受的 flux、ADC、Tile 0 設定（0b）；v24 的 tile 時脈接法與 `Multi_Tile_Sync`；取樣率只能調降；mux 與 PFB 頻率由 AXI 暫存器設定；第 8、9 節的 RTL 問題 |
+| **計算／模擬** | 頻段與鏡像、L／H 兩種 ADC 設定、mix-mode 響應、tone 縮放損失、flux 誤差（逐位元模型）、mux 數位 SFDR、6.2 節資源估算 |
+| **待驗證** | ADC 在 `6–7.5 GHz` 的表現（0c）；bypass 模式的可用頻段比例（取 `0–0.45` 與 `0.55–0.95 Fs`，PG269 原文未能逐字核對）；flux IP 與 mux IP 在全晶片中的時序（1a、1b）；RFDC 2× 內插濾波器的實際通帶；軟體掃頻時各點之間的相位連續性；Tile 0 在 `599.04 MHz` 收斂（1c） |
 
 ---
 

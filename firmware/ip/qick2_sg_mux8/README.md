@@ -1,0 +1,66 @@
+# qick2_sg_mux8：8-tone readout 產生器
+
+`axis_sg_mux8_v1` 的精簡版，用於 5.5–7.5 GHz 的 resonator readout（免外部 mixer）。每個 clock 輸出 16 個實數樣本，`491.52 MHz` 時為 `7.86432 GSPS`。
+
+```
+y[n] = window[n] × Σ（已開啟的 tone） gain_t · cos(2π (pinc_t · n + poff_t) / 2^32)
+```
+
+- **1–8 tone 任選**：每個命令的 8-bit mask 決定開哪幾個 tone，不影響其他 tone 的振幅。
+- **每 tone 各自的 gain、頻率、相位**：全精度相加後飽和。gain 總和不超過 1 就不會飽和。
+- **共用邊緣窗**：上升、下降各 0–64 clock（最長 130 ns），波形由軟體寫入。預設 0，等於矩形脈衝。
+- **相位連續**：`n` 從 FPGA 設定完成後一直往上數，tone 的相位只由頻率與相位暫存器決定，和何時更新、何時播放無關。
+
+## 與 axis_sg_mux8_v1 的差異
+
+| | v1 | 本 IP |
+| :--- | :--- | :--- |
+| 埠、命令格式、暫存器 0–24 | — | 相同 |
+| 多 tone 縮放 | 依 tone 數右移 0–3 bit | 不縮放，由 gain 決定 |
+| 更新 | gain 未和 `WE_REG` 同步 | 頻率、相位、gain、窗長在同一個樣本切換，寫 `WE` 後約 0.55 µs 生效 |
+| 脈衝長度 | `nsamp + 2` clock（模擬量得） | `nsamp` clock |
+| 命令到輸出 | 不同，換 IP 後要重新校正 | 32 clock（65 ns） |
+
+**換用時要調整 gain**：v1 會自動右移，例如 8 tone 時每 tone 的滿刻度只有 1/8。本 IP 的 gain 直接對應輸出振幅，8 tone 等振幅時每個 tone 最多設 1/8。
+
+## 使用
+
+暫存器表在 [`src/qick2_sg_mux8.v`](./src/qick2_sg_mux8.v) 開頭。Python 端的換算在 [`model/mux8_model.py`](./model/mux8_model.py)：`register_writes(tones, table)` 產生暫存器寫入序列，`raised_cosine(clocks)` 產生餘弦邊緣。
+
+- 窗的內容只能在輸出閒置時改寫；頻率、相位、gain 隨時可改。
+- 脈衝短於兩個邊緣相加時，上升邊會直接接到下降邊，不會到達滿振幅。
+- `STATUS[0]` 為 1 表示上次更新後輸出曾經飽和，`STATUS[1]` 為 1 表示最後一次更新已生效。
+- 專案的 `timing.xdc` 必須把 `aclk` 與 `s_axi_aclk` 設為非同步時脈。
+
+## 驗證
+
+```bash
+PYTHON=<有 numpy 的 python> tb/run_sim.sh          # RTL 與 Python 模型逐位元比對
+PYTHON=<有 numpy 的 python> tb/make_figures.sh     # 由 RTL 模擬輸出產生 doc/fig*.png
+vivado -mode batch -source ooc/ooc_route.tcl       # 單獨繞線，WNS < +0.2 ns 會回傳錯誤
+vivado -mode batch -source package_ip.tcl          # 重新產生 component.xml
+```
+
+2026-12-26 的結果（Vivado 2023.1，`xczu49dr-ffvf1760-2-e`，單獨繞線，不含 I/O 路徑。布局繞線時多要求 0.25 ns 餘裕，量測用真實週期；不加這項要求時 WNS 為 `+0.101 ns`）：
+
+| 項目 | 結果 |
+| :--- | :--- |
+| RTL 與模型 | 295,152 個樣本，0 個不同；含 255 種 tone 組合、脈衝中更新、飽和、邊緣窗 |
+| 錯誤注入 | 4 個小錯全部被抓到 |
+| 數位 SFDR | 最差 97.3 dBc（模型，隨機頻率 1–8 tone）；圖 2 的 RTL 輸出為 98.2 dBc |
+| `491.52 MHz` 時序 | WNS `+0.351 ns`，WHS `+0.026 ns` |
+| 用量 | 292 DSP、4.5 BRAM、3,281 LUT、15,892 FF（v1：432 DSP、256 BRAM） |
+| DSP pipeline 警告 | DPIP-2、DPOP-4 為 0；DPOP-3 有 2 條，是布局後優化把 DSP 輸出暫存器移到外部，時序已計入 |
+
+`report_cdc` 會列出 CDC-15（設定暫存器）與 CDC-26（窗記憶體）警告。前者由同步後的更新請求保護，更新完成前不會送出下一個請求；後者靠「只在閒置時改寫窗」避免。
+
+![模擬波形](./doc/fig1_waveform.png)
+![8-tone 頻譜](./doc/fig2_spectrum_8tone.png)
+![1 到 8 tone](./doc/fig3_tone_select.png)
+![邊緣窗](./doc/fig4_edge_window.png)
+![RTL 與模型比對](./doc/fig5_rtl_vs_model.png)
+
+## 還沒做
+
+- 放進全晶片（Phase 1b）與上板量測。
+- QICK 驅動：可沿用 `AbsMuxSignalGen` 的暫存器表，只需另外加上邊緣窗的寫入。

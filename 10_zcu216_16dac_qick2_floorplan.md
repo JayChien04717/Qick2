@@ -11,7 +11,7 @@
 | DAC | v24 現況 | v3.0 |
 | :--- | :--- | :--- |
 | `DAC00..03` | `axis_signal_gen_v6` ×4 | 不變（XY） |
-| `DAC10` | `axis_sg_mux8_v1` | 1a 不變；1b 換成精簡 mux |
+| `DAC10` | `axis_sg_mux8_v1` | 1a 不變；1b 換成 `qick2_sg_mux8` |
 | `DAC11..13` | `axis_signal_gen_v6` ×3 | 不變（XY） |
 | `DAC20..23`、`DAC30..33` | `axis_sg_int4_v2` ×8，`6.88128 GSPS` | **flux IP ×8，`3.93216 GSPS`** |
 | ADC Tile 2（ADC B） | `axis_pfb_readout_v4`＋`axis_dyn_readout_v1` | 不變 |
@@ -57,7 +57,7 @@ v24 用掉 `1,042 / 1,080` BRAM，主要用在這些地方：
 | 模組 | BRAM | v3.0 處理 |
 | :--- | :---: | :--- |
 | `axis_signal_gen_v6` ×7 | 336 | 保留；XY 只做掃頻時可縮短波形長度，再省一部分 |
-| `axis_sg_mux8_v1` ×1 | 256 | 1b 精簡到約 16 |
+| `axis_sg_mux8_v1` ×1 | 256 | 1b 換成 `qick2_sg_mux8`，降到 4.5 |
 | `axis_weighted_buffer` ×9 | 142.5 | 保留；1c 若每組 PFB 各配 8 組，會再多約 127 |
 | `axis_sg_int4_v2` ×8 | 128 | 換成 flux 後約 16 |
 | `qick_processor` | 96.5 | 保留 |

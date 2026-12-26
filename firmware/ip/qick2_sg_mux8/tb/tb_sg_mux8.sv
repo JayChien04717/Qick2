@@ -1,0 +1,46 @@
+// Plays a stimulus file into the IP and dumps the output on every fabric clock.
+// The bit-exact comparison is done by run_test.py.
+`timescale 1ns / 1ps
+module tb_sg_mux8;
+    reg axi_clk = 0, clk = 0, rstn = 0;
+    always #5 axi_clk = ~axi_clk;
+    always #1.017 clk = ~clk;
+
+    reg  [7:0] awaddr = 0, araddr = 0;  reg [31:0] wdata = 0;
+    reg  awvalid = 0, wvalid = 0, arvalid = 0;
+    wire awready, wready, bvalid, arready, rvalid;  wire [31:0] rdata;
+    reg  [39:0] cd = 0;  reg cv = 0;  wire cr;
+    wire [255:0] m;  wire mv;
+    qick2_sg_mux8 dut (
+        .s_axi_aclk(axi_clk), .s_axi_aresetn(rstn), .s_axi_awaddr(awaddr), .s_axi_awprot(3'd0),
+        .s_axi_awvalid(awvalid), .s_axi_awready(awready), .s_axi_wdata(wdata), .s_axi_wstrb(4'hf),
+        .s_axi_wvalid(wvalid), .s_axi_wready(wready), .s_axi_bresp(), .s_axi_bvalid(bvalid), .s_axi_bready(1'b1),
+        .s_axi_araddr(araddr), .s_axi_arprot(3'd0), .s_axi_arvalid(arvalid), .s_axi_arready(arready),
+        .s_axi_rdata(rdata), .s_axi_rresp(), .s_axi_rvalid(rvalid), .s_axi_rready(1'b1),
+        .aclk(clk), .aresetn(rstn), .s_axis_tdata(cd), .s_axis_tvalid(cv), .s_axis_tready(cr),
+        .m_axis_tdata(m), .m_axis_tvalid(mv), .m_axis_tready(1'b1));
+
+    integer fi, fo, r, phase = 0;
+    reg [7:0] op;  reg [39:0] val;  reg [31:0] a;
+    always @(posedge clk) if (rstn)
+        $fwrite(fo, "%0d %0d %b %b %b %h %h\n", phase, dut.u_core.m_cnt, dut.u_core.sw[0], cv && cr, mv, m, cd[39:32]);
+    initial begin
+        fi = $fopen("stim.txt", "r");  fo = $fopen("dump.txt", "w");
+        repeat (20) @(posedge axi_clk);  rstn = 1;  repeat (20) @(posedge axi_clk);
+        while (!$feof(fi)) begin
+            r = $fscanf(fi, "%c %h %h\n", op, a, val);
+            if (r == 3) case (op)
+                "W": begin @(posedge axi_clk); #1 awaddr = a << 2;  wdata = val;  awvalid = 1;  wvalid = 1;
+                           @(posedge axi_clk); while (!awready) @(posedge axi_clk);  #1 awvalid = 0;  wvalid = 0;  @(posedge axi_clk); end
+                "R": begin @(posedge axi_clk); #1 araddr = a << 2;  arvalid = 1;  @(posedge axi_clk); while (!arready) @(posedge axi_clk);
+                           #1 arvalid = 0;  while (!rvalid) @(posedge axi_clk);
+                           $display("READ %0d %h expect %h %s", a, rdata, val[31:0], rdata === val[31:0] ? "ok" : "BAD");  @(posedge axi_clk); end
+                "C": begin @(posedge clk); #0.5 cd = val;  cv = 1;  @(posedge clk); while (!cr) @(posedge clk);  #0.5 cv = 0; end
+                "D": repeat (a) @(posedge clk);
+                "P": begin @(posedge clk); #0.5 phase = a; end
+            endcase
+        end
+        repeat (100) @(posedge clk);
+        $display("TB_DONE");  $fclose(fo);  $finish;
+    end
+endmodule
