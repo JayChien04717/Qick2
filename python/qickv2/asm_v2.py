@@ -1848,6 +1848,51 @@ class StandardGenManager(AbsGenManager):
 
         return pulse
 
+class FluxGenManager(StandardGenManager):
+    """Manager for the DC flux generator with pre-distortion (qick2_flux_predist).
+
+    There is no DDS, so pulses have no frequency or phase. (freq=0 and phase=0 are accepted, so that programs written
+    for a standard generator still run.)
+    The pulse styles are the same as for a standard generator, but gain means the same output level in all of them:
+    gain=1 is full scale also for flat_top, because nothing has to be reserved for I and Q.
+    """
+    PARAMS_REQUIRED = {'const': ['style', 'gain', 'length'],
+            'arb': ['style', 'gain', 'envelope'],
+            'flat_top': ['style', 'gain', 'length', 'envelope']}
+    PARAMS_OPTIONAL = {'const': ['freq', 'phase', 'stdysel', 'mode'],
+            'arb': ['freq', 'phase', 'stdysel', 'mode'],
+            'flat_top': ['freq', 'phase', 'stdysel']}
+
+    def params2pulse(self, par):
+        for k in ['freq', 'phase']:
+            if k in par and (par[k].maxval() != 0 or par[k].minval() != 0):
+                raise RuntimeError("gen %d has a pulse with a nonzero %s, but a flux generator has no DDS" % (self.ch, k))
+
+        pulse = QickPulse(self.prog, self, par)
+        # "input" plays the envelope at full scale, "dds" plays a constant at full scale
+        w = {'freqreg': 0, 'phasereg': 0, 'stdysel': par.get('stdysel'), 'mode': par.get('mode')}
+        w['gainreg'] = to_int(par['gain'], self.chcfg['maxv'], parname='gain', trunc=True)
+        if 'envelope' in par:
+            env = self.envelopes[par['envelope']]
+            env_length = env['data'].shape[0] // self.chcfg['samps_per_clk']
+            env_addr = env['addr'] // self.chcfg['samps_per_clk']
+        if 'length' in par:
+            lenreg = self.prog.us2cycles(gen_ch=self.ch, us=par['length'])
+
+        if par['style']=='const':
+            pulse.add_wave(self.params2wave(outsel='dds', lenreg=lenreg, **w))
+        elif par['style']=='arb':
+            pulse.add_wave(self.params2wave(outsel='input', lenreg=env_length, env=env_addr, **w))
+        elif par['style']=='flat_top':
+            if env_length % 2 != 0:
+                logger.warning("Envelope length %d is an odd number of fabric cycles, the middle cycle will not be used." % (env_length))
+            # as in StandardGenManager, a swept parameter object may be used by only one waveform, the others get copies
+            w2, w3 = [{k:copy.copy(v) for k,v in w.items()} for _ in range(2)]
+            pulse.add_wave(self.params2wave(outsel='input', lenreg=env_length//2, env=env_addr, **w))
+            pulse.add_wave(self.params2wave(outsel='dds', lenreg=lenreg, **w2))
+            pulse.add_wave(self.params2wave(outsel='input', lenreg=env_length//2, env=env_addr + (env_length+1)//2, **w3))
+        return pulse
+
 class MultiplexedGenManager(AbsGenManager):
     """Manager for the muxed signal generators.
     """
@@ -2001,6 +2046,7 @@ class QickProgramV2(AsmV2, AbsQickProgram):
                 'axis_sg_mux8_v1': MultiplexedGenManager,
                 'axis_sg_mux8_v2': MultiplexedGenManager,
                 'axis_sg_mixmux8_v1': MultiplexedGenManager,
+                'qick2_flux_predist': FluxGenManager,
                 }
 
     REG_ALIASES = {

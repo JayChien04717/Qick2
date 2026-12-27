@@ -25,6 +25,7 @@ from .drivers.tproc import *
 from .drivers.peripherals import *
 from .drivers.xcom import *
 from .drivers.qick2_drivers import *
+from .drivers.flux import Qick2FluxPredist
 from .board_utils import read_dac_avtt, set_dac_avtt
 
 logger = logging.getLogger(__name__)
@@ -1742,6 +1743,62 @@ class QickSoc(Overlay, QickConfig):
                 raise RuntimeError("this readout doesn't support configuring sel, you have sel=%s" % (sel))
         for cfg in cfgs:
             pfb.set_freq_int(cfg)
+
+    def _flux_gen(self, ch):
+        gen = self.gens[ch]
+        if not isinstance(gen, Qick2FluxPredist):
+            raise RuntimeError("generator %d is a %s, not a flux generator" % (ch, gen['type']))
+        return gen
+
+    def set_flux_predistortion(self, ch, line, clear=False):
+        """Correct the distortion of a flux line in hardware. The setting stays until it is changed.
+
+        Parameters
+        ----------
+        ch : int
+            Flux generator (index in 'gens' list)
+        line : list of (float, float), or None
+            Measured step response of the line, 1 + sum(A*exp(-t/tau)), as a list of (A, tau) with tau in us.
+            None or an empty list turns the correction off.
+        clear : bool
+            Also reset the memory of earlier pulses. Only do this while the output is idle: the reset takes about 130 cycles
+            and cuts off the correction of any tail that is still decaying.
+
+        Returns
+        -------
+        dict
+            fast, slow: the correction terms (B, tau) and the kind of hardware pole that computes each of them.
+            max_gain: the largest pulse gain that does not saturate, if there is no DC bias.
+        """
+        return self._flux_gen(ch).set_predistortion(line, clear=clear)
+
+    def set_flux_dc(self, ch, dc):
+        """Set the DC bias of a flux generator. It is added to all pulses, changes in one step, and is not pre-distorted.
+
+        Parameters
+        ----------
+        ch : int
+            Flux generator (index in 'gens' list)
+        dc : float
+            Bias from -1 to 1, in the same units as the pulse gain
+        """
+        self._flux_gen(ch).set_dc(dc)
+
+    def get_flux_status(self, ch):
+        """Read back the state of a flux generator.
+
+        Parameters
+        ----------
+        ch : int
+            Flux generator (index in 'gens' list)
+
+        Returns
+        -------
+        dict
+            predistortion: whether it is on. dc: the bias.
+            saturated: whether the output was clipped since the last change of pre-distortion or bias.
+        """
+        return self._flux_gen(ch).get_status()
 
     def set_iq(self, ch, f, i, q, ro_ch=None, phase_reset=True):
         """

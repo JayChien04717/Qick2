@@ -205,7 +205,7 @@ Look-ahead 架構另以逐位元整數模型驗證：同一條線路、`8 µs` D
 - **RFDC 設定**：已用 Vivado 確認（見第 7 節 0b）。Real 資料走 `No DUC` 時只接受 1×、16 samples/clk，所以原本的「bypass＋2×」和備案「`1.96608 GSPS`、1×、8 samples/clk」都不合法。改用 `DUC 0 to Fs/2`、Real→Real、2×、8 samples/clk，fabric 時脈同樣是 `245.76 MHz`。
 - **實務操作與已知限制（開工前必讀）**：
   - **更新係數（已加忙線保護）**：寫 `CTRL` 後，下一次 AXI 寫入會自動等到這次更新生效（模擬為 3–4 個 AXI clock），`DC` 與係數不會新舊混用。flux 時脈停止時最多等 64 個 AXI clock，不會卡住匯流排。`qick2_sg_mux8` 只擋重複的更新要求，更新期間（約 `0.55 µs`）仍不可改寫暫存器，要先讀 `STATUS[1]`。
-  - **`flat_top` 滿刻度減半坑**：配合 QICK `flat_top` 時 `outsel 0` 為包絡 ÷ 2，最大輸出只剩滿刻度一半（`−6 dB`）；需滿刻度請改用 `outsel 2` 邊緣搭配 `outsel 1` 平台。
+  - **`flat_top` 滿刻度減半坑**：`outsel 0` 為包絡 ÷ 2，照官方 `qick` 的 `flat_top` 算法最大輸出只剩滿刻度一半（`−6 dB`）。**`qickv2` 已改用 `outsel 2` 邊緣搭配 `outsel 1` 平台**，flux 通道的 `const`、`arb`、`flat_top` 在同一個 gain 下輸出相同，`gain = 1` 就是滿刻度。
   - **`flat_top` 的最短長度**：`t_clk = 245.76 MHz` 時，上升緣至少 `12.21 ns`、上升緣加平台至少 `24.41 ns`，更短要用單一包絡（見 2.2 節）。
   - **`CTRL[1]` 清除狀態（`130 clk`）限制**：只能在輸出閒置且不需保留長拖尾時呼叫，不可隨意插在 pulse 之間以免打斷 `τ = 30 µs` 級別的衰減補償。
   - **邊緣 RAM 長度**：預設 `N = 9`（`512 clk ≈ 2.08 µs`）。若未來需要更慢的 adiabatic CZ（`2–5 µs`），可把參數改成 `N = 10`（`4.17 µs`）或 `N = 11`（`8.33 µs`），BRAM 會跟著增加，改完要重跑單獨繞線。
@@ -276,7 +276,7 @@ Flux 以每路 59 DSP、2 BRAM 計，這是 0a 單獨繞線的實際用量（1 �
 3. 新 IP 的 `DPIP-2`、`DPOP-3`、`DPOP-4` 警告要是 0，或逐條說明原因。
 4. 從最終 `.hwh` 比對 RFDC 每個 tile 需要的 fabric 時脈與實際接上的時脈。
 
-Phase 1a 的 `.hwh` 與上游 `qick` 相容，建議先用上游套件，只為 flux 與新 mux 增加驅動。是否維持 v2.1 的獨立套件 `python/qickv2/` 見第 11 節。長 RB 的 32-bit 壓縮格式（見 [`08`](./08_compiler_and_gapless_rb.md)）維持為後續選項，不擋 Phase 1。
+Phase 1a 的 `.hwh` 與上游 `qick` 相容，但**軟體採用獨立套件 `python/qickv2/`，不 `import qick`**（2026-12-27 決定）。它是上游 `0.2.436` 的完整複本加上自訂驅動；flux 驅動已完成，用法見[專案說明](./firmware/projects/qick2_216_1a/README.md)。代價是上游更新要手動合併：目前動到的上游檔案有 `asm_v1.py`、`asm_v2.py`、`qick.py`、`drivers/generator.py`、`__init__.py`，其餘只有 import 名稱不同。長 RB 的 32-bit 壓縮格式（見 [`08`](./08_compiler_and_gapless_rb.md)）維持為後續選項，不擋 Phase 1。
 
 ---
 
@@ -322,7 +322,7 @@ Phase 1a 的 `.hwh` 與上游 `qick` 相容，建議先用上游套件，只為 
 | `qick2_xy_drive` | DRAG 接在相位旋轉之後且只加到 Q，Virtual-Z 不為 0°／180° 時就錯 |
 | `qick2_ro_mux` | `step_sweep_i` 沒有邊緣偵測，一次觸發會跳約 10 步 |
 | `qick2_rx_pipeline` | 忽略 `tvalid`、積分窗最長 63 clk、觸發訊號沒有同步 |
-| `python/qickv2` | `trace_forward` 不認得新 IP；`QtxXyDrive` 的暫存器表與 RTL 不符 |
+| `python/qickv2` | `QtxXyDrive` 的暫存器表與 RTL 不符（P1 的 IP，1a 用不到）。`QickV2Program` 的 P1 設定在韌體沒有對應 IP 時原本會默默略過，已改為報錯 |
 
 ---
 
@@ -331,7 +331,7 @@ Phase 1a 的 `.hwh` 與上游 `qick` 相容，建議先用上游套件，只為 
 | 類別 | 內容 |
 | :--- | :--- |
 | **實測**（Vivado 報告、HWH、原始碼） | 6.1 節全部數字；9.1 節 P1 繞線結果與 `122.880 MHz` 時脈錯誤；1a 全晶片繞線結果（含 flux IP 在全晶片中的時序）；5.4 節回授迴路、0a flux IP 與 1b mux IP 的單獨繞線（含 `qick2_sg_mux8` over-constraint 條件）；RFDC IP 接受的 flux、ADC、Tile 0 設定（0b）；v24 的 tile 時脈接法與 `Multi_Tile_Sync`；`qick_processor` `IN_PORT_QTY ≤ 16`、`axis_switch` ≤ 16；`clk_core` 的 MMCM 設定；ADC 參考時脈轉送設定；上游 `tProc v2` Active Reset (`read_and_jump`) 與 `axis_sg_mux8_v1` 架構；取樣率只能調降；mux 與 PFB 頻率由 AXI 暫存器設定；第 8、9 節的 RTL 問題 |
-| **計算／模擬** | 頻段與鏡像、L／H 兩種 ADC 設定、mix-mode 響應、tone 縮放損失、flux 誤差（逐位元模型）、起始時間拍差（跨時脈 IP 模擬）、tProc 在 `245.76／215.04 MHz` 的命令傳送與 `TIME` 指令（RTL 模擬）、mux 數位 SFDR、6.2 節資源估算 |
+| **計算／模擬** | 頻段與鏡像、L／H 兩種 ADC 設定、mix-mode 響應、tone 縮放損失、flux 誤差（逐位元模型）、起始時間拍差（跨時脈 IP 模擬）、tProc 在 `245.76／215.04 MHz` 的命令傳送與 `TIME` 指令（RTL 模擬）、`qickv2` 載入 1a 的 `.hwh` 並列出 16 個產生器（假的 PYNQ 環境）、`qickv2` 產生的 flux 命令與暫存器寫入（重播到 `sg_translator`＋flux RTL，5.4 萬個輸出樣本與模型逐位元一致）、mux 數位 SFDR、6.2 節資源估算 |
 | **待驗證** | ADC 在 `6–7.5 GHz` 的表現（0c）；bypass 模式的可用頻段比例（取 `0–0.45` 與 `0.55–0.95 Fs`，PG269 原文未能逐字核對）；mux IP 在全晶片中的時序（1b）；1a 的 `.bit` 上板載入與輸出；RFDC 2× 內插濾波器的實際通帶；XY 與 flux 起始時間差的上板量測（1a）；ADC 參考時脈轉送的上板鎖定（1c）；軟體掃頻時各點之間的相位連續性；Tile 0 在 `599.04 MHz` 收斂（1c） |
 
 ---
@@ -342,5 +342,4 @@ Phase 1a 的 `.hwh` 與上游 `qick` 相容，建議先用上游套件，只為 
 2. **是否有 qubit 落在 `3.54–4.33 GHz`？** 若有，Phase 1c 的 Tile 0 升級要提前。
 3. **能否接受每次初始化後重新校正 XY 與 flux 的相對延遲？** 不能的話，MTS 要排進 Phase 1。
 4. **線路步階響應的最短與最長時間常數？** 決定 4 個極點夠不夠，以及是否需要硬體 FIR。
-5. **Python 套件維持獨立的 `python/qickv2/`（零 `import qick`，使用者先前明確指定），還是改為在上游 `qick` 外加驅動？** 前者隔離風險但需手動搬上游更新；後者維護輕量但會相依上游。**須由使用者拍板決定。**
-6. **是否確定不需要即時 `|2⟩` 洩漏分類與 Soft LLR？** 官方 `tProc v2` 內建 Active Reset（`read_and_jump`）已足夠一般實驗室使用；確認暫不需要即可把 4-Tap Readout Pipeline 延後。
+5. **是否確定不需要即時 `|2⟩` 洩漏分類與 Soft LLR？** 官方 `tProc v2` 內建 Active Reset（`read_and_jump`）已足夠一般實驗室使用；確認暫不需要即可把 4-Tap Readout Pipeline 延後。

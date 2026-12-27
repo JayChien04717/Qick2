@@ -36,7 +36,7 @@ for addr, value in M.register_writes(fast, slow, dc=0):   # 位址是 word addre
 | `stdysel` | 0：播完保持最後值；1：播完回到 0 |
 | `nsamp`、`addr` | 單位都是 fabric clk（8 個取樣） |
 
-用 `flat_top` 時最大輸出是滿刻度的一半；要用滿刻度，改用 `outsel` 2 的邊緣搭配 `outsel` 1 的平台。
+用官方 `qick` 的 `flat_top` 時最大輸出是滿刻度的一半。`qickv2` 改用 `outsel` 2 的邊緣搭配 `outsel` 1 的平台，可到滿刻度。
 
 ## 暫存器
 
@@ -71,4 +71,4 @@ vivado -mode batch -source package_ip.tcl                    # 重新產生 comp
 - **忙線保護**：寫 `CTRL` 後，下一次 AXI 寫入會等到這次更新被 `aclk` 接收才完成（模擬為 3–4 個 AXI clock），所以可以緊接著寫下一組 `DC` 或係數。`aclk` 停止時最多等 64 個 AXI clock 就放行，匯流排不會卡住；此時更新會保留，時脈恢復後才生效。
 - **邊緣記憶體**：預設 `N = 9`（`512 clk ≈ 2.08 µs`）。慢速 adiabatic CZ 可改 `N = 10`（`4.17 µs`）或 `11`（`8.33 µs`），改完要重跑單獨繞線。
 
-尚未完成：QICK 驅動、全晶片整合（Phase 1a）、上板驗證，以及量測線路步階響應並擬合指數的流程。
+Python 驅動在 [`qickv2/drivers/flux.py`](../../../python/qickv2/drivers/flux.py)，全晶片整合見 [`qick2_216_1a`](../../projects/qick2_216_1a/README.md)。尚未完成：上板驗證，以及量測線路步階響應並擬合指數的流程。

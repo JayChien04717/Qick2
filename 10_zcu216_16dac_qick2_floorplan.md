@@ -50,7 +50,7 @@ flowchart LR
 
 **1a 完成後的檢查**：`report_cdc` 沒有未處理的項目、`report_clock_interaction` 沒有意外的同步路徑、`WNS ≥ 0`，且 QICK 能載入 `.hwh` 並列出全部 16 個產生器。
 
-**目前結果（2026-12-27）**：前三項已通過（`WNS = 0.000 ns`、繞線錯誤 0），RFDC 時脈與 `f_time` 也已從 `.hwh` 核對。**「列出 16 個產生器」還沒通過**：QICK 還沒有 `qick2_flux_predist` 的 Python 驅動，也還沒上板。數字見[專案說明](./firmware/projects/qick2_216_1a/README.md)。
+**目前結果（2026-12-27）**：前三項已通過（`WNS = 0.000 ns`、繞線錯誤 0），RFDC 時脈與 `f_time` 也已從 `.hwh` 核對。**「列出 16 個產生器」已用 `python/qickv2` 離線確認**（真正的 `.hwh`、假的 PYNQ 環境），還沒在板子上載入。數字見[專案說明](./firmware/projects/qick2_216_1a/README.md)。
 
 ---
 

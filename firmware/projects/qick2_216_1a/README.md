@@ -68,7 +68,42 @@ vivado -mode batch -source impl.tcl                    # 布局繞線；時序�
 - **CDC**：critical 項目與合成時相同，沒有新增；非同步 FIFO 的 bus skew 最小餘裕 `+0.997 ns`。
 - **DRC**：0 個 error、0 個 critical warning；flux 的 DSP pipeline 警告是 0。
 
-上板前還缺 `qick2_flux_predist` 的 QICK Python 驅動；沒有它，QICK 不會列出 flux 通道。
+## 用 Python 控制
+
+使用本 repo 的 [`python/qickv2`](../../../python/qickv2/)，不需要也不會 `import qick`。把 `python/`、`release/qick2_216_1a.bit` 與 `.hwh` 複製到板子上（後兩者要放在同一個資料夾；PYNQ 版本要低於 3.1，和官方 `qick` 相同）：
+
+```python
+import sys; sys.path.insert(0, "<repo>/python")
+from qickv2 import QickSoc, QickV2Program
+
+soc = QickSoc("release/qick2_216_1a.bit")
+print(soc)                                      # 產生器 0–3、5–7：XY；4：mux；8–15：flux
+
+# 線路步階響應 1 + ΣA·exp(−t/τ) 的 (A, τ[us])，最多 4 組；設定會一直保留，None 是關閉
+info = soc.set_flux_predistortion(8, [(-0.05, 0.008), (0.03, 0.06), (-0.02, 1.0), (0.015, 30.0)])
+print(info["max_gain"])                         # 沒有 DC 偏壓時，不會飽和的最大 gain
+soc.set_flux_dc(8, 0.05)                        # DC 偏壓，單位和 gain 相同
+
+class FluxPulse(QickV2Program):
+    def _initialize(self, cfg):
+        self.declare_gen(ch=8, nqz=1)           # flux 只能用 nqz=1
+        self.add_cosine(ch=8, name="ramp", length=0.0325521, even_length=True)      # 8 個 fabric clk
+        self.add_pulse(ch=8, name="z", style="flat_top", envelope="ramp", gain=0.3, length=1.0)
+
+    def _body(self, cfg):
+        self.pulse(ch=8, name="z", t=0)
+
+FluxPulse(soc, reps=100, final_delay=10.0).run_rounds(soc)
+print(soc.get_flux_status(8))                   # 含「輸出是否曾經飽和」
+```
+
+- flux 脈衝沒有 `freq`、`phase`；`const`、`arb`、`flat_top` 都可以，同一個 gain 輸出相同，`gain=1` 是滿刻度。
+- 超過 `266 µs` 的 DC pulse 用 `stdysel="last"` 保持，之後再送一個 `gain=0` 的脈衝回到 0。
+- `set_flux_dc()` 是直接跳到新值，這一步本身沒有預失真；改完要等線路穩定。
+- 這版每路只有 1 個快極點。第二個短於 `20 ns` 的時間常數會改用慢極點並提出警告；模擬中 `8＋15 ns` 的誤差仍在 `0.008%` 內。
+- 重新連線（`download=False`）不會動到目前的偏壓與預失真；重新下載 `.bit` 則全部歸零。
+
+不需要板子的檢查：`python python/tests/test_flux_1a.py`（需要 numpy 與 `release/` 裡的 `.hwh`）。它用真正的 `.hwh` 啟動 `QickSoc`，再把驅動產生的暫存器值與命令送進和 RTL 逐位元一致的模型。**真正的 PYNQ、RFDC 與 DMA 還沒有測過。**
 
 ## 合成結果（`t_clk = 245.76 MHz`，2026-12-27，Vivado 2023.1）
 

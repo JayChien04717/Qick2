@@ -7,7 +7,7 @@ name = "qickv2"
 version = "2.0.0a1"
 description = "Standalone QICK 2.0 Python package (zero dependency on upstream qick) for ZCU216 RFSoC"
 requires-python = ">=3.8"
-dependencies = ["numpy"]
+dependencies = ["numpy", "tqdm"]
 
 [tool.setuptools.packages.find]
 where = ["."]

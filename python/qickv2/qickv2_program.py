@@ -47,12 +47,12 @@ class QickV2Program(AveragerProgramV2):
 
     @staticmethod
     def _find_driver(soc, aliases, ch):
-        """Locate QICK 2.0 SocIp driver regardless of Vivado BD instance naming."""
+        """Locate QICK 2.0 SocIp driver regardless of Vivado BD instance naming. It is an error if there is none."""
         for prefix in aliases:
             drv = getattr(soc, f"{prefix}_{ch}", None)
             if drv is not None:
                 return drv
-        return None
+        raise RuntimeError("this firmware has no %s_%s, so the setting made for it in the program cannot be applied" % (aliases[-1], ch))
 
     def set_readout_mode(
         self,
@@ -79,7 +79,8 @@ class QickV2Program(AveragerProgramV2):
         }
 
     def set_flux_iir(self, ch, tau_cycles, amp, dc_offset=0, enable=True):
-        """Record QICK 2.0 hardware Flux IIR pre-distortion parameters for channel `ch`."""
+        """Record the settings of the retired qick2_flux_drive IP for channel `ch`.
+        For qick2_flux_predist (qick2_216_1a and later) use QickSoc.set_flux_predistortion() and set_flux_dc() instead."""
         self._qick2_flux_cfg[ch] = {
             "tau_cycles": tau_cycles,
             "amp": amp,
@@ -101,34 +102,31 @@ class QickV2Program(AveragerProgramV2):
         """Push recorded QICK 2.0 AXI-Lite settings to hardware drivers on `soc`."""
         for ch, c in self._qick2_rx_cfg.items():
             drv = self._find_driver(soc, ("qrx", "qick2_rx_pipeline"), ch)
-            if drv is not None:
-                drv.set_mode(
-                    mode=c["mode"],
-                    delay=c["delay"],
-                    length=c["length"],
-                    ddc_bypass=c["ddc_bypass"],
-                    fb_en=c["fb_en"],
-                )
-                if c["weights"] is not None:
-                    drv.load_matched_weights(c["weights"])
-                if c["th_01"] is not None and c["th_12"] is not None:
-                    drv.set_3state_thresholds(c["th_01"], c["th_12"])
+            drv.set_mode(
+                mode=c["mode"],
+                delay=c["delay"],
+                length=c["length"],
+                ddc_bypass=c["ddc_bypass"],
+                fb_en=c["fb_en"],
+            )
+            if c["weights"] is not None:
+                drv.load_matched_weights(c["weights"])
+            if c["th_01"] is not None and c["th_12"] is not None:
+                drv.set_3state_thresholds(c["th_01"], c["th_12"])
 
         for ch, c in self._qick2_flux_cfg.items():
             drv = self._find_driver(soc, ("qflux", "qick2_flux_drive"), ch)
-            if drv is not None:
-                drv.set_iir(c["tau_cycles"], c["amp"], c["dc_offset"], c["enable"])
+            drv.set_iir(c["tau_cycles"], c["amp"], c["dc_offset"], c["enable"])
 
         for ch, c in self._qick2_mux_cfg.items():
             drv = self._find_driver(soc, ("qmux", "qick2_ro_mux"), ch)
-            if drv is not None:
-                drv.config_tones(
-                    c["f0_words"],
-                    c["dfreq_words"],
-                    c["gains"],
-                    mask=c["mask"],
-                    auto_scale=c["auto_scale"],
-                )
+            drv.config_tones(
+                c["f0_words"],
+                c["dfreq_words"],
+                c["gains"],
+                mask=c["mask"],
+                auto_scale=c["auto_scale"],
+            )
 
     def acquire(self, soc, *args, **kwargs):
         """Apply QICK 2.0 hardware configs, then execute standard QICK acquire."""

@@ -1,6 +1,6 @@
 # 單元八（軟體與編譯器架構）：`python/qickv2/`、QubiC-IR 啟發多核編譯與壓縮版 Gapless 長 RB
 
-> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。Python 套件維持獨立 `python/qickv2/` 或退回上游 `qick` 外加驅動待使用者拍板；壓縮 RB 與多核編譯屬於後續階段。
+> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。Python 套件確定維持獨立的 `python/qickv2/`（2026-12-27 決定）；壓縮 RB 與多核編譯屬於後續階段。
 
 硬體 IP 與 **Python / Compiler 後端** 必須從第一天協同設計。本單元說明如何在保留 QICK 寫作習慣的同時，徹底解決長 RB `compile()` 失敗與未來多核自動編譯。
 
