@@ -26,6 +26,8 @@ from .drivers.peripherals import *
 from .drivers.xcom import *
 from .drivers.qick2_drivers import *
 from .drivers.flux import Qick2FluxPredist
+from .drivers.mux import Qick2SgMux8
+from .drivers.ro_select import Qick2RoSelect
 from .board_utils import read_dac_avtt, set_dac_avtt
 
 logger = logging.getLogger(__name__)
@@ -1188,15 +1190,20 @@ class QickSoc(Overlay, QickConfig):
         self['iqs'] = [iq.cfg for iq in self.iqs]
         self['time_taggers'] = [x.cfg for x in self.time_taggers]
 
+        for buf in self.avg_bufs:
+            if hasattr(buf, 'choices'):
+                buf.cfg['adc_choices'] = [ro['adc'] for ro, _ in buf.choices]
         # In the config, we define a "readout" as the chain of ADC+readout+buffer.
-        def merge_cfgs(bufcfg, rocfg):
-            merged = {**bufcfg, **rocfg}
-            for k in set(bufcfg.keys()) & set(rocfg.keys()):
-                del merged[k]
-                merged["avgbuf_"+k] = bufcfg[k]
-                merged["ro_"+k] = rocfg[k]
-            return merged
-        self['readouts'] = [merge_cfgs(buf.cfg, buf.readout.cfg) for buf in self.avg_bufs]
+        self['readouts'] = [self._merge_cfgs(buf.cfg, buf.readout.cfg) for buf in self.avg_bufs]
+
+    @staticmethod
+    def _merge_cfgs(bufcfg, rocfg):
+        merged = {**bufcfg, **rocfg}
+        for k in set(bufcfg.keys()) & set(rocfg.keys()):
+            del merged[k]
+            merged["avgbuf_"+k] = bufcfg[k]
+            merged["ro_"+k] = rocfg[k]
+        return merged
 
     def config_clocks(self, force_init_clks, clk_output, external_clk):
         """
@@ -1799,6 +1806,72 @@ class QickSoc(Overlay, QickConfig):
             saturated: whether the output was clipped since the last change of pre-distortion or bias.
         """
         return self._flux_gen(ch).get_status()
+
+    def _slim_mux(self, ch):
+        gen = self.gens[ch]
+        if not isinstance(gen, Qick2SgMux8):
+            raise RuntimeError("generator %d is a %s, which has no edge window" % (ch, gen['type']))
+        return gen
+
+    def set_mux_edges(self, ch, length, shape='cosine'):
+        """Set the rising and falling edge of all pulses of a slim readout mux. Only do this while the output is idle.
+        The setting stays until it is changed; after start-up the pulses are rectangular.
+        The edges are inside the pulse length. A pulse shorter than both edges does not reach its full amplitude.
+
+        Parameters
+        ----------
+        ch : int
+            Mux generator (index in 'gens' list)
+        length : float
+            Length of each edge in us, 0 to 64 fabric clocks (0.13 us). 0 gives rectangular pulses.
+        shape : str or list of float
+            'cosine', or the samples of the rising edge from 0 to 1. The falling edge is its mirror image.
+
+        Returns
+        -------
+        float
+            The edge length in us, rounded to fabric clocks
+        """
+        return self._slim_mux(ch).set_edges(length, shape)
+
+    def get_mux_status(self, ch):
+        """Read back the state of a slim readout mux.
+
+        Returns
+        -------
+        dict
+            edge: length of the pulse edges in us. saturated: whether the output was clipped since the last change of settings.
+        """
+        return self._slim_mux(ch).get_status()
+
+    def set_readout_adc(self, ch, adc):
+        """Choose the ADC of a readout channel, in firmware where two ADCs share the readout buffers.
+        Do this before programs are made, and not while a program is running: it changes the configuration of the channel.
+        (Remote clients need to fetch the configuration again.) After start-up all channels use the default ADC.
+
+        Parameters
+        ----------
+        ch : int
+            readout channel (index in 'readouts' list)
+        adc : str
+            ADC as tile and block number, like the 'adc' entry in the 'readouts' list
+        """
+        buf = self.avg_bufs[ch]
+        buf.select_adc(adc)
+        self['readouts'][ch] = self._merge_cfgs(buf.cfg, buf.readout.cfg)
+
+    def get_readout_adc_status(self, ch):
+        """Check the connection to the second ADC, since the last call of set_readout_adc().
+
+        Returns
+        -------
+        dict
+            receiving: whether samples of the second ADC arrive. lost: whether any of them were lost, which should never happen.
+        """
+        buf = self.avg_bufs[ch]
+        if not hasattr(buf, 'choices'):
+            raise RuntimeError("readout %d is always connected to ADC %s in this firmware" % (ch, buf.readout['adc']))
+        return buf.selector.get_status()
 
     def set_iq(self, ch, f, i, q, ro_ch=None, phase_reset=True):
         """

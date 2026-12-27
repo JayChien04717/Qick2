@@ -587,6 +587,7 @@ class AxisAvgBuffer(SocIP):
                 # port names are of the form 'm1_axis'
                 self.readoutport = int(port.split('_')[0][1:], 10)
                 self.cfg['pfb_port'] = self.readoutport
+                self._find_choices(soc)
 
         # which switch_avg port does this buffer drive?
         dma_path, switch_path, switch_avg_ch = soc.metadata.trace_dma('forward', self['fullpath'], 'm0_axis')
@@ -618,6 +619,30 @@ class AxisAvgBuffer(SocIP):
 
         # print("%s: readout %s, switch %d, trigger %d, tProc port %d"%
         # (self['fullpath'], self.readout['fullpath'], self.switch_ch, self.trigger_bit, self.tproc_ch))
+
+    def _find_choices(self, soc):
+        """If there is a qick2_ro_select in front of this buffer, find the filter banks of both ADCs."""
+        block, port, blocktype = soc.metadata.trace_back(self['fullpath'], self.RO_PORT, RO_TYPES + ["qick2_ro_select"])
+        if blocktype != "qick2_ro_select":
+            return
+        self.selector = soc._get_block(block)
+        self.selector_port = int(port.split('_')[0][1:], 10)
+        self.choices = []
+        for select in ['sb', 'sa']:
+            block, port, _ = soc.metadata.trace_back(self['fullpath'], self.RO_PORT, RO_TYPES, select=select)
+            self.choices.append((soc._get_block(block), int(port.split('_')[0][1:], 10)))
+
+    def select_adc(self, adc):
+        """See QickSoc.set_readout_adc()."""
+        if not hasattr(self, 'choices'):
+            raise RuntimeError("%s is always connected to ADC %s in this firmware" % (self['fullpath'], self.readout['adc']))
+        names = [ro['adc'] for ro, _ in self.choices]
+        if adc not in names:
+            raise RuntimeError("%s can use ADC %s, not %s" % (self['fullpath'], " or ".join(names), adc))
+        i = names.index(adc)
+        self.selector.select(self.selector_port, i == 1)
+        self.readout, self.readoutport = self.choices[i]
+        self.cfg['pfb_port'] = self.readoutport
 
     def set_freq(self, f, gen_ch=0):
         """

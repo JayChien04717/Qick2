@@ -472,7 +472,7 @@ class AbsMuxSignalGen(AbsPulsedSignalGen):
         else:
             mixer_freq = 0
         tones = self.soc.calc_muxgen_regs(self.ch, freqs, gains, phases, ro_ch, False, mixer_freq)
-        self.set_all_int(tones)
+        self.set_tones_int(tones)
 
 class AxisSgMux4V1(AbsPulsedSignalGen):
     """

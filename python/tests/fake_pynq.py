@@ -60,7 +60,17 @@ def _flux(ip):
     ip.mmio.log.clear()
 
 
-PRESET = {"QICK2:QICK2:qick2_flux_predist:1.0": _flux}
+def _mux(ip):
+    ip.mmio.array[29] = 0x4D583810
+    ip.mmio.array[28] = 2
+
+
+def _ro_select(ip):
+    ip.mmio.array[2] = 0x524F5301
+
+
+PRESET = {"QICK2:QICK2:qick2_flux_predist:1.0": _flux, "QICK2:QICK2:qick2_sg_mux8:1.0": _mux,
+          "QICK2:QICK2:qick2_ro_select:1.0": _ro_select}
 
 
 class Channel:
@@ -90,6 +100,22 @@ class Obj:
         self.__dict__.update(kw)
 
 
+def pll_settings(kind, ref, fs):
+    """Reference and dividers for this sampling rate. VCO ranges are those of a Gen 3 device in XRFdc_SetPLLConf()."""
+    lo, hi, first = (7800, 13800, [1, 2, 3]) if kind == "DAC" else (8500, 13200, [2, 3])
+    for m in first + list(range(4, 66, 2)):
+        n = int(round(fs * m / ref))
+        if lo <= n * ref <= hi and abs(n * ref / m - fs) < 1e-3:
+            return {"RefClkFreq": ref, "RefClkDivider": 1, "FeedbackDivider": n, "OutputDivider": m}
+    raise RuntimeError("the PLL cannot make %f MHz from %f MHz" % (fs, ref))
+
+
+class Tile(Obj):
+    def DynamicPLLConfig(self, source, ref_clk_freq, samp_rate):
+        assert source == 1
+        self.PLLConfig = pll_settings(self.kind, ref_clk_freq, samp_rate)
+
+
 class RFdc(DefaultIP):
     """Tiles and blocks with the settings that are in the .hwh file."""
     def __init__(self, description):
@@ -105,8 +131,8 @@ class RFdc(DefaultIP):
                 blocks = [Obj(NyquistZone=1, InterpolationFactor=int(par["C_%s_%s_Mode%d%d" % (kind, rate, t, b)]),
                               DecimationFactor=int(par["C_%s_%s_Mode%d%d" % (kind, rate, t, b)]), DataPathMode=1,
                               MixerSettings={"MixerType": 1, "Freq": 0, "FineMixerScale": 0}) for b in range(4)]
-                pll = {"RefClkFreq": ref, "RefClkDivider": 1, "FeedbackDivider": int(round(fs * 4 / ref)), "OutputDivider": 4}
-                out.append(Obj(PLLConfig=pll, blocks=blocks, PLLLockStatus=2))
+                pll = pll_settings(kind, ref, fs) if par[key + "Enable"] == "1" else None
+                out.append(Tile(kind=kind, PLLConfig=pll, blocks=blocks, PLLLockStatus=2))
             return out
         self.dac_tiles, self.adc_tiles = tiles("DAC"), tiles("ADC")
 
@@ -165,7 +191,7 @@ def install():
     module("pynq", DefaultIP=DefaultIP)
     module("pynq.overlay", DefaultIP=DefaultIP, Overlay=Overlay)
     module("pynq.buffer", allocate=lambda shape, dtype: np.zeros(shape, dtype))
-    module("xrfdc", RFdc=RFdc, MIXER_TYPE_FINE=2, MIXER_SCALE_AUTO=0, MIXER_SCALE_1P0=1, MIXER_SCALE_0P7=2)
+    module("xrfdc", RFdc=RFdc, MIXER_TYPE_FINE=2, MIXER_SCALE_AUTO=0, MIXER_SCALE_1P0=1, MIXER_SCALE_0P7=2, CLK_SRC_PLL=1)
     module("xrfclk")
     module("qickv2.board_utils", read_dac_avtt=lambda: 2.5, set_dac_avtt=lambda v: None)
     try:

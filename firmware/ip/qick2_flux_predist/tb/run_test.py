@@ -1,14 +1,16 @@
 """Bit-exact check of qick2_flux_predist against the Python model.
 
-  run_test.py gen   <dir> <n_fast> <n_slow>    writes stim.txt and cases.pkl
-  run_test.py check <dir> <n_fast> <n_slow>    compares dump.txt with the model
+  run_test.py gen   <dir> <n_fast> <n_slow> [n]    writes stim.txt
+  run_test.py check <dir> <n_fast> <n_slow> [n]    compares dump.txt with the model
+
+<n> is the size of the envelope memory, 2^n clocks (default 11, as in the full design).
 """
-import os, pickle, sys
+import os, sys
 import numpy as np
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "model"))
 import flux_predist_model as M
 
-WORDS = 512
+WORDS = 2 ** (int(sys.argv[5]) if len(sys.argv) > 5 else 11)
 LINE = [(-0.05, 8e-9), (0.03, 60e-9), (-0.02, 1e-6), (0.015, 30e-6)]
 
 
@@ -18,6 +20,7 @@ def cases(nf, ns):
     env = np.zeros(WORDS * 8, np.int64)
     env[0:64] = np.round(edge * 32766); env[64:128] = env[0:64][::-1]
     env[128:4096] = rng.randint(-32768, 32768, 4096 - 128)
+    env[4096:] = np.random.RandomState(8).randint(-32768, 32768, WORDS * 8 - 4096)     # the part above 512 clocks
     split = lambda inv: ([M.fast_coefs(*v) for v in inv[:nf]], [M.slow_coefs(*v) for v in inv[nf:nf + ns]])
     ramp = lambda g, n, z=1: [dict(outsel=0, gain=g, nsamp=8, addr=0), dict(outsel=1, gain=g // 2, nsamp=n),
                               dict(outsel=0, gain=g, nsamp=8, addr=8, stdy_zero=z)]
@@ -28,16 +31,19 @@ def cases(nf, ns):
                 cmds=ramp(-30000, 300)[:2] + [dict(outsel=2, gain=-29999, nsamp=3, addr=5, stdy_zero=0)]),
            dict(name="full scale, saturating", fast=plan[0], slow=plan[1], dc=3000, sat=True,
                 cmds=[dict(outsel=2, gain=32767, nsamp=400, addr=16), dict(outsel=1, gain=32767, nsamp=50),
-                      dict(outsel=1, gain=-32768, nsamp=50), dict(outsel=2, gain=-32768, nsamp=100, addr=450)])]
+                      dict(outsel=1, gain=-32768, nsamp=50), dict(outsel=2, gain=-32768, nsamp=100, addr=WORDS - 62)])]
     for k in range(6):       # random poles and random data; covers short and long time constants
         t = np.sort(np.exp(rng.uniform(np.log(1.0), np.log(60), nf))) * 1e-9
         u = np.sort(np.exp(rng.uniform(np.log(20), np.log(3e5), ns))) * 1e-9
         inv = [(rng.uniform(-.12, .12), v) for v in np.concatenate([t, u])]
         f, s = split(inv)
         c = [dict(outsel=int(rng.choice([0, 1, 2, 3])), gain=int(rng.randint(-28000, 28000)), nsamp=int(rng.randint(1, 260)),
-                  addr=int(rng.randint(0, 512)), stdy_zero=int(rng.randint(0, 2))) for _ in range(12)]
+                  addr=int(rng.randint(0, WORDS)), stdy_zero=int(rng.randint(0, 2))) for _ in range(12)]
         if k == 5: c[0].update(repeat=3, nsamp=40, outsel=2)     # periodic until the next command arrives
         out.append(dict(name="random %d" % k, fast=f, slow=s, dc=int(rng.randint(-2000, 2000)), cmds=c))
+    # one envelope that fills the memory, then a second one that starts in the middle and wraps around
+    out.append(dict(name="whole memory", fast=plan[0], slow=plan[1], dc=77,
+                    cmds=[dict(outsel=2, gain=16000, nsamp=WORDS, addr=0), dict(outsel=2, gain=-9000, nsamp=WORDS, addr=WORDS // 2 + 3)]))
     return env, out
 
 

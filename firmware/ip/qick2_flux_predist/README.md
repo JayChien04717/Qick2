@@ -70,6 +70,6 @@ vivado -mode batch -source package_ip.tcl                    # 重新產生 comp
 ## 更新暫存器與邊緣長度
 
 - **忙線保護**：寫 `CTRL` 後，下一次 AXI 寫入會等到這次更新被 `aclk` 接收才完成（模擬為 3–4 個 AXI clock），所以可以緊接著寫下一組 `DC` 或係數。`aclk` 停止時最多等 64 個 AXI clock 就放行，匯流排不會卡住；此時更新會保留，時脈恢復後才生效。
-- **邊緣記憶體**：目前 1a–1b 初版預設 `N = 9`（`512 clk ≈ 2.08 µs`、`2 BRAM/路`）；依 v3.4 需求（`≥ 5 µs`），主線 `1b` 目標改為 **`N = 11`（`2,048 clk ≈ 8.33 µs`、`8 BRAM/路`）**，改完要重跑單獨繞線。
+- **邊緣記憶體**：1b（v3.4）用 **`N = 11`（`2,048 clk = 8.33 µs`、`8 BRAM/路`）**，由 Block Design 設定；1a 是 `N = 9`（`2.08 µs`、`2 BRAM/路`），也是 IP 的預設值。`N = 11` 的單獨驗證（2026-12-27）：RTL 與模型 182,968 個樣本逐位元一致，包含把整個記憶體播完；單獨繞線 `WNS = +1.432 ns`、`WHS = +0.039 ns`，59 DSP、4,342 LUT。
 
 Python 驅動在 [`qickv2/drivers/flux.py`](../../../python/qickv2/drivers/flux.py)，全晶片整合見 [`qick2_216_1a`](../../projects/qick2_216_1a/README.md)。步階響應的擬合在 [`qickv2/flux_predist.py`](../../../python/qickv2/flux_predist.py) 的 `fit_step_response()`。尚未完成：上板驗證。

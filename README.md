@@ -8,7 +8,7 @@
 
 - **[DESIGN_PLAN.md — QICK 2.0 Master Design Plan (v3.4)](./DESIGN_PLAN.md)**
   - **升級門檻**：以官方 `qick_tprocv2_216_rfbv2_standard` 為比較基準，**定案維持單一 ADC（`Tile 2 blk 2`）**；目標補齊 readout `1,024 / 4,096` 點、`2` 路 `dyn_readout`、flux `N=11`（`8.33 µs`）、XY `≥ 2 µs` 與 Tile 0 `9.58464 GSPS`（`2.5–4.31 GHz` 避開 Nyquist 鏡像）。
-  - **目前方向**：以 `v24/mux8_7864_n9_pfb226_weight`（自行修改的版本，已收斂，`WNS = +0.021 ns`）為施工起點，Tiles 0–1 保留 7 路 XY＋1 路 `qick2_sg_mux8`（`4.5 BRAM / 292 DSP / 97.3 dBc`），Tiles 2–3 換成 8 路 `qick2_flux_predist`（4 極點高解析預失真；**Flux Crosstalk 先移除，等單路穩定後再評估**）。[Phase 1a](./firmware/projects/qick2_216_1a/README.md) 已完成全晶片繞線（`WNS = 0.000 ns`，符合時序但沒有餘裕）；**[Phase 1b](./firmware/projects/qick2_216_1b/README.md)（主線，新 mux ＋ 單一 ADC）初版已通過合成關卡，尚未繞線**。原雙 ADC 方案 [Phase 1c](./firmware/projects/qick2_216_1c/README.md) 與 `qick2_ro_select` 已封存（不列入主線）。**依計畫，所有功能離線測試完才上板。**Active Reset 先沿用官方 `tProc v2` 內建 `read_and_jump`。`qick2_216_p1` 已停用（`WNS = -0.617 ns` 且 Tiles 2/3 時脈差 2×，不可上板）；`emission_1dac.bit` 仍是之後的獨立專案。
+  - **目前方向**：以 `v24/mux8_7864_n9_pfb226_weight`（自行修改的版本，已收斂，`WNS = +0.021 ns`）為施工起點，Tiles 0–1 保留 7 路 XY＋1 路 `qick2_sg_mux8`（`4.5 BRAM / 292 DSP / 97.3 dBc`），Tiles 2–3 換成 8 路 `qick2_flux_predist`（4 極點高解析預失真；**Flux Crosstalk 先移除，等單路穩定後再評估**）。[Phase 1a](./firmware/projects/qick2_216_1a/README.md) 已完成全晶片繞線（`WNS = 0.000 ns`，符合時序但沒有餘裕）；**[Phase 1b](./firmware/projects/qick2_216_1b/README.md)（主線 v3.4，新 mux ＋ 單一 ADC ＋ Tile 0 `9.58 GSPS`）全晶片繞線通過（`WNS +0.002 ns`），已產生 `.bit`，還沒上板**。原雙 ADC 方案 [Phase 1c](./firmware/projects/qick2_216_1c/README.md) 與 `qick2_ro_select` 已封存（不列入主線）。**依計畫，所有功能離線測試完才上板。**Active Reset 先沿用官方 `tProc v2` 內建 `read_and_jump`。`qick2_216_p1` 已停用（`WNS = -0.617 ns` 且 Tiles 2/3 時脈差 2×，不可上板）；`emission_1dac.bit` 仍是之後的獨立專案。
   - 舊版 v2.1 保留在 [`archive/`](./archive/)。
 
 ---
@@ -37,7 +37,7 @@
 - [已封裝 IP：`qick2_rx_pipeline`（雙時脈 CDC 修正與 `90.49–91.66 dBc` 數位 DDC 驗證）](./firmware/ip/qick2_rx_pipeline/README.md)
 - [已驗證 IP：`qick2_flux_predist`（8-lane 4 極點高解析預失真，`WNS = +1.417 ns`）](./firmware/ip/qick2_flux_predist/README.md)
 - [已驗證 IP：`qick2_sg_mux8`（精簡 8-tone Mux，`4.5 BRAM / 97.3 dBc`）](./firmware/ip/qick2_sg_mux8/README.md)
-- 全晶片專案：[Phase 1a（8 路 flux，已繞線）](./firmware/projects/qick2_216_1a/README.md)｜**[Phase 1b（主線，新 mux ＋ 單一 ADC，初版已合成）](./firmware/projects/qick2_216_1b/README.md)**｜*已封存*：[Phase 1c（雙 ADC 紀錄）](./firmware/projects/qick2_216_1c/README.md)・[`qick2_ro_select`](./firmware/ip/qick2_ro_select/README.md)
+- 全晶片專案：[Phase 1a（8 路 flux，已繞線）](./firmware/projects/qick2_216_1a/README.md)｜**[Phase 1b（主線 v3.4，已繞線）](./firmware/projects/qick2_216_1b/README.md)**｜*已封存*：[Phase 1c（雙 ADC 紀錄）](./firmware/projects/qick2_216_1c/README.md)・[`qick2_ro_select`](./firmware/ip/qick2_ro_select/README.md)
 - **Vivado 2023.1 模擬截圖**：[SFDR 升級前後實測對照 (`+37.32 dB`)](./firmware/ip/sfdr_before_after.png)｜[Mux 1/2/8-tone + TX→RX Loopback](./firmware/ip/mux_tx_rx_verify.png)
 
 ---

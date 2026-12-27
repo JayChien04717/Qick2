@@ -10,11 +10,11 @@
 
 | 通道 | v24 現況 | v3.4 目標（主線 `1b`） |
 | :--- | :--- | :--- |
-| `DAC00..03` | `axis_signal_gen_v6` ×4（`7.86 GSPS`, `N=9`） | **升級 `9.58464 GSPS`（`599.04 MHz`）、`N=11`（`3.42 µs`）**（1a–1b 初版為 `7.86 GSPS, N=9`） |
+| `DAC00..03` | `axis_signal_gen_v6` ×4（`7.86 GSPS`, `N=9`） | **`9.58464 GSPS`（`599.04 MHz`）、`N=11`（`3.42 µs`）**（1a 為 `7.86 GSPS, N=9`） |
 | `DAC10` | `axis_sg_mux8_v1` | 1a 不變；1b 起換成 `qick2_sg_mux8` |
 | `DAC11..13` | `axis_signal_gen_v6` ×3（`7.86 GSPS`, `N=9`） | 維持 `7.86432 GSPS`（共用 Tile 1 時脈），**`N=10`（`2.08 µs`）** |
-| `DAC20..23`、`DAC30..33` | `axis_sg_int4_v2` ×8，`6.88128 GSPS` | **flux IP ×8，`3.93216 GSPS`，目標 `N=11`（`8.33 µs` 邊緣 RAM）** |
-| ADC Tile 2（唯一 ADC） | `axis_pfb_readout_v4`＋`axis_dyn_readout_v1` ×1 | PFB ×1 ＋ **`axis_dyn_readout_v1` ×2（目標上限）**；`N_BUF=N_WGT=10/12` |
+| `DAC20..23`、`DAC30..33` | `axis_sg_int4_v2` ×8，`6.88128 GSPS` | **flux IP ×8，`3.93216 GSPS`，`N=11`（`8.33 µs` 邊緣 RAM）** |
+| ADC Tile 2（唯一使用的 tile） | `axis_pfb_readout_v4`（`vin22`）＋`axis_dyn_readout_v1` ×1（`vin20`） | PFB ×1（`vin22`）＋ **`axis_dyn_readout_v1` ×2（`vin20`、`vin21`）**；`N_BUF=N_WGT=10/12` |
 
 ---
 
@@ -23,7 +23,7 @@
 ```mermaid
 flowchart LR
     REF["CLK104 參考<br/>245.76 MHz"] --> D0 & D1 & D2 & A2
-    D0["DAC Tile 0<br/>7.86432 GSPS"] -->|"clk_dac0 491.52 MHz"| XY0["XY ×4"]
+    D0["DAC Tile 0<br/>9.58464 GSPS<br/>(1a: 7.86432)"] -->|"clk_dac0 599.04 MHz<br/>(1a: 491.52)"| XY0["XY ×4"]
     D1["DAC Tile 1<br/>7.86432 GSPS"] -->|"clk_dac1 491.52 MHz<br/>(1a 新接)"| MX["mux ×1 + XY ×3"]
     D2["DAC Tiles 2–3<br/>3.93216 GSPS"] -->|"clk_dac2 245.76 MHz"| FL["Flux ×8"]
     D2 -->|"clk_dac2 245.76 MHz"| TT["tProc t_clk"]
@@ -45,17 +45,17 @@ flowchart LR
 5. **Tile 1 改接 `clk_dac1`**：包含 `s1_axis_aclk`、mux、`DAC11..13` 的三顆 `signal_gen_v6`、它們的 `axis_clock_converter`，並新增一顆 `proc_sys_reset`。
 6. **`timing.xdc`**：`clk_dac2` 仍是 tProc 時脈，另外為 `clk_dac1` 補上非同步群組。`clk_dac2 ↔ clk_dac0／clk_dac1` 一定要設成非同步：頻率比是整數，漏掉的話 Vivado 會把它們當成同步路徑去收斂。
 
-**Readout 埠數提醒**：`qick_processor` 的 `IN_PORT_QTY` 與 `axis_switch` 的 slave 埠上限都是 `16`。維持單一 ADC（8 路 PFB）再加目標 2 路 `dyn_readout` 共 10 路（`IN_PORT_QTY = 11 ≤ 16`、`ps8_0_axi_periph = 46 ≤ 64`），完全放得下（見 `DESIGN_PLAN.md` 6.2 節）。外部類比濾波器另行處理，不在本文件範圍內。
+**Readout 埠數提醒**：`qick_processor` 的 `IN_PORT_QTY` 與 `axis_switch` 的 slave 埠上限都是 `16`。維持單一 ADC（8 路 PFB）再加 2 路 `dyn_readout` 共 10 路（`IN_PORT_QTY = 11 ≤ 16`、`ps8_0_axi_periph = 45 ≤ 64`），完全放得下（見 `DESIGN_PLAN.md` 6.2 節）。外部類比濾波器另行處理，不在本文件範圍內。
 
 **Phase 1b 的改動與 v3.4 目標**（腳本是 [`bd_1b.tcl`](./firmware/projects/qick2_216_1b/bd_1b.tcl)，接在 1a 之後執行）：
 
 - **1b 初版（已合成）**：`axis_sg_mux8_v1_0` 換成 `qick2_sg_mux8_0`，位址、時脈與命令路徑不變；維持單一 ADC（`Tile 2`）。
-- **繞線前待補齊（v3.4 目標，尚未做）**：見 `DESIGN_PLAN.md` 6.3 節——(1) 8 個 PFB buffer `N_BUF/N_WGT: 8 → 10`（`26.7 µs`）、`dyn_readout` `11 → 12`（`13.3 µs`）；(2) 新增第 2 路 `axis_dyn_readout_v1`＋`weighted_buffer`（`IN_PORT_QTY = 11`、`ps8_0_axi_periph ≈ 46`）；(3) 8 路 flux `N: 9 → 11`（`8.33 µs` 邊緣 RAM）；(4) 3 路 Tile 1 XY `N: 9 → 10`（`2.08 µs`）；(5) 4 路 Tile 0 XY 升級 `9.58464 GSPS`（`599.04 MHz`）、`N: 9 → 11`（`3.42 µs`）。
+- **v3.4 補齊（繞線通過）**：[`bd_1b.tcl`](./firmware/projects/qick2_216_1b/bd_1b.tcl) 加大記憶體並補第 2 路 `dyn_readout`（`IN_PORT_QTY = 11`、`OUT_TRIG_QTY = 21`、`ps8_0_axi_periph = 45`），[`bd_1b_tile0.tcl`](./firmware/projects/qick2_216_1b/bd_1b_tile0.tcl) 把 Tile 0 切到 `9.58464 GSPS`。各項實際用量見 `DESIGN_PLAN.md` 6.3 節。
 - *（原雙 ADC 方案 `bd_1c.tcl` / `qick2_ro_select` 已封存，不列入主線。）*
 
 **1a 完成後的檢查**：`report_cdc` 沒有未處理的項目、`report_clock_interaction` 沒有意外的同步路徑、`WNS ≥ 0`，且 QICK 能載入 `.hwh` 並列出全部 16 個產生器。
 
-**目前結果（2026-12-27）**：前三項已通過（`WNS = 0.000 ns`、繞線錯誤 0），RFDC 時脈與 `f_time` 也已從 `.hwh` 核對。**「列出 16 個產生器」已用 `python/qickv2` 離線確認**（真正的 `.hwh`、假的 PYNQ 環境），還沒在板子上載入。數字見[專案說明](./firmware/projects/qick2_216_1a/README.md)。**1b 初版合成關卡也已通過，尚未繞線**（[1b](./firmware/projects/qick2_216_1b/README.md)）。
+**目前結果（2026-12-27）**：前三項已通過（`WNS = 0.000 ns`、繞線錯誤 0），RFDC 時脈與 `f_time` 也已從 `.hwh` 核對。**「列出 16 個產生器」已用 `python/qickv2` 離線確認**（真正的 `.hwh`、假的 PYNQ 環境），還沒在板子上載入。數字見[專案說明](./firmware/projects/qick2_216_1a/README.md)。**1b（v3.4）全晶片繞線也已通過（`WNS +0.002 ns`），已產生 `.bit`，還沒上板**（[1b](./firmware/projects/qick2_216_1b/README.md)）。
 
 ---
 
@@ -65,16 +65,16 @@ v24 用掉 `1,042 / 1,080` BRAM，1a 實測各單體 BRAM（見 `routed_utilizat
 
 | 模組 | BRAM（1a 實測） | v3.4 處理 |
 | :--- | :---: | :--- |
-| `axis_signal_gen_v6` ×7（`N=9`） | 336（`48`/路） | 改加大以達 `≥ 2 µs`（Tile 1 `N=10`；Tile 0 `N=10` 或 `11`） |
+| `axis_signal_gen_v6` ×7（`N=9`） | 336（`48`/路） | Tile 1 `N=10`（`+0`）；Tile 0 `N=11`（`+16`/路） |
 | `axis_sg_mux8_v1` ×1 | 256 | 1b 換成 `qick2_sg_mux8`，降到 4.5 |
-| `axis_weighted_buffer` ×9 | 142.5（`dyn` `18.5`, `pfb` `15.5`/路） | `N_BUF/N_WGT` 加大至 `10/12`（`+12 BRAM`）；1b v3.4 再加第 2 路 `dyn`（`~+22.5 BRAM`） |
-| `axis_dyn_readout_v1` | 16（1 路） | 1b v3.4 加到 2 路（`+16 BRAM`） |
-| `qick2_flux_predist` ×8（`N=9`） | 16（`2`/路） | 目標 `N=11`（`8.33 µs`），共 `64 BRAM`（`+48 BRAM`） |
-| `qick_processor` | 96.5 | 保留（`IN_PORT_QTY` `10 → 11`） |
+| `axis_weighted_buffer` ×9 | 142.5（`dyn` `18.5`, `pfb` `15.5`/路） | `N_BUF/N_WGT` 加大至 `10/12`（`+12`）；第 2 路 `dyn` `+22.5` |
+| `axis_dyn_readout_v1` | 16（1 路） | 1b 加到 2 路（`+16`） |
+| `qick2_flux_predist` ×8（`N=9`） | 16（`2`/路） | `N=11`（`8.33 µs`），共 `64`（`+48`） |
+| `qick_processor` | 96.5 | 保留（`IN_PORT_QTY` `10 → 11`，`+1`） |
 | `ddr4` | 29.5 | 保留；不需要長時間連續擷取時可移除 |
 | `mr_buffer_et` | 8 | **保留**，量測 ADC 原始訊號用 |
 
-以上改動不需要 URAM（保守估算總 BRAM 約 `838.5–894.5 / 1,080`，DSP 約 `~1,933 / 4,272`）。之後若要放長 RB 序列或加深擷取長度，再依 [`12`](./12_uram_analysis_and_md_review.md) 的原則使用。
+以上改動不需要 URAM（1b 繞線後實際值：BRAM `842 / 1,080`、DSP `1,925 / 4,272`）。之後若要放長 RB 序列或加深擷取長度，再依 [`12`](./12_uram_analysis_and_md_review.md) 的原則使用。
 
 ---
 

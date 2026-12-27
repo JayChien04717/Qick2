@@ -768,7 +768,7 @@ class QickConfig():
         gencfg = self['gens'][gen_ch]
         round_dicts = [gencfg]
         if ro_ch is not None:
-            round_dicts.append(self['readouts'][ro_ch])
+            round_dicts += [self['readouts'][ch] for ch in np.atleast_1d(ro_ch)]
         if gains is not None and len(gains) != len(freqs):
             raise RuntimeError("lengths of freqs and gains lists do not match")
         if phases is not None and len(phases) != len(freqs):
@@ -1252,6 +1252,10 @@ class AbsQickProgram(ABC):
                     mixer_freq = 0
                 # add frequency
                 ro_regs = cfg['ro_config']
+                matched = self.gen_chs[cfg['gen_ch']]['ro_ch'] if cfg['gen_ch'] in self.gen_chs else None
+                if np.ndim(matched) > 0:
+                    # the tones were rounded for several ADCs, so the readout frequency must be rounded in the same way
+                    cfg = {**cfg, 'freq': self.soccfg.roundfreq(cfg['freq'], [self.soccfg['gens'][cfg['gen_ch']]] + [self.soccfg['readouts'][i] for i in matched])}
                 self.soccfg.calc_ro_freq(rocfg, cfg, ro_regs, self.ABSOLUTE_FREQS, mixer_freq, self.FLIP_DOWNCONVERSION)
                 if 'pfb_port' in rocfg:
                     # if this is a muxed readout, don't write the settings yet
@@ -1324,8 +1328,10 @@ class AbsQickProgram(ABC):
             Tone amplitudes for the muxed generator (in range -1 to 1).
         mux_phases : list of float, optional
             Phases for the muxed generator (in degrees).
-        ro_ch : int, optional
+        ro_ch : int or list of int, optional
             readout channel for frequency-matching mixer and mux freqs
+            If a muxed generator is read out by ADCs with different sampling rates, give one readout channel of each ADC.
+            The tones and all readouts with this gen_ch then use frequencies that every one of them can produce exactly.
         """
         cfg = {
                 'nqz': nqz,
@@ -1333,6 +1339,8 @@ class AbsQickProgram(ABC):
                 }
         gencfg = self.soccfg['gens'][ch]
         if gencfg['has_mixer']:
+            if np.ndim(ro_ch) > 0:
+                raise RuntimeError("generator %d has a digital mixer, so ro_ch must be a single channel" % (ch))
             if mixer_freq is None:
                 raise RuntimeError("generator %d has a digital mixer, but no mixer_freq was defined" % (ch))
             cfg['mixer_freq'] = self.soccfg.calc_mixer_freq(ch, mixer_freq, nqz, ro_ch)

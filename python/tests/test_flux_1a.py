@@ -1,4 +1,4 @@
-"""Checks qickv2 against the Phase 1a firmware without a board.   usage: python tests/test_flux_1a.py [design.hwh]
+"""Checks qickv2 against the Phase 1a and 1b firmware without a board.   usage: python tests/test_flux_1a.py [design.hwh]
 
 QickSoc starts from the real .hwh file with a stand-in for PYNQ (fake_pynq.py). Pulses are then followed all the way:
 the register writes, envelope data and waveform words that qickv2 produces are fed to the reference model of the flux IP,
@@ -102,11 +102,12 @@ def load(prog, soc):
 def main():
     soc = QickSoc(HWH)
     gens = [g["type"] for g in soc["gens"]]
-    assert gens == ["axis_signal_gen_v6"] * 4 + ["axis_sg_mux8_v1"] + ["axis_signal_gen_v6"] * 3 + ["qick2_flux_predist"] * 8, gens
+    assert gens[4] in ("axis_sg_mux8_v1", "qick2_sg_mux8")
+    assert gens[:4] + gens[5:] == ["axis_signal_gen_v6"] * 4 + ["axis_signal_gen_v6"] * 3 + ["qick2_flux_predist"] * 8, gens
     assert [g["dac"] for g in soc["gens"]] == ["%d%d" % (t, b) for t in range(4) for b in range(4)]
     assert abs(soc["tprocs"][0]["f_time"] - 245.76) < 1e-9
     g = soc["gens"][FLUX]
-    assert (g["samps_per_clk"], g["f_fabric"], g["maxlen"], g["n_fast"], g["n_slow"]) == (8, 245.76, 4096, 1, 3)
+    assert (g["samps_per_clk"], g["f_fabric"], g["n_fast"], g["n_slow"]) == (8, 245.76, 1, 3) and g["maxlen"] in (4096, 16384)
     print("ok  16 generators: 7 XY, 1 mux, 8 flux; %d readouts; f_time = 245.76 MHz" % len(soc["readouts"]))
 
     flux = soc.gens[FLUX]

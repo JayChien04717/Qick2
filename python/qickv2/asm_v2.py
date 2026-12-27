@@ -1926,6 +1926,20 @@ class MultiplexedGenManager(AbsGenManager):
         pulse.add_wave(self.params2wave(lenreg=lenreg, maskreg=maskreg))
         return pulse
 
+class SlimMuxGenManager(MultiplexedGenManager):
+    """Manager for qick2_sg_mux8, which adds the tones without scaling them down first."""
+
+    def params2pulse(self, par):
+        pulse = super().params2pulse(par)
+        tones = self.prog.gen_chs[self.ch]['mux_tones']
+        total = sum(abs(tones[i]['gain_int']) for i in set(par['mask']))
+        # one unit per tone is allowed for rounding, so that n tones can have a gain of 1/n
+        if total > self.chcfg['maxv'] + self.chcfg['n_tones']:
+            raise RuntimeError("gen %d: the gains of tones %s add up to %.3f, so the output would be clipped. "
+                               "They must not exceed 1 in total (this generator does not divide by the number of tones)."
+                               % (self.ch, sorted(set(par['mask'])), total / self.chcfg['maxv']))
+        return pulse
+
 class ReadoutManager(AbsRegisterManager):
     """Manages the configurations for a dynamically configured readout channel.
     """
@@ -2045,6 +2059,7 @@ class QickProgramV2(AsmV2, AbsQickProgram):
                 'axis_sg_mux4_v3': MultiplexedGenManager,
                 'axis_sg_mux8_v1': MultiplexedGenManager,
                 'axis_sg_mux8_v2': MultiplexedGenManager,
+                'qick2_sg_mux8': SlimMuxGenManager,
                 'axis_sg_mixmux8_v1': MultiplexedGenManager,
                 'qick2_flux_predist': FluxGenManager,
                 }

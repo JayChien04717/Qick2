@@ -47,7 +47,7 @@ for t_kind, side in (("dac", "s"), ("adc", "m")):
 CROSS = {"axis_clock_converter": "S_AXIS", "axis_cdcsync_v1": None}
 PASS = {"axis_register_slice": "S_AXIS", "sg_translator": "s_tproc_axis", "axis_tmux_v1": "s_axis"}
 ENDS = {"axis_signal_gen_v6": ("s1_axis", 1), "axis_sg_mux8_v1": ("s_axis", 1), "axis_dyn_readout_v1": ("s0_axis", 1),
-        "qick2_flux_predist": ("s1_axis", 0)}
+        "qick2_flux_predist": ("s1_axis", 0), "qick2_sg_mux8": ("s_axis", 1)}
 driver = {}
 for n in mods:
     for b in mods[n].findall("./BUSINTERFACES/BUSINTERFACE"):

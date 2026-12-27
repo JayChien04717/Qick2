@@ -123,3 +123,105 @@ def register_writes(fast, slow, n_fast, n_slow):
         else:
             w.append((64 + 4 * i + 3, 0))
     return w
+
+
+def _project(t, y, x):
+    """Best plateau and amplitudes for fixed time constants exp(x). Returns basis, coefficients, residual."""
+    m = np.column_stack([np.ones_like(t)] + [np.exp(-t / np.exp(v)) for v in x])
+    c = np.linalg.lstsq(m, y, rcond=None)[0]
+    return m, c, y - m.dot(c)
+
+
+def _refine(t, y, x, lo, hi, steps=60):
+    """Levenberg-Marquardt on the logarithms of the time constants; the linear parameters are solved exactly."""
+    x, mu = np.array(x, float), 1e-3
+    r = _project(t, y, x)[2]
+    for _ in range(steps):
+        jac = np.column_stack([(_project(t, y, x + 1e-5 * e)[2] - r) / 1e-5 for e in np.eye(len(x))])
+        a, g = jac.T.dot(jac), jac.T.dot(r)
+        while mu < 1e8:
+            new = np.clip(x - np.linalg.solve(a + mu * np.diag(np.diag(a) + 1e-30), g), lo, hi)
+            rn = _project(t, y, new)[2]
+            if rn.dot(rn) < r.dot(r):
+                break
+            mu *= 10
+        else:
+            break
+        done = r.dot(r) - rn.dot(rn) < 1e-9 * r.dot(r)
+        x, r, mu = new, rn, mu / 10
+        if done:
+            break
+    return x, r.dot(r)
+
+
+def fit_step_response(t, y, n=None, n_max=4):
+    """Fit a measured step response with a plateau and up to n_max exponentials.
+
+    Measure with the pre-distortion switched off. The points need not be evenly spaced: about the same number of points
+    per decade of time works best, from the shortest time constant that matters to several times the longest one.
+
+    Parameters
+    ----------
+    t : list of float
+        Time after the step in us, all > 0
+    y : list of float
+        Response in any unit, proportional to the flux and 0 before the step
+    n : int, optional
+        Number of exponentials. By default as many as the data support: each one must improve the fit clearly (BIC) and
+        have an amplitude of at least 4 standard errors.
+    n_max : int
+        Largest number to try. The hardware corrects 4.
+
+    Returns
+    -------
+    dict
+        line: [(A, tau in us), ...], to be passed to set_flux_predistortion().
+        sigma: standard errors of these numbers, assuming independent noise of equal size on every point.
+        plateau: response after a long time, in the unit of y.
+        rms: rms difference between the data and the fit, relative to the plateau.
+    """
+    t, y = np.asarray(t, float), np.asarray(y, float)
+    if t.shape != y.shape or t.ndim != 1 or not (np.isfinite(t).all() and np.isfinite(y).all()):
+        raise ValueError("t and y must be two lists of numbers of the same length")
+    tries = range(1, n + 1) if n is not None else range(1, n_max + 1)
+    if len(t) < 2 * max(tries) + 4:
+        raise ValueError("%d points are not enough to fit %d exponentials" % (len(t), max(tries)))
+    if t.min() <= 0 or len(np.unique(t)) < len(t) // 2:
+        raise ValueError("the times must be positive, and most of them different")
+    scale = np.abs(y).max()
+    if scale == 0:
+        raise ValueError("the response is zero everywhere")
+    lo, hi = np.log(t.min() / 3), np.log(3 * t.max())
+    grid = np.linspace(np.log(t.min()), np.log(t.max()), 14)
+
+    def bic(ss, k):
+        return len(t) * np.log(max(ss / len(t), (1e-9 * scale) ** 2)) + (2 * k + 1) * np.log(len(t))
+
+    def result(x):
+        m, c, r = _project(t, y, x)
+        full = np.column_stack([m] + [c[i + 1] * m[:, i + 1] * t / np.exp(v) for i, v in enumerate(x)])     # d/d log(tau)
+        cov = np.linalg.pinv(full.T.dot(full)) * r.dot(r) / max(len(t) - full.shape[1], 1)
+        se = np.sqrt(np.maximum(np.diag(cov), 0))
+        order, k = np.argsort(x), len(x)
+        return {'line': [(float(c[i + 1] / c[0]), float(np.exp(x[i]))) for i in order],
+                'sigma': [(float(se[i + 1] / abs(c[0])), float(np.exp(x[i]) * se[k + 1 + i])) for i in order],
+                'plateau': float(c[0]), 'rms': float(np.sqrt(r.dot(r) / len(t)) / abs(c[0]))}
+
+    m0 = y - y.mean()
+    best, best_bic, x = None, bic(m0.dot(m0), 0) - 10, np.zeros(0)
+    for k in tries:
+        # add one exponential to the best fit so far, from several starting points
+        start = sorted((_project(t, y, np.append(x, g))[2] ** 2).sum() for g in grid)[:4]
+        fits = [_refine(t, y, np.append(x, g), lo, hi) for g in grid if (_project(t, y, np.append(x, g))[2] ** 2).sum() in start]
+        x, ss = min(fits, key=lambda v: v[1])
+        r = result(x)
+        if n is not None:
+            best = r
+        elif bic(ss, k) < best_bic - 10 and all(abs(a) > 4 * s for (a, _), (s, _) in zip(r['line'], r['sigma'])):
+            best, best_bic = r, bic(ss, k)
+    if best is None:
+        return {'line': [], 'sigma': [], 'plateau': float(y.mean()), 'rms': float(y.std() / abs(y.mean()))}
+    if best['line'][-1][1] > t.max():
+        logger.warning("the longest time constant (%.3g us) is longer than the measurement (%.3g us): measure longer"
+                       % (best['line'][-1][1], t.max()))
+    return best

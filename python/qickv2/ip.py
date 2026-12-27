@@ -228,7 +228,7 @@ class QickMetadata:
     def mod2rev(self, blockname):
         return self.modinfo[blockname]['revision']
 
-    def trace_back(self, start_block, start_port, goal_types):
+    def trace_back(self, start_block, start_port, goal_types, select='sb'):
         """Follow the AXI-Stream bus backwards from a given block and port.
         Raise an error if none of the requested IP types is found.
         Return None if we run into an unconnected input port.
@@ -241,6 +241,8 @@ class QickMetadata:
             The name of the input port to start tracing from,
         goal_types : list of str
             IP types that we're interested in.
+        select : str
+            Which input to follow at a qick2_ro_select block, 'sa' or 'sb'.
 
         Returns
         -------
@@ -267,6 +269,9 @@ class QickMetadata:
             elif next_type == "axis_cdcsync_v1":
                 # port name is of the form 'm4_axis' - follow corresponding input 's4_axis'
                 next_port = 's'+port[1:]
+            elif next_type == "qick2_ro_select":
+                # port name is of the form 'm4_axis' - follow 'sa4_axis' or 'sb4_axis'
+                next_port = select+port[1:]
             elif next_type == "sg_translator":
                 next_port = 's_tproc_axis'
             elif next_type == "axis_resampler_2x1_v1":
@@ -329,6 +334,9 @@ class QickMetadata:
                 to_check.append((block, "m_axis"))
             elif blocktype == "axis_reorder_iq_v1":
                 to_check.append((block, "m_axis"))
+            elif blocktype == "qick2_ro_select":
+                # port name is of the form 'sa4_axis' or 'sb4_axis' - both can go to 'm4_axis'
+                to_check.append((block, "m"+port[2:]))
             elif blocktype == "qick_xtalk" and port == 'wave_i':
                 # we only want to trace the "primary" xtalk port
                 to_check.append((block, "wave_o"))

@@ -1,41 +1,107 @@
-# qick2_216_1b：換上精簡 8-tone mux（Phase 1b）
+# qick2_216_1b：主線韌體（Phase 1b，計畫 v3.4）
 
-以 [`qick2_216_1a`](../qick2_216_1a/README.md) 為底，只把官方的 `axis_sg_mux8_v1` 換成 [`qick2_sg_mux8`](../../ip/qick2_sg_mux8/README.md)（DAC 10）。時脈、flux、XY、readout 都和 1a 相同。規格見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 第 3 節。
+以 [`qick2_216_1a`](../qick2_216_1a/README.md) 為底，規格見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md)。和 1a 的差別：
+
+| 項目 | 1a | 1b（v3.4） |
+| :--- | :--- | :--- |
+| readout mux（`DAC10`） | `axis_sg_mux8_v1` | [`qick2_sg_mux8`](../../ip/qick2_sg_mux8/README.md)，1–8 tone、每 tone gain、邊緣窗 |
+| XY 0–3（`DAC00..03`） | `7.86432 GSPS`，`1.04 µs` | **`9.58464 GSPS`，`3.42 µs`** |
+| XY 5–7（`DAC11..13`） | `7.86432 GSPS`，`1.04 µs` | `7.86432 GSPS`，**`2.08 µs`** |
+| flux 8–15 的邊緣／任意波形 | `2.08 µs` | **`8.33 µs`** |
+| readout 1–8（PFB，`vin22`）的波形與權重 | 256 點，`6.7 µs` | **1,024 點，`26.7 µs`** |
+| `dyn_readout` 的波形與權重 | readout 0（`vin20`），2,048 點 | **readout 0（`vin20`）與 9（`vin21`），各 4,096 點，`13.3 µs`** |
 
 ## 建置
 
-步驟和 1a 相同，在這個資料夾執行。`bd_v24_base.tcl`、`bd_1a.tcl`、`timing.xdc`、`ios.xdc`、`check_hwh.py` 直接使用 1a 資料夾裡的檔案；1a 建過的話，沒改到的 IP 會沿用它的快取。
+在這個資料夾執行。`bd_v24_base.tcl`、`bd_1a.tcl`、`timing.xdc`、`ios.xdc`、`check_hwh.py` 直接使用 1a 資料夾裡的檔案；1a 建過的話，沒改到的 IP 會沿用它的快取。`top/`、`reports/`、`release/` 都不進 repo。
 
 ```bash
-vivado -mode batch -source proj.tcl
+vivado -mode batch -source proj.tcl                    # 加 -tclargs 7.86432 會讓 Tile 0 維持 7.86432 GSPS
 vivado -mode batch -source synth.tcl -tclargs 2
 vivado -mode batch -source report.tcl                  # 要看到 @@SYNTH_GATE PASS
 python ../qick2_216_1a/check_hwh.py <d_1.hwh>
-vivado -mode batch -source impl.tcl                    # 1a 約 7 小時、24.5 GB；時序或繞線沒過就不輸出 .bit
+vivado -mode batch -source impl.tcl                    # 約 10 小時、25.3 GB；時序或繞線沒過就不輸出 .bit
 ```
 
-## 結果（2026-12-27，Vivado 2023.1）
+不需要板子的檢查（`<d_1.hwh>` 可省略，會自動找這個專案的檔案）：
 
-**合成關卡通過，還沒有繞線，也沒有 `.bit`。** 布局前的時序只是估計，不代表繞線會過。
+```bash
+python python/tests/test_channels_1b.py                # 每個通道的時脈、記憶體、觸發與埠；兩路 dyn_readout
+python python/tests/test_mux_1b.py                     # mux 1-8 tone，和 RTL 模型比對
+python python/tests/test_flux_1a.py <d_1.hwh>          # flux 與預失真，和 RTL 模型比對
+python python/tests/test_experiment.py <d_1.hwh>       # 所有功能放進同一個程式，含 active reset
+python python/tests/test_resonator_sweep.py <d_1.hwh>  # 軟體掃頻找 resonator
+sim_pfb/run.sh <d_1.hwh>                               # 跨 zone 的 8 tone 送進 PFB RTL，約 5 分鐘
+```
 
-| | 1b（合成後） | 1a（合成後） |
-| :--- | :---: | :---: |
-| DSP | 1,772（41.5%），其中 mux 292、flux 472 | 1,920（44.9%） |
-| BRAM | 683.5（63.3%） | 935（86.6%） |
-| LUT／FF | 186,292（43.8%）／290,354（34.1%） | 201,230（47.3%）／335,298（39.4%） |
-| `RFDAC1_CLK` setup 估計（mux 所在的 tile） | `+0.492 ns` | `+0.304 ns` |
+## 繞線結果（2026-12-28，Vivado 2023.1）
 
-- 所有時脈的 setup 估計都是正值，critical CDC 沒有新的項目，兩顆新 IP 的 DSP pipeline 警告是 0。
-- `.hwh` 的時脈檢查 24 項全部通過：mux 的命令經過一次跨時脈，`f_time` 是 `245.76 MHz`。
-- **mux 驅動**：`python/tests/test_mux_1b.py` 用真正的 `.hwh` 測 1–8 tone，輸出和理想值最多差 1.5 LSB（滿刻度 32,767）。驅動產生的暫存器寫入與命令，重播到 `sg_translator`＋mux RTL，42,480 個輸出樣本和模型逐位元一致。故意放入的 4 個驅動錯誤都被測試抓到。
+**時序與繞線都通過，已產生 `.bit`，但還沒上板。**
+
+| 時脈 | 用在 | setup 最差 | hold 最差 |
+| :--- | :--- | :---: | :---: |
+| **`RFDAC0_CLK`（`599.04 MHz`）** | XY 0–3 | **`+0.002 ns`** | `+0.010 ns` |
+| `RFDAC1_CLK`（`491.52 MHz`） | mux、XY 5–7 | `+0.080 ns` | `+0.010 ns` |
+| `RFDAC2_CLK`（`245.76 MHz`） | tProc、flux | `+0.089 ns` | `+0.010 ns` |
+| `RFADC2_CLK`（`307.2 MHz`） | readout | `+0.223 ns` | `+0.010 ns` |
+| `c_clk`（`215.04 MHz`） | tProc 核心 | `+0.234 ns` | `+0.019 ns` |
+| DDR4（`mmcm_clkout0`） | DDR4 | `+0.060 ns` | `+0.010 ns` |
+| `clk_pl_0` | AXI | `+0.413 ns` | `+0.010 ns` |
+
+| 用量 | DSP | BRAM | LUT | FF |
+| :--- | :---: | :---: | :---: | :---: |
+| 繞線後 | 1,925（45.1%） | 842（78.0%） | 170,089（40.0%） | 287,962（33.9%） |
+
+- **XY 0–3 沒有時序餘裕。** 數字已包含 Vivado 的最差製程、溫度、電壓與時脈不確定度，所以符合規格；但任何改動都可能讓它變負。第一次繞線是 `−0.002 ns`（2 個端點），`impl.tcl` 沒有輸出 `.bit`；沒有放寬任何條件，再整體重繞一次後才通過。
+- **`hook_close_timing.tcl`**：時序沒過時自動重試，順序是只重繞沒過的線、最佳化、整體重繞。這次前面幾步都沒有用，有效的是整體重繞（2 小時 27 分）。`vivado -mode batch -source impl.tcl -tclargs resume` 可以從繞線後接著試，不用重做布局。
+- **critical CDC** 沒有出現 1a 以外的種類。DRC 沒有錯誤；兩顆新 IP（mux、flux）沒有 DSP pipeline 警告。
+- **`PDRC-153`（gated clock）7 個警告**：布局器把 `rst_dac0`、`rst_dac1` 兩條 reset 放到全域緩衝器造成的，1a 沒有。`check_timing` 的 `no_clock` 是 0，表示沒有暫存器拿 reset 當時脈。
+
+## 合成結果
+
+| 合成後 | 1b 初版 | Step 1：記憶體與第 2 路 `dyn` | **Step 2：Tile 0 `9.58464 GSPS`** |
+| :--- | :---: | :---: | :---: |
+| DSP | 1,772（41.5%） | 1,933（45.2%） | **1,933（45.2%）** |
+| BRAM | 683.5（63.3%） | 783（72.5%） | **847（78.4%）** |
+| LUT | 186,292（43.8%） | 197,561（46.5%） | **197,594（46.5%）** |
+| FF | 290,354（34.1%） | 306,218（36.0%） | **306,254（36.0%）** |
+| `RFDAC0_CLK` setup 估計（XY 0–3） | `+0.615 ns` | `+0.615 ns` | **`+0.249 ns`** |
+| `RFDAC1_CLK` setup 估計（mux、XY 5–7） | `+0.492 ns` | `+0.492 ns` | **`+0.492 ns`** |
+| `RFDAC2_CLK`（tProc、flux）／`RFADC2_CLK` | `+1.905`／`+1.490 ns` | `+1.905`／`+1.490 ns` | **`+1.905`／`+1.490 ns`** |
+
+- `.hwh` 的時脈檢查 25 項全部通過，`f_time` 是 `245.76 MHz`。
+- **離線測試全部通過**，Step 1、Step 2 與發布的 `.hwh` 各跑一次。`test_channels_1b.py` 也抓到 5 個故意放入的錯誤（記憶體長度、權重長度、`dyn_readout` 的 multiplexer 接反）。
+- **Tile 0 又有拍差**：`599.04 / 245.76` 不是整數，XY 0–3 的起始時間相對 flux 與 XY 5–7 最多變動 `1.565 ns`（計算值），每 `65.1 ns` 重複。需要精準對齊時，把起始時間排在 `65.1 ns` 的整數倍，或改用 XY 5–7。
+- **mux 驅動**：`test_mux_1b.py` 用真正的 `.hwh` 測 1–8 tone，輸出和理想值最多差 1.5 LSB（滿刻度 32,767）。驅動產生的暫存器寫入與命令，重播到 `sg_translator`＋mux RTL，42,480 個輸出樣本和模型逐位元一致。
 
 ## 和官方韌體比較
 
 基準是官方 `rfbv2_standard`，完整對照見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 1.1 節。
 
 - **mux 輸出端每一項都不低於官方**，ADC 取樣率、降取樣與 PFB 設定和官方相同。
-- **還比官方／目標差（繞線前待補齊，v3.4 主線）**：見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 6.3 節——(1) PFB `N_BUF/N_WGT` `8 → 10`（`26.7 µs`）、`dyn_readout` `11 → 12`（`13.3 µs`）；(2) 補第 2 路 `axis_dyn_readout_v1`（`IN_PORT_QTY = 11`）；(3) 8 路 flux `N=9 → 11`（`8.33 µs`）；(4) XY `≥ 2 µs`（Tile 1 `N=10`、Tile 0 `N=11`）；(5) Tile 0 升 `9.58464 GSPS`（`599.04 MHz`）。
-- **維持單一 ADC（`Tile 2 blk 2`，與官方相同）**：遇到 zone 邊界滾降帶（`2.4576 GSPS` 時是 `6.02–6.27` 與 `7.25–7.50 GHz`），在 `QickSoc` 初始化時從 5 組取樣率切換即可把折痕移開（計畫 3.2 節）。*(原雙 ADC 方案 `1c` 已封存不採用。)*
+- **readout 波形記憶體、`dyn_readout` 長度、Tile 0 取樣率都已和官方相同**；`dyn_readout` 依需求是 2 路（官方 3 路）。
+- **還沒決定的差別**：積分權重電路（多一個功能，估計 SNR 少約 `0.1 dB`）、RF 板 v2 控制（計畫第 11 節）。
+- **維持單一 ADC（`Tile 2 blk 2`，與官方相同）**：遇到 zone 邊界滾降帶（`2.4576 GSPS` 時是 `6.02–6.27` 與 `7.25–7.50 GHz`），可在 `QickSoc` 初始化時換取樣率，把空隙移到沒有 tone 的地方（頻率怎麼選見下一節）。*(原雙 ADC 方案 `1c` 已封存不採用。)*
+
+## 一顆 ADC 跨 zone 收 8 個 tone
+
+[`sim_pfb/run.sh`](./sim_pfb/run.sh) 用這個專案的 `.hwh` 讓 `qickv2` 設定 8 個 readout，再把 8 個 tone 取樣後送進官方 `axis_pfb_readout_v4` 的 RTL。FIR、DDS 的模型設定和係數，與 Vivado 在本專案產生的檔案逐字相同。
+
+| ADC 取樣率 | tone 範圍（跨 2 個 zone） | 殘餘漣波（最差） | 輸出／輸入振幅 |
+| :---: | :---: | :---: | :---: |
+| `2457.60 MSPS` | `5571–6787 MHz` | `−54.9 dB` | `0.993–1.009` |
+| `2396.16 MSPS` | `5535–6847 MHz` | `−55.8 dB` | `0.992–1.007` |
+| `2334.72 MSPS` | `5544–6825 MHz` | `−54.1 dB` | `0.992–1.009` |
+| `2211.84 MSPS` | `6040–7285 MHz` | `−56.0 dB` | `0.992–1.009` |
+| `2150.40 MSPS` | `5856–7100 MHz` | `−54.3 dB` | `0.995–1.010` |
+
+**沒有模擬的部分**：ADC 的類比頻寬與雜訊，以及真實降取樣濾波器在 zone 邊界的滾降。這些只能上板量。
+
+**選 readout 頻率的規則**（計算，邊界兩側各保留 10%，折疊後至少相隔 40 MHz）：
+
+- 8 個 tone 全放在同一個 zone：`2.4576 GSPS` 時可用 `6.267–7.250 GHz`，平均間距要 ≤ `140 MHz`，實務上抓 `130 MHz`。
+- 要跨 zone：邊界上要留 `215–246 MHz` 的空隙，兩側折疊後的頻率要錯開。
+- **等間隔 `150 MHz` 的 8 個 tone，5 組取樣率都放不進去。** 切換取樣率只能移動空隙，不能消除空隙。
 
 ## 用 Python 控制
 
@@ -64,5 +130,3 @@ class Readout(QickV2Program):
 - **readout 觸發時間**：命令到輸出固定 32 clock（65 ns），和舊 mux 不同，要重新校正。
 - **邊緣**：`set_mux_edges()` 只能在沒有輸出時呼叫。邊緣包含在脈衝長度內。
 - 連線或重新啟動 `QickSoc` 後，所有 tone 都是關的，邊緣回到矩形。
-
-不需要板子的檢查：`python python/tests/test_mux_1b.py`。
