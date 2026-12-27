@@ -1,4 +1,7 @@
-# qick2_216_1c：第二顆 ADC（Phase 1c）
+# qick2_216_1c：第二顆 ADC（Phase 1c，已封存）
+
+> [!NOTE]
+> **已封存／不列入主線（v3.4，2026-12-27）**：已決定維持**單一 ADC（`Tile 2 blk 2`）**，不啟用第二顆 ADC `Tile 1`、第二組 PFB 與 `qick2_ro_select`。主線請看 [`qick2_216_1b`](../qick2_216_1b/README.md) 與 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md)。本文件僅保留先前的合成與離線模擬紀錄。
 
 以 [`qick2_216_1b`](../qick2_216_1b/README.md) 為底，加入第二個 ADC tile 和第二組 8 通道 PFB，讓 8 組 readout buffer 各自選擇用哪一顆 ADC。
 

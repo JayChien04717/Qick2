@@ -34,8 +34,8 @@ vivado -mode batch -source impl.tcl                    # 1a 約 7 小時、24.5 
 基準是官方 `rfbv2_standard`，完整對照見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 1.1 節。
 
 - **mux 輸出端每一項都不低於官方**，ADC 取樣率、降取樣與 PFB 設定和官方相同。
-- **還比官方／目標差**：每個 PFB 通道的波形記憶體目前是 256 點（`6.7 µs`），官方是 1,024 點（`26.7 µs`）；`dyn_readout` 只有 1 路（目標 2 路）；flux 與 XY 波形長度尚未加大。修正統一做在 [1c](../qick2_216_1c/README.md)（見計畫 6.3 節）。
-- **只有一顆 ADC，和官方一樣有收不到的空隙**：`2.4576 GSPS` 時是 `6.02–6.27` 與 `7.25–7.50 GHz`。resonator 落在裡面時，換一個取樣率（計畫 3.2 節的表），或改用 [1c](../qick2_216_1c/README.md)。
+- **還比官方／目標差（繞線前待補齊，v3.4 主線）**：見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 6.3 節——(1) PFB `N_BUF/N_WGT` `8 → 10`（`26.7 µs`）、`dyn_readout` `11 → 12`（`13.3 µs`）；(2) 補第 2 路 `axis_dyn_readout_v1`（`IN_PORT_QTY = 11`）；(3) 8 路 flux `N=9 → 11`（`8.33 µs`）；(4) XY `≥ 2 µs`（Tile 1 `N=10`、Tile 0 `N=11`）；(5) Tile 0 升 `9.58464 GSPS`（`599.04 MHz`）。
+- **維持單一 ADC（`Tile 2 blk 2`，與官方相同）**：遇到 zone 邊界滾降帶（`2.4576 GSPS` 時是 `6.02–6.27` 與 `7.25–7.50 GHz`），在 `QickSoc` 初始化時從 5 組取樣率切換即可把折痕移開（計畫 3.2 節）。*(原雙 ADC 方案 `1c` 已封存不採用。)*
 
 ## 用 Python 控制
 

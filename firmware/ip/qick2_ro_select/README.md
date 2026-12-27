@@ -1,4 +1,7 @@
-# qick2_ro_select：讓兩顆 ADC 共用 8 組 readout buffer
+# qick2_ro_select：讓兩顆 ADC 共用 8 組 readout buffer（已封存）
+
+> [!NOTE]
+> **已封存／不列入主線（v3.4，2026-12-27）**：已決定維持**單一 ADC（`Tile 2 blk 2`）**，主線 [`qick2_216_1b`](../../projects/qick2_216_1b/README.md) 不使用本 IP。本文件僅保留先前的驗證與模擬紀錄。
 
 `qick_processor` 最多只能接 16 路 readout 結果。兩組 8 通道 PFB 加上原有的 1 路 `dyn_readout` 是 17 路，放不下，所以 Phase 1c 讓兩組 PFB 共用原有的 8 組 buffer，每一組各自選擇用哪一顆 ADC。第二顆 ADC 是選用的，不接也能正常使用。
 

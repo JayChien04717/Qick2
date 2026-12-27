@@ -1,6 +1,6 @@
 # QICK 2.0 5-IP 核心 **1-sample/clk 原型** RTL、Vivado 2023.1 模擬波形與合成報告
 
-> **狀態標註（2026-12-26 校對）**：本目錄為 **Phase 0 之前的 `1-sample/clk` 邏輯原型**（驗證演算法與控制語意用），**尚未升級為全晶片 RFDC 所需的 SSR（8/16 samples/clk）向量化版本**；正式全晶片規劃請見 [../DESIGN_PLAN.md](../DESIGN_PLAN.md)（v3.3；`qick2_216_p1` 已停用不可上板）。
+> **狀態標註（2026-12-26 校對）**：本目錄為 **Phase 0 之前的 `1-sample/clk` 邏輯原型**（驗證演算法與控制語意用），**尚未升級為全晶片 RFDC 所需的 SSR（8/16 samples/clk）向量化版本**；正式全晶片規劃請見 [../DESIGN_PLAN.md](../DESIGN_PLAN.md)（v3.4；`qick2_216_p1` 已停用不可上板）。
 
 本目錄已實作並驗證 5 大核心功能的 1-sample/clk 邏輯原型，透過 **Vivado 2023.1** 完成 `xsim` 自檢模擬（5/5 全過，0 Errors）與 **ZCU216 (`xczu49dr-ffvf1760-2-e`) @ `307.20 MHz`** 單體繞線。
 

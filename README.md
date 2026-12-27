@@ -6,9 +6,9 @@
 
 ## 核心架構審查文件 (Single Source of Truth)
 
-- **[DESIGN_PLAN.md — QICK 2.0 Master Design Plan (v3.3)](./DESIGN_PLAN.md)**
-  - **升級門檻**：以官方 `qick_tprocv2_216_rfbv2_standard` 為比較基準，mux 從 DAC 到 ADC 每一項都不得低於官方。目前還差 readout 波形記憶體（256 點，官方 1,024 點），已規劃加大。
-  - **目前方向**：以 `v24/mux8_7864_n9_pfb226_weight`（自行修改的版本，已收斂，`WNS = +0.021 ns`）為施工起點，Tiles 0–1 保留 7 路 XY＋1 路 `qick2_sg_mux8`（`4.5 BRAM / 292 DSP / 97.3 dBc`），Tiles 2–3 換成 8 路 `qick2_flux_predist`（4 極點高解析預失真；**Flux Crosstalk 先移除，等單路穩定後再評估**）。[Phase 1a](./firmware/projects/qick2_216_1a/README.md) 已完成全晶片繞線（`WNS = 0.000 ns`，符合時序但沒有餘裕）；[Phase 1b](./firmware/projects/qick2_216_1b/README.md)（換上新 mux）與 [Phase 1c](./firmware/projects/qick2_216_1c/README.md)（選用的第二顆 ADC）已通過合成關卡，尚未繞線。**依計畫，所有功能離線測試完才上板。**Active Reset 先沿用官方 `tProc v2` 內建 `read_and_jump`。`qick2_216_p1` 已停用（`WNS = -0.617 ns` 且 Tiles 2/3 時脈差 2×，不可上板）；`emission_1dac.bit` 仍是之後的獨立專案。
+- **[DESIGN_PLAN.md — QICK 2.0 Master Design Plan (v3.4)](./DESIGN_PLAN.md)**
+  - **升級門檻**：以官方 `qick_tprocv2_216_rfbv2_standard` 為比較基準，**定案維持單一 ADC（`Tile 2 blk 2`）**；目標補齊 readout `1,024 / 4,096` 點、`2` 路 `dyn_readout`、flux `N=11`（`8.33 µs`）、XY `≥ 2 µs` 與 Tile 0 `9.58464 GSPS`（`2.5–4.31 GHz` 避開 Nyquist 鏡像）。
+  - **目前方向**：以 `v24/mux8_7864_n9_pfb226_weight`（自行修改的版本，已收斂，`WNS = +0.021 ns`）為施工起點，Tiles 0–1 保留 7 路 XY＋1 路 `qick2_sg_mux8`（`4.5 BRAM / 292 DSP / 97.3 dBc`），Tiles 2–3 換成 8 路 `qick2_flux_predist`（4 極點高解析預失真；**Flux Crosstalk 先移除，等單路穩定後再評估**）。[Phase 1a](./firmware/projects/qick2_216_1a/README.md) 已完成全晶片繞線（`WNS = 0.000 ns`，符合時序但沒有餘裕）；**[Phase 1b](./firmware/projects/qick2_216_1b/README.md)（主線，新 mux ＋ 單一 ADC）初版已通過合成關卡，尚未繞線**。原雙 ADC 方案 [Phase 1c](./firmware/projects/qick2_216_1c/README.md) 與 `qick2_ro_select` 已封存（不列入主線）。**依計畫，所有功能離線測試完才上板。**Active Reset 先沿用官方 `tProc v2` 內建 `read_and_jump`。`qick2_216_p1` 已停用（`WNS = -0.617 ns` 且 Tiles 2/3 時脈差 2×，不可上板）；`emission_1dac.bit` 仍是之後的獨立專案。
   - 舊版 v2.1 保留在 [`archive/`](./archive/)。
 
 ---
@@ -22,13 +22,13 @@
 - [單元三：時脈與 `.xdc` 約束](./03_clocks_and_xdc.md)
 - [單元四：佈局、繞線（Place & Route）實務與報告判讀](./04_place_route_and_timing.md)
 
-### QICK 2.0 升級計畫（以 DESIGN_PLAN.md v3.3 為準）
+### QICK 2.0 升級計畫（以 DESIGN_PLAN.md v3.4 為準）
 - [單元五（進階系統架構）：多板同步（`XCOM` / GTY）與遠期 QEC-GPU 解碼](./05_quantum_qec_architecture.md)
 - [單元六（前沿架構設計）：超導量子 FPGA 系統與五大 IP 群組藍圖](./06_nextgen_superconducting_fpga_ip.md)
 - [單元七（真實實作規劃）：跳脫 QICK 框架的 10 顆核心自製 IP 藍圖](./07_custom_ip_architecture_plan.md)
 - [單元八（軟體與編譯器架構）：`python/qickv2/`、QubiC-IR 啟發多核編譯與壓縮版長 RB](./08_compiler_and_gapless_rb.md)
 - [單元九（架構總審視）：對標 SchusterLab / Upstream QICK 與 QubiC 2.0 路線圖](./09_qick2_audit_and_bitstream_roadmap.md)
-- [單元十（ZCU216 16-DAC 實作規格）：通道、時脈樹、記憶體與 `v24` → v3.3 改動清單](./10_zcu216_16dac_qick2_floorplan.md)
+- [單元十（ZCU216 16-DAC 實作規格）：通道、時脈樹、記憶體與 `v24` → v3.4 改動清單](./10_zcu216_16dac_qick2_floorplan.md)
 - [單元十一（Phase 2 詳細設計）：分散式 `qctrl_local_seq`、壓縮版無限長 RB 與多核 IR 編譯器](./11_phase2_distributed_sequencer_and_compiler.md)
 - [單元十二（URAM 深度分析）：為什麼官方 QICK 不用 URAM，以及何時適合用](./12_uram_analysis_and_md_review.md)
 
@@ -37,8 +37,7 @@
 - [已封裝 IP：`qick2_rx_pipeline`（雙時脈 CDC 修正與 `90.49–91.66 dBc` 數位 DDC 驗證）](./firmware/ip/qick2_rx_pipeline/README.md)
 - [已驗證 IP：`qick2_flux_predist`（8-lane 4 極點高解析預失真，`WNS = +1.417 ns`）](./firmware/ip/qick2_flux_predist/README.md)
 - [已驗證 IP：`qick2_sg_mux8`（精簡 8-tone Mux，`4.5 BRAM / 97.3 dBc`）](./firmware/ip/qick2_sg_mux8/README.md)
-- [已驗證 IP：`qick2_ro_select`（兩顆 ADC 共用 8 組 readout buffer，`WNS = +0.715 ns`）](./firmware/ip/qick2_ro_select/README.md)
-- 全晶片專案：[Phase 1a（8 路 flux，已繞線）](./firmware/projects/qick2_216_1a/README.md)｜[Phase 1b（新 mux，已合成）](./firmware/projects/qick2_216_1b/README.md)｜[Phase 1c（第二顆 ADC，已合成）](./firmware/projects/qick2_216_1c/README.md)
+- 全晶片專案：[Phase 1a（8 路 flux，已繞線）](./firmware/projects/qick2_216_1a/README.md)｜**[Phase 1b（主線，新 mux ＋ 單一 ADC，初版已合成）](./firmware/projects/qick2_216_1b/README.md)**｜*已封存*：[Phase 1c（雙 ADC 紀錄）](./firmware/projects/qick2_216_1c/README.md)・[`qick2_ro_select`](./firmware/ip/qick2_ro_select/README.md)
 - **Vivado 2023.1 模擬截圖**：[SFDR 升級前後實測對照 (`+37.32 dB`)](./firmware/ip/sfdr_before_after.png)｜[Mux 1/2/8-tone + TX→RX Loopback](./firmware/ip/mux_tx_rx_verify.png)
 
 ---

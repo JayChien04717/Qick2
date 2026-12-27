@@ -1,6 +1,6 @@
 # 單元九（架構總審視）：對標 SchusterLab / Upstream QICK 與 QubiC 2.0，務實打造 QICK 2.0 `.bit`
 
-> **版本狀態**：v3.3（2026-12-27，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。
+> **版本狀態**：v3.4（2026-12-27，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。
 
 在進場編譯整顆 ZCU216 `.bit` 前，對照兩大開源參考專案與本 repo 真實原始碼，重新校正工程邊界。
 
@@ -13,7 +13,7 @@
 | **核心時序** | `tProc v2`（`c_clk`/`t_clk` 分離、`ARITH`/`DIV`/`LFSR`）；但標準版 `PMEM_AW=12`、`WMEM_AW=10`、`LIFO DEPTH=8`、11-bit jump | **分散式輕量多核**（`500 MHz`，72-bit 命令緩衝）＋ **FPROC** 低延遲回饋 | **Phase 1 借殼 `tProc v2`（記憶體沿用 BRAM）**；**Phase 2 轉分散式多核 + FPROC 風格回饋**，同時消滅 18× `sg_translator` |
 | **波形與相位** | `sg_v6`/`int4_v2`/`mixmux8`；實查存在 `signal_gen.v` L354/L372 截斷與 `sg_mux8` 無包絡/無掃頻/`GAIN_REG` 不同步 | **BRAM 包絡重用 ＋ 即時 Virtual-Z（CORDIC）** | 吸收基底波重用 + Virtual-Z；**Mux 邊緣窗與高 SFDR DDS 已完成**（`qick2_sg_mux8`）；DRAG 直接寫進波形，不做即時硬體 |
 | **Flux / Z 預失真** | `peripherals.py` 僅有 `QICK_XTalk_Compensation` 框架，標準版無完整 DC IIR/FIR 鏈 | 偏重微波 XY 閘 | 專設 **DC-coupled `qick2_flux_predist`**：**4 極點高解析 IIR**（配自製 DC 板）；短 FIR 選配，**Crosstalk 先移除（穩定後再評估）** |
-| **Readout / PFB** | `pfb_v4` 僅 7 taps/branch、16-bit 內寬、`ddsprod.sv` 純截斷；**`tProc v2` 已內建 Active Reset (`read_and_jump`)** | 硬體狀態分類（GMM）直進 FPROC | Phase 1 沿用官方 PFB（設定與官方相同）+ 官方 Active Reset，波形記憶體要加大到官方的 1,024 點；1c 可選用第二顆 ADC；長期可選升級 4-Tap（`12–16+` taps、`18–24 bit`、`|0⟩/|1⟩/|2⟩` + Soft LLR） |
+| **Readout / PFB** | `pfb_v4` 僅 7 taps/branch、16-bit 內寬、`ddsprod.sv` 純截斷；**`tProc v2` 已內建 Active Reset (`read_and_jump`)** | 硬體狀態分類（GMM）直進 FPROC | Phase 1 沿用官方 PFB（**維持單一 ADC**，可切換 5 組取樣率避開死區）+ 官方 Active Reset，波形記憶體加大到官方 `1,024 / 4,096` 點並補到 `2` 路 `dyn_readout`；長期可選升級 4-Tap（`12–16+` taps、`18–24 bit`、`|0⟩/|1⟩/|2⟩` + Soft LLR） |
 | **軟體 / 模擬** | `QickProgramV2` / `AveragerProgramV2` + `slab_qick_calib` 自動校正 | **`QubiC-IR`** + **`qubic_emulator`** | `python/qickv2/`（保留 QICK 寫法 + 輕量 IR + **壓縮 RB `Gate-ID + VZ`** + cycle-accurate 模擬） |
 | **多板同步** | **`XCOM`（`arXiv:2603.18977`）**：FMC LVDS，**`<100 ps` 同步、`62–185 ns` 通訊（5–15 板）** | 自訂板間同步鏈路 | **Tier 1 直接沿用 `XCOM`**；**Tier 2（遠期）** `4× zSFP+/SFP28` → 外部 Hub FPGA（100G RoCEv2） |
 

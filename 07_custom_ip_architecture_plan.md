@@ -1,6 +1,6 @@
 # 單元七（真實實作規劃）：跳脫 QICK 框架的 10 顆核心自製 IP 藍圖
 
-> **版本狀態**：v3.3（2026-12-27，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。本單元的 10 顆 IP 是長期藍圖；Phase 1 只做 flux IP 與精簡 mux，其餘沿用 v24（Active Reset 先沿用官方 `tProc v2` `read_and_jump`）。
+> **版本狀態**：v3.4（2026-12-27，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。本單元的 10 顆 IP 是長期藍圖；Phase 1 只做 flux IP 與精簡 mux，其餘沿用 v24（Active Reset 先沿用官方 `tProc v2` `read_and_jump`）。
 
 QICK 是極佳的開源起點，但在 ZCU216 16-DAC 全開時存在 4 個真實瓶頸（已由本 repo 原始碼與 `v24` 實測報告確認）：
 
@@ -75,6 +75,6 @@ flowchart TB
 
 1. **Phase 0–1a**：第 5 顆（flux）。
 2. **Phase 1b**：第 6 顆（mux，先做精簡版）。
-3. **Phase 2a**：選配短 FIR（依 1c 實測資源決定）；Crosstalk matrix 先移除，等單路預失真穩定後再視需要新增。
+3. **Phase 2a**：選配短 FIR（依 1b v3.4 實測資源決定）；Crosstalk matrix 先移除，等單路預失真穩定後再視需要新增。
 4. **Phase 2b**：第 1–3、7–9 顆。
 5. **Phase 3／4**：`emission_1dac.bit` 為獨立專案；第 10 顆為遠期 QEC。

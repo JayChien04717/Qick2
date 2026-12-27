@@ -1,7 +1,7 @@
 # 單元十二：QICK 為什麼不用 UltraRAM（URAM）？
 
-> **版本狀態**：v3.3（2026-12-27）。這裡只保留 URAM 分析。原本的第二、三部分是 v2.1 的文件審查紀錄，其中的時脈、Tile 分配與資源數字已被 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md) 取代，全文移到 [archive](./archive/12_uram_analysis_and_md_review_v2.1.md)。  
-> **與 v3.3 的關係**：Phase 1 不使用 URAM，readout 波形記憶體加大到官方大小也只需要約 12 顆 BRAM。之後要放長 RB 序列或加深擷取長度時，再依本文的原則選用。
+> **版本狀態**：v3.4（2026-12-27）。這裡只保留 URAM 分析。原本的第二、三部分是 v2.1 的文件審查紀錄，其中的時脈、Tile 分配與資源數字已被 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md) 取代，全文移到 [archive](./archive/12_uram_analysis_and_md_review_v2.1.md)。  
+> **與 v3.4 的關係**：Phase 1 不使用 URAM，readout 波形記憶體加大到官方大小也只需要約 12 顆 BRAM。之後要放長 RB 序列或加深擷取長度時，再依本文的原則選用。
 
 ---
 

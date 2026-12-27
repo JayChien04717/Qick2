@@ -70,6 +70,6 @@ vivado -mode batch -source package_ip.tcl                    # 重新產生 comp
 ## 更新暫存器與邊緣長度
 
 - **忙線保護**：寫 `CTRL` 後，下一次 AXI 寫入會等到這次更新被 `aclk` 接收才完成（模擬為 3–4 個 AXI clock），所以可以緊接著寫下一組 `DC` 或係數。`aclk` 停止時最多等 64 個 AXI clock 就放行，匯流排不會卡住；此時更新會保留，時脈恢復後才生效。
-- **邊緣記憶體**：目前 1a–1c 預設 `N = 9`（`512 clk ≈ 2.08 µs`、`2 BRAM/路`）；依 v3.3 需求（`≥ 5 µs`），1c 目標改為 **`N = 11`（`2,048 clk ≈ 8.33 µs`、`8 BRAM/路`）**，改完要重跑單獨繞線。
+- **邊緣記憶體**：目前 1a–1b 初版預設 `N = 9`（`512 clk ≈ 2.08 µs`、`2 BRAM/路`）；依 v3.4 需求（`≥ 5 µs`），主線 `1b` 目標改為 **`N = 11`（`2,048 clk ≈ 8.33 µs`、`8 BRAM/路`）**，改完要重跑單獨繞線。
 
 Python 驅動在 [`qickv2/drivers/flux.py`](../../../python/qickv2/drivers/flux.py)，全晶片整合見 [`qick2_216_1a`](../../projects/qick2_216_1a/README.md)。步階響應的擬合在 [`qickv2/flux_predist.py`](../../../python/qickv2/flux_predist.py) 的 `fit_step_response()`。尚未完成：上板驗證。
