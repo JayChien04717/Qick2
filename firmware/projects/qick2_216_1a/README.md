@@ -1,5 +1,7 @@
 # qick2_216_1a：v24 換上 8 路 DC flux（Phase 1a）
 
+> 和官方 `rfbv2_standard` 的完整對照見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 1.1 節。這版沿用 v24 縮小過的參數（PFB 256 點、`dyn_readout` 1 路、flux `2.08 µs`、XY `1.04 µs`、舊 mux），只作為里程碑；全部升級項目（含目標 `N=11` / `≥ 2 µs` / `2× dyn_readout` / Tile 0 `9.58464 GSPS`）統一在 1c 做（計畫 6.3 節）。
+
 以 `v24/mux8_7864_n9_pfb226_weight` 的 Block Design 為底，把 8 顆 `axis_sg_int4_v2` 換成 [`qick2_flux_predist`](../../ip/qick2_flux_predist/README.md)。規格見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 第 2、5、7 節，改動清單見[文件 10](../../../10_zcu216_16dac_qick2_floorplan.md)。
 
 ## 時脈
@@ -42,7 +44,7 @@ vivado -mode batch -source impl.tcl                    # 布局繞線；時序�
 
 **時序與繞線都通過，已產生 `.bit`，但還沒上板。**
 
-| 項目 | 1a | v24（比較用） |
+| 項目 | 1a | v24（施工起點） |
 | :--- | :--- | :--- |
 | Setup `WNS` | **`0.000 ns`**，0 個失敗 | `+0.021 ns` |
 | Hold `WHS` | `+0.010 ns`，0 個失敗 | `+0.009 ns` |
@@ -98,6 +100,16 @@ print(soc.get_flux_status(8))                   # 含「輸出是否曾經飽和
 ```
 
 - flux 脈衝沒有 `freq`、`phase`；`const`、`arb`、`flat_top` 都可以，同一個 gain 輸出相同，`gain=1` 是滿刻度。
+- `(A, τ)` 由量到的步階響應擬合：在預失真關閉時量 `t`（us）與 `y`，再用下面的程式。指數個數會依資料自動決定，最多 4 個。
+
+  ```python
+  from qickv2.flux_predist import fit_step_response
+  fit = fit_step_response(t, y)
+  print(fit["line"], fit["sigma"], fit["rms"])      # 結果、標準誤差、殘差
+  soc.set_flux_predistortion(8, fit["line"])
+  ```
+
+  取樣點最好在每個時間數量級內密度相近。模擬（計畫 5.3 節的線路、400 點）中，每點雜訊 `0.02%` 時校正後誤差中位數 `0.008%`、40 次中最差 `0.017%`；雜訊 `0.1%` 時中位數 `0.04%`、最差 `0.10%`。要達到 `0.02%` 的規格，量測雜訊得壓到約 `0.02%` 以下。
 - 超過 `266 µs` 的 DC pulse 用 `stdysel="last"` 保持，之後再送一個 `gain=0` 的脈衝回到 0。
 - `set_flux_dc()` 是直接跳到新值，這一步本身沒有預失真；改完要等線路穩定。
 - 這版每路只有 1 個快極點。第二個短於 `20 ns` 的時間常數會改用慢極點並提出警告；模擬中 `8＋15 ns` 的誤差仍在 `0.008%` 內。

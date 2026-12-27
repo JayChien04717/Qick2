@@ -2,6 +2,8 @@
 
 對應官方藍圖：`firmware/projects/qick_tprocv2_216_standard/bd_2023-1.tcl`
 
+> **和升級計畫的關係**：本單元用標準版教學。QICK 2.0 的比較基準是 RF 板 v2 用的 `qick_tprocv2_216_rfbv2_standard`，16 個產生器與 PFB 的組成相同，另外多了第 3 路 `dyn_readout`（接 ADC Tile 1）、time tagger，以及控制 RF 板衰減器、濾波器、偏壓的 SPI／GPIO。對照表見 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md) 1.1 節。
+
 整張 ZCU216 官方 Block Design 可以拆成 **四大區域**，抓住 **AXI-Lite（控制線）** 與 **AXI-Stream（高速資料流）** 兩條主軸即可看懂全局。
 
 ---

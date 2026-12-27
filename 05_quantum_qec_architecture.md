@@ -1,6 +1,6 @@
 # 單元五（進階系統架構）：從 ZCU216 優化到多板同步與 QEC-GPU 解碼
 
-> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。多板同步與 QEC 屬於 Phase 2b 之後的規劃。
+> **版本狀態**：v3.3（2026-12-27，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。多板同步與 QEC 屬於 Phase 2b 之後的規劃。
 
 如果站在量子硬體系統架構師的角度，要以 QICK / ZCU216 為基礎重新設計並升級成可擴展至 **多板卡同步** 與 **即時量子錯誤更正（QEC）** 的控制系統，核心架構演進如下。
 
@@ -32,7 +32,7 @@
 
 - **控制核心演進**：
   - **Phase 1**：沿用 `tProc v2` 外殼（降低風險、快速驗證新資料面），記憶體沿用 v24 的 BRAM 配置；需要長 RB 時再把 **`PMEM` / `DMEM` / `WMEM`** 搬進 **URAM**。
-  - **Phase 2**：拆成 **1 顆 `qctrl_sync_hub` + 多顆貼近各 Tile 的 `qctrl_local_seq` + `qctrl_feedback_router`**（借鏡 QubiC 2.0），時脈依 v3.1 重新規劃（RF `491.52`、flux `245.76`、ADC `307.20 MHz`）。
+  - **Phase 2**：拆成 **1 顆 `qctrl_sync_hub` + 多顆貼近各 Tile 的 `qctrl_local_seq` + `qctrl_feedback_router`**（借鏡 QubiC 2.0），時脈依現行計畫重新規劃（RF `491.52`、flux `245.76`、ADC `307.20 MHz`）。
 - **三層記憶體分工**：**BRAM**（需 `INIT` ROM、雙時脈 FIFO、短包絡） / **URAM**（單時脈大記憶體、壓縮 RB `Gate-ID + VZ` 表、大 `avg_buffer`、raw burst） / **PL `ddr4_0`**（選配：統一成單一 DDR4 DMA 引擎，拔除舊 `axis_buffer_ddr` + `axis_switch_ddr` 迷宮）。
 
 ---
@@ -54,9 +54,9 @@
 flowchart LR
     ADC["多張 ZCU216 ADC"] --> PFB["升級版 PFB +<br/>硬體 GMM / 3-State + Soft LLR"]
     PFB --> PACK["Bit-Packing +<br/>XOR Detection Event"]
-    PACK -->|Tier 1: XCOM (&lt;185 ns)<br/>Tier 2: 25G GTY 裸光纖| AGG["中央匯聚 Hub FPGA"]
-    AGG -->|L1 簡易錯誤<br/>直接硬體解碼| FB["廣播 Pauli Frame /<br/>條件回饋給各板"]
-    AGG -->|Hub FPGA: 100G RoCEv2 / PCIe P2P<br/>GPUDirect 繞過 CPU| GPU["GPU 解碼器<br/>(Persistent CUDA Kernel)"]
+    PACK -->|"Tier 1: XCOM (&lt;185 ns)<br/>Tier 2: 25G GTY 裸光纖"| AGG["中央匯聚 Hub FPGA"]
+    AGG -->|"L1 簡易錯誤<br/>直接硬體解碼"| FB["廣播 Pauli Frame /<br/>條件回饋給各板"]
+    AGG -->|"Hub FPGA: 100G RoCEv2 / PCIe P2P<br/>GPUDirect 繞過 CPU"| GPU["GPU 解碼器<br/>(Persistent CUDA Kernel)"]
     GPU -->|修正決策 / Pauli Frame| AGG
 ```
 

@@ -8,7 +8,7 @@ Unified Dual-Mode 4-Tap Readout IP matching `qickv2.drivers.qick2_drivers.QrxMux
 - **Mux TX (1/2/8-tone + HW Sweep) & Live TX→RX Loopback:** [mux_tx_rx_verify.png](../mux_tx_rx_verify.png) ([SVG](../mux_tx_rx_verify.svg))
 - **Dual-Clock Fixed Pipeline Capture:** [waveform_rx_pipeline_fixed.png](./waveform_rx_pipeline_fixed.png) *(note: top trace window stops at `cyc <= 460` before trigger shot arrives; see `mux_tx_rx_verify.png` Panel 4 for full active loopback pulses).*
 
-## Known v3.1 Review Notes (Before Full-Chip Reuse)
+## Known Review Notes (Before Full-Chip Reuse)
 - In `qick2_rx_pipeline`, `s_axis_tvalid` is currently ignored, `trig_i` relies on XDC `set_false_path` rather than a 2-FF synchronizer, and the integration window is capped at `63` clocks.
 - Upstream `tProc v2` already supports basic single-threshold Active Reset (`read_and_jump`); Phase 1 uses `v24`'s stock readout chain and defers this 4-Tap IP until `|2⟩` leakage or Soft LLR is required.
 

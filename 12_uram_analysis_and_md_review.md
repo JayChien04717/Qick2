@@ -1,7 +1,7 @@
 # 單元十二：QICK 為什麼不用 UltraRAM（URAM）？
 
-> **版本狀態**：v3.1（2026-12-26）。這裡只保留 URAM 分析。原本的第二、三部分是 v2.1 的文件審查紀錄，其中的時脈、Tile 分配與資源數字已被 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md) v3.1 取代，全文移到 [archive](./archive/12_uram_analysis_and_md_review_v2.1.md)。  
-> **與 v3.1 的關係**：Phase 1 不使用 URAM。之後要放長 RB 序列或加深擷取長度時，再依本文的原則選用。
+> **版本狀態**：v3.3（2026-12-27）。這裡只保留 URAM 分析。原本的第二、三部分是 v2.1 的文件審查紀錄，其中的時脈、Tile 分配與資源數字已被 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md) 取代，全文移到 [archive](./archive/12_uram_analysis_and_md_review_v2.1.md)。  
+> **與 v3.3 的關係**：Phase 1 不使用 URAM，readout 波形記憶體加大到官方大小也只需要約 12 顆 BRAM。之後要放長 RB 序列或加深擷取長度時，再依本文的原則選用。
 
 ---
 
@@ -17,7 +17,7 @@
 
 然而實測專案裡確實是 **0% 使用率**：
 - 掃描官方 `firmware/ip/`：零個 IP 真正啟用 URAM（關鍵字只出現在 `_qproc_ips.sv` 的 Xilinx XPM 註解中）。
-- 實查 `v24/mux8_7864_n9_pfb226_release/utilization_summary.rpt`：**BRAM 用到 `1,041 / 1,080`（96.39%）**，**URAM 卻是 `0 / 80`（0.00%）**。
+- 實查 `v24/mux8_7864_n9_pfb226_release/utilization_summary.rpt`（v24 是自行修改的版本；官方 `rfbv2_standard` 沒有附用量報告）：**BRAM 用到 `1,041 / 1,080`（96.39%）**，**URAM 卻是 `0 / 80`（0.00%）**。
 
 **這不是單純「忘了用」，而是 URAM 硬體限制剛好踩到 QICK 的幾個設計痛點。**
 

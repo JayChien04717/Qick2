@@ -64,5 +64,6 @@ vivado -mode batch -source package_ip.tcl          # 重新產生 component.xml
 
 ## 還沒做
 
-- 放進全晶片（Phase 1b）與上板量測。
-- QICK 驅動：可沿用 `AbsMuxSignalGen` 的暫存器表，只需另外加上邊緣窗的寫入。
+- 全晶片布局繞線（[`qick2_216_1b`](../../projects/qick2_216_1b/README.md)）與上板量測。
+
+Python 驅動在 [`qickv2/drivers/mux.py`](../../../python/qickv2/drivers/mux.py)。

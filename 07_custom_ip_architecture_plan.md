@@ -1,10 +1,10 @@
 # 單元七（真實實作規劃）：跳脫 QICK 框架的 10 顆核心自製 IP 藍圖
 
-> **版本狀態**：v3.1（2026-12-26，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。本單元的 10 顆 IP 是長期藍圖；Phase 1 只做 flux IP 與精簡 mux，其餘沿用 v24（Active Reset 先沿用官方 `tProc v2` `read_and_jump`）。
+> **版本狀態**：v3.3（2026-12-27，衝突處已對齊 [`DESIGN_PLAN.md`](./DESIGN_PLAN.md)）。本單元的 10 顆 IP 是長期藍圖；Phase 1 只做 flux IP 與精簡 mux，其餘沿用 v24（Active Reset 先沿用官方 `tProc v2` `read_and_jump`）。
 
 QICK 是極佳的開源起點，但在 ZCU216 16-DAC 全開時存在 4 個真實瓶頸（已由本 repo 原始碼與 `v24` 實測報告確認）：
 
-1. **介面碎片化**：官方 ZCU216 v2 標準版塞了 **18 顆 `sg_translator`** 做格式翻譯。
+1. **介面碎片化**：官方 ZCU216 標準版塞了 **18 顆 `sg_translator`**（`rfbv2_standard` 為 19 顆）做格式翻譯。
 2. **BRAM 爆滿、URAM 閒置**：真實 `v24/mux8_7864_n9_pfb226_release` 繞線結果為 **`1,041 / 1,080 BRAM (96.39%)`**、**`0 / 80 URAM (0.00%)`**。
 3. **Buffer 過度割裂**：`dyn_readout`、`pfb_readout`、`avg_buffer`、`mr_buffer_et`、`ddr4` 之間塞滿 `axis_switch` 與 `broadcaster`，且 `signal_gen.v` / `ddsprod.sv` / `sg_mux8.v` 有截斷與 `GAIN_REG` 不同步瑕疵。
 4. **缺少關鍵硬體加速**：缺少 **Flux 即時預失真（4 極點 Look-Ahead Parallel IIR）**、**Mux 邊緣窗**、以及（長期選配）**統一 4-Tap 3-State + Soft LLR Pipeline**。
@@ -61,7 +61,7 @@ flowchart TB
 ### 各模組重點差異（相較舊版規劃）
 - **`qtx_xy_drive`**：Phase 1 不做，沿用 `axis_signal_gen_v6`。之後若重做，DRAG 要接在相位旋轉之前。
 - **`qtx_flux_drive`**：最優先。每路 1 個快極點逐點計算、3 個慢極點每 clk 更新一次，先單獨跑過 `245.76 MHz`。規格見 `DESIGN_PLAN.md` 第 5 節。
-- **`qtx_ro_mux`**：務必把 `qtx_ro_mux_sweep.sv` 舊的 `256-entry` ROM 換成 `1024-pt` 插值 ROM，並補共享邊緣窗與原子 `WE_REG`。
+- **`qtx_ro_mux`**：Phase 1b 已由 [`qick2_sg_mux8`](./firmware/ip/qick2_sg_mux8/README.md) 取代（數位 SFDR `97.3 dBc`、共享邊緣窗、設定同時切換），`qtx_ro_mux_sweep.sv` 不再使用。CLEAR 快速清腔留作長期選項。
 - **`qrx_capture_hub`**（長期；Phase 1 保留 `mr_buffer_et` 供 ADC 量測）：**移除舊 `mr_buffer_et` + `axi_dma_mr` + `axis_switch_mr`**，改內建一條**全速 pre-mixer raw ADC 抓取模式**（存 URAM），方便驗自製 Balun 轉接板與 SFDR。
 - **第 9 顆**：優先直接對接官方已驗證的 **`XCOM`（`arXiv:2603.18977`）**；`qlink_gty_mesh`（25G `zSFP+/SFP28`）與第 10 顆 `qec_stream_bridge`（外部 Hub FPGA）列為遠期專案。
 
