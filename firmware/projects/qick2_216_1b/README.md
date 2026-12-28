@@ -126,7 +126,12 @@ class Readout(QickV2Program):
         self.trigger(ros=[1, 2, 3], t=0.2)
 ```
 
-**完整範例：** [`demo_qickv2_usage.py`](../../../python/examples/demo_qickv2_usage.py)。檔案開頭的 `QUBITS` 與 `CONFIG` 是佔位數字，要換成自己晶片的值。
+**完整範例：** 兩種用法執行同一套程式，裡面的 qubit 頻率與 gain 都是佔位數字，要換成自己晶片的值。
+
+- **Jupyter：** [`qick2_216_1b_demo.ipynb`](../../../python/examples/qick2_216_1b_demo.ipynb)，每個步驟一格，可以直接改參數和畫圖。把第一格的 `BIT` 改成 `.bit` 的路徑就會量測；`BIT = None` 只編譯。
+- **命令列：** [`demo_qickv2_usage.py`](../../../python/examples/demo_qickv2_usage.py)，設定在檔案開頭的 `QUBITS` 與 `CONFIG`。
+
+兩個檔案要放在同一個資料夾，並保留 `python/` 的資料夾結構。
 
 ```bash
 python python/examples/demo_qickv2_usage.py                                     # 電腦上：編譯全部程式，不需要板子
@@ -142,7 +147,7 @@ python python/examples/demo_qickv2_usage.py --bit qick2_216_1b.bit loopback     
 | `rabi` | 選定的 qubit 同時掃 XY gain，再一起讀出；設定 `threshold` 後會先做 active reset |
 | `flux` | 掃 flux pulse 高度，含預失真與 DC 偏壓 |
 
-離線編譯與內容（頻率、時間、active reset 的通道）已核對；`--bit` 的流程用假的量測資料走過，**還沒有在板子上執行過**。
+離線編譯與內容（頻率、時間、active reset 的通道）已核對；上板的流程（notebook 與 `--bit`）用假的量測資料走過，**還沒有在板子上執行過**。離線測試在 Python 3.8–3.12、numpy 1.18–2.4 的五種環境都通過。
 
 **從舊 mux 換過來要改的地方：**
 

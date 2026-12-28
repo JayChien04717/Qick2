@@ -95,7 +95,7 @@ class SocIP(QickIP, DefaultIP):
         # don't try to index into self.REGISTERS if we're trying to access self.REGISTERS or self.REGISTERS has not yet been initialized
         if a!='REGISTERS' and hasattr(self, 'REGISTERS') and a in self.REGISTERS:
             index = self.REGISTERS[a]
-            self.mmio.array[index] = np.uint32(obtain(v))
+            self.mmio.array[index] = np.uint32(int(obtain(v)) & 0xFFFFFFFF)     # numpy 2 refuses negative numbers
         else:
             super().__setattr__(a, v)
 

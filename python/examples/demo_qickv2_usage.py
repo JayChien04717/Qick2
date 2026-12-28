@@ -10,6 +10,8 @@ On the ZCU216: runs one step, or several. The first time, use them in this order
     python demo_qickv2_usage.py --bit qick2_216_1b.bit resonators
     python demo_qickv2_usage.py --bit qick2_216_1b.bit rabi flux --qubits 0,1,2 --save result.npz
 
+The notebook qick2_216_1b_demo.ipynb runs the same steps one by one and plots the results.
+
 Every --bit run downloads the bitstream, which sets all flux outputs to zero.
 All numbers in QUBITS and CONFIG are placeholders: replace them with those of your chip.
 """
@@ -53,6 +55,10 @@ CONFIG = dict(
 )
 
 
+class SettingsError(ValueError):
+    """The settings do not fit the firmware."""
+
+
 def import_qickv2(offline):
     """The stand-in for the board has to be in place before the drivers are imported."""
     global AveragerProgramV2, QickSweep1D, QickSoc, SweepStep, sweep_resonators
@@ -77,12 +83,24 @@ def check_readout(soc, qubits):
     half = ro["fs"] / 2
     for q in qubits:
         if not 0.095 < q["f_ro"] / half % 1 < 0.905:
-            raise SystemExit("readout tone %.1f MHz is too close to a multiple of %.2f MHz. Try another ADC rate with --adc-rate: "
-                             "2457.6, 2396.16, 2334.72, 2211.84 or 2150.4" % (q["f_ro"], half))
+            raise SettingsError("readout tone %.1f MHz is too close to a multiple of %.2f MHz. Try another ADC rate: "
+                                "2457.6, 2396.16, 2334.72, 2211.84 or 2150.4" % (q["f_ro"], half))
     seen = sorted((abs((q["f_ro"] + half) % (2 * half) - half), q["f_ro"]) for q in qubits)
     for (a, fa), (b, fb) in zip(seen, seen[1:]):
         if b - a < 40:
-            raise SystemExit("readout tones %.1f and %.1f MHz are only %.1f MHz apart after sampling, 40 MHz are needed" % (fa, fb, b - a))
+            raise SettingsError("readout tones %.1f and %.1f MHz are only %.1f MHz apart after sampling, 40 MHz are needed" % (fa, fb, b - a))
+
+
+def connect(bit=None, hwh=None, adc_rate=None):
+    """Start the board, or without `bit` the stand-in for it. This downloads the bitstream and sets all flux outputs to zero."""
+    design = bit or hwh or os.path.join(HERE, "..", "..", "firmware", "projects", "qick2_216_1b", "release", "qick2_216_1b.hwh")
+    if not os.path.exists(design):
+        raise SettingsError("%s not found" % os.path.normpath(design))
+    import_qickv2(bit is None)
+    soc = QickSoc(design, adc_sample_rates={2: adc_rate} if adc_rate else None)
+    if soc["gens"][MUX]["type"] != "qick2_sg_mux8" or soc["gens"][8]["type"] != "qick2_flux_predist":
+        raise SettingsError("this example is for qick2_216_1b, but %s is another firmware" % design)
+    return soc
 
 
 # ---------------------------------------------------------------- programs
@@ -189,14 +207,16 @@ def make_programs():
 # ---------------------------------------------------------------- steps
 
 class Demo:
+    """All steps, for one set of settings. Make a new one after changing them; connect() is not needed again."""
     def __init__(self, soc, qubits, config, offline):
+        check_readout(soc, qubits)
         self.soc, self.offline, self.cfg = soc, offline, dict(config, qubits=qubits)
         self.programs = make_programs()
         soc.set_mux_edges(MUX, config["ro_edge"])
         for q in qubits:                                # these settings stay until they are changed
             limit = soc.set_flux_predistortion(q["flux"], q["line"])["max_gain"]
             if config["flux_range"] + abs(q["bias"]) > limit:
-                raise SystemExit("flux generator %d would saturate: at most %.3f with this correction" % (q["flux"], limit))
+                raise SettingsError("flux generator %d would saturate: at most %.3f with this correction" % (q["flux"], limit))
             soc.set_flux_dc(q["flux"], q["bias"])
 
     def compile(self, name, reps, relax):
@@ -212,6 +232,9 @@ class Demo:
 
     def info(self):
         print(self.soc)
+        self.settings()
+
+    def settings(self):
         for q in self.cfg["qubits"]:
             zone, image = nyquist_zone(self.soc, q["xy"], q["f_xy"])
             print("XY generator %d: %.1f MHz in Nyquist zone %d, image at %.1f MHz | flux generator %d: %s" % (
@@ -291,25 +314,18 @@ def main(argv=None):
         p.error("unknown step %s, choose from %s" % (", ".join(sorted(set(a.steps) - set(STEPS))), ", ".join(STEPS)))
     if a.bit and not a.steps:
         p.error("choose what to run on the board: %s" % ", ".join(STEPS))
-    offline = a.bit is None
-    design = a.bit or a.hwh or os.path.join(HERE, "..", "..", "firmware", "projects", "qick2_216_1b", "release", "qick2_216_1b.hwh")
-    if not os.path.exists(design):
-        p.error("%s not found" % os.path.normpath(design))
-
-    import_qickv2(offline)
-    soc = QickSoc(design, adc_sample_rates={2: a.adc_rate} if a.adc_rate else None)
-    if soc["gens"][MUX]["type"] != "qick2_sg_mux8" or soc["gens"][8]["type"] != "qick2_flux_predist":
-        p.error("this example is for qick2_216_1b, but %s is another firmware" % design)
-    qubits = [QUBITS[int(i)] for i in a.qubits.split(",")]
-    check_readout(soc, qubits)
-    demo, data = Demo(soc, qubits, CONFIG, offline), {}
+    try:
+        soc = connect(a.bit, a.hwh, a.adc_rate)
+        demo, data = Demo(soc, [QUBITS[int(i)] for i in a.qubits.split(",")], CONFIG, offline=a.bit is None), {}
+    except SettingsError as e:
+        p.error(str(e))
     for step in a.steps or STEPS:
         for k, v in (getattr(demo, step)() or {}).items():
             data["%s_%s" % (step, k)] = v
     if a.save and data:
         np.savez(a.save, **data)
         print("saved %s" % a.save)
-    if offline:
+    if a.bit is None:
         print("Nothing was measured: use --bit on the ZCU216.")
 
 

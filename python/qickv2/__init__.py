@@ -52,7 +52,11 @@ if platform.machine() in ['aarch64', 'armv7l']:
 
 # tie in to rpyc, if using
 try:
-    from rpyc.utils.classic import obtain
+    from rpyc.core.netref import BaseNetref
+    from rpyc.utils.classic import obtain as _obtain
+    def obtain(i):
+        # only remote objects: a copy of a local QickParam would not pass its rounded value back to the program
+        return _obtain(i) if isinstance(i, BaseNetref) else i
 except ModuleNotFoundError:
     def obtain(i):
         return i
