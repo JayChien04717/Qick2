@@ -1,4 +1,4 @@
-"""Finds readout resonators: steps the readout tones over a frequency range from software (DESIGN_PLAN.md, section 3.3)."""
+"""Finds readout resonators: steps the readout tones over a frequency range from software (docs/DESIGN_PLAN.md, section 3.3)."""
 import numpy as np
 
 from .asm_v2 import AveragerProgramV2

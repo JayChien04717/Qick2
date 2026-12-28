@@ -1,5 +1,5 @@
 # Phase 1a: v24 block design -> 8 DC flux channels with pre-distortion on DAC tiles 2-3.
-# Runs on the open block design d_1 made by bd_v24_base.tcl. See 10_zcu216_16dac_qick2_floorplan.md.
+# Runs on the open block design d_1 made by bd_v24_base.tcl. See docs/10_zcu216_16dac_qick2_floorplan.md.
 
 proc loads {src} {
   set out {}

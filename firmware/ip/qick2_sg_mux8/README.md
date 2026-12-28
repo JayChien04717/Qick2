@@ -38,7 +38,7 @@ y[n] = window[n] × Σ（已開啟的 tone） gain_t · cos(2π (pinc_t · n + p
 
 ```bash
 PYTHON=<有 numpy 的 python> tb/run_sim.sh          # RTL 與 Python 模型逐位元比對
-PYTHON=<有 numpy 的 python> tb/make_figures.sh     # 由 RTL 模擬輸出產生 doc/fig*.png
+PYTHON=<有 numpy 的 python> ../../vivado_sim/run.sh mux spec     # 下方圖片的模擬
 vivado -mode batch -source ooc/ooc_route.tcl       # 單獨繞線，WNS < +0.2 ns 會回傳錯誤
 vivado -mode batch -source package_ip.tcl          # 重新產生 component.xml
 ```
@@ -49,18 +49,18 @@ vivado -mode batch -source package_ip.tcl          # 重新產生 component.xml
 | :--- | :--- |
 | RTL 與模型 | 295,152 個樣本，0 個不同；含 255 種 tone 組合、脈衝中更新、飽和、邊緣窗 |
 | 錯誤注入 | 4 個小錯全部被抓到 |
-| 數位 SFDR | 最差 97.3 dBc（模型，隨機頻率 1–8 tone）；圖 2 的 RTL 輸出為 98.2 dBc |
+| 數位 SFDR | 最差 97.3 dBc（模型，隨機頻率 1–8 tone）；RTL 輸出 131,072 個樣本、8 tone 為 98.2 dBc |
 | `491.52 MHz` 時序 | WNS `+0.351 ns`，WHS `+0.026 ns` |
 | 用量 | 292 DSP、4.5 BRAM、3,281 LUT、15,892 FF（v1：432 DSP、256 BRAM） |
 | DSP pipeline 警告 | DPIP-2、DPOP-4 為 0；DPOP-3 有 2 條，是布局後優化把 DSP 輸出暫存器移到外部，時序已計入 |
 
 `report_cdc` 會列出 CDC-15（設定暫存器）與 CDC-26（窗記憶體）警告。前者由同步後的更新請求保護，更新完成前不會送出下一個請求；後者靠「只在閒置時改寫窗」避免。
 
-![模擬波形](./doc/fig1_waveform.png)
-![8-tone 頻譜](./doc/fig2_spectrum_8tone.png)
-![1 到 8 tone](./doc/fig3_tone_select.png)
-![邊緣窗](./doc/fig4_edge_window.png)
-![RTL 與模型比對](./doc/fig5_rtl_vs_model.png)
+以下都是 Vivado 波形視窗的截圖，說明與其他圖在 [Vivado 模擬紀錄](../../vivado_sim/README.md)第 1、4 節。
+
+![1 到 8 個 tone](../../vivado_sim/fig/mux_1_tone_count.png)
+![餘弦邊緣](../../vivado_sim/fig/mux_2_cosine_edges.png)
+![新舊 mux 的 8-tone 頻譜](../../vivado_sim/fig/spec_1_new_and_stock_mux.png)
 
 ## 還沒做
 

@@ -1,6 +1,6 @@
 # qick2_flux_predist：DC flux 產生器＋高解析預失真
 
-一顆 IP 對應一路 flux 輸出，每 clk 輸出 8 個 16-bit real 取樣（`245.76 MHz`，`1.96608 GSPS`，之後由 RFDC 2× 內插到 `3.93216 GSPS`）。規格來源是 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 第 5 節。
+一顆 IP 對應一路 flux 輸出，每 clk 輸出 8 個 16-bit real 取樣（`245.76 MHz`，`1.96608 GSPS`，之後由 RFDC 2× 內插到 `3.93216 GSPS`）。規格來源是 [`DESIGN_PLAN.md`](../../../docs/DESIGN_PLAN.md) 第 5 節。
 
 ```
 tProc 命令 → pulse player（包絡記憶體、gain） → 預失真 → DC bias → 飽和 → RFDC
@@ -64,7 +64,7 @@ vivado -mode batch -source package_ip.tcl                    # 重新產生 comp
 | 命令到輸出的固定延遲 | 45 clk（183 ns） | 46 clk（187 ns） |
 
 - `report_cdc` 有 2 個 `CDC-1`（`CTRL[1]`、`CTRL[2]`）。它們由同步後的更新觸發訊號保護，且比觸發訊號早一個 AXI clock 穩定，屬於設計內的行為。
-- [擬合與校正前後的比較圖](./doc/fig1_fit_correction.png)：模擬線路加上每點 0.1% 雜訊，誤差從 1.31% 降到 0.06%。這是 Python 數值計算，不是 RTL 模擬，也不是實測。
+- [擬合與校正前後的比較圖](./fig/fig1_fit_correction.png)：模擬線路加上每點 0.1% 雜訊，誤差從 1.31% 降到 0.06%。這張是 Python 畫的數值計算，不是 RTL 模擬，也不是實測；RTL 的 Vivado 截圖見[校正關與開](../../vivado_sim/fig/flux_1_off_and_on.png)。
 - 放進 Block Design 時，`timing.xdc` 必須把 `aclk` 與 AXI／DMA 時脈設成非同步群組。
 
 ## 更新暫存器與邊緣長度

@@ -1,8 +1,8 @@
 # qick2_216_1a：v24 換上 8 路 DC flux（Phase 1a）
 
-> 和官方 `rfbv2_standard` 的完整對照見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 1.1 節。這版沿用 v24 縮小過的參數（PFB 256 點、`dyn_readout` 1 路、flux `2.08 µs`、XY `1.04 µs`、舊 mux），只作為里程碑；全部 v3.4 升級項目（**維持單一 ADC**，`N_BUF/N_WGT=10/12`、`2× dyn_readout`、flux `N=11` `8.33 µs`、XY `≥ 2 µs`、Tile 0 `9.58464 GSPS`）統一在主線 **`1b`** 做（計畫 6.3 節）。
+> 和官方 `rfbv2_standard` 的完整對照見 [`DESIGN_PLAN.md`](../../../docs/DESIGN_PLAN.md) 1.1 節。這版沿用 v24 縮小過的參數（PFB 256 點、`dyn_readout` 1 路、flux `2.08 µs`、XY `1.04 µs`、舊 mux），只作為里程碑；全部 v3.4 升級項目（**維持單一 ADC**，`N_BUF/N_WGT=10/12`、`2× dyn_readout`、flux `N=11` `8.33 µs`、XY `≥ 2 µs`、Tile 0 `9.58464 GSPS`）統一在主線 **`1b`** 做（計畫 6.3 節）。
 
-以 `v24/mux8_7864_n9_pfb226_weight` 的 Block Design 為底，把 8 顆 `axis_sg_int4_v2` 換成 [`qick2_flux_predist`](../../ip/qick2_flux_predist/README.md)。規格見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 第 2、5、7 節，改動清單見[文件 10](../../../10_zcu216_16dac_qick2_floorplan.md)。
+以 `v24/mux8_7864_n9_pfb226_weight` 的 Block Design 為底，把 8 顆 `axis_sg_int4_v2` 換成 [`qick2_flux_predist`](../../ip/qick2_flux_predist/README.md)。規格見 [`DESIGN_PLAN.md`](../../../docs/DESIGN_PLAN.md) 第 2、5、7 節，改動清單見[文件 10](../../../docs/10_zcu216_16dac_qick2_floorplan.md)。
 
 ## 時脈
 
@@ -14,7 +14,7 @@
 | `clk_core/clk_out1` | 215.04 MHz | tProc `c_clk` |
 | `clk_adc2` | 307.20 MHz | readout |
 
-tProc 與 flux 在同一條時脈上，中間沒有 CDC；到 XY、mux、readout 都有。`t_clk` 選 `245.76 MHz` 的理由見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 2.2 節。使用時要注意：
+tProc 與 flux 在同一條時脈上，中間沒有 CDC；到 XY、mux、readout 都有。`t_clk` 選 `245.76 MHz` 的理由見 [`DESIGN_PLAN.md`](../../../docs/DESIGN_PLAN.md) 2.2 節。使用時要注意：
 
 - `flat_top` 的上升緣至少 `12.21 ns`，同一通道的命令間隔也是。
 - 不可使用 `TIME updt` 指令與 `time_update()`。

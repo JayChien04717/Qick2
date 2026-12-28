@@ -1,6 +1,6 @@
 # QICK 2.0 5-IP 核心 **1-sample/clk 原型** RTL、Vivado 2023.1 模擬波形與合成報告
 
-> **狀態標註（2026-12-26 校對）**：本目錄為 **Phase 0 之前的 `1-sample/clk` 邏輯原型**（驗證演算法與控制語意用），**尚未升級為全晶片 RFDC 所需的 SSR（8/16 samples/clk）向量化版本**；正式全晶片規劃請見 [../DESIGN_PLAN.md](../DESIGN_PLAN.md)（v3.4；`qick2_216_p1` 已停用不可上板）。
+> **狀態標註（2026-12-26 校對）**：本目錄為 **Phase 0 之前的 `1-sample/clk` 邏輯原型**（驗證演算法與控制語意用），**尚未升級為全晶片 RFDC 所需的 SSR（8/16 samples/clk）向量化版本**；正式全晶片規劃請見 [DESIGN_PLAN.md](../docs/DESIGN_PLAN.md)（v3.4；`qick2_216_p1` 已停用不可上板）。
 
 本目錄已實作並驗證 5 大核心功能的 1-sample/clk 邏輯原型，透過 **Vivado 2023.1** 完成 `xsim` 自檢模擬（5/5 全過，0 Errors）與 **ZCU216 (`xczu49dr-ffvf1760-2-e`) @ `307.20 MHz`** 單體繞線。
 
@@ -22,7 +22,10 @@
 
 ## 2. Vivado 2023.1 `xsim` 5 項功能驗證結果與波形圖
 
-![Vivado 2023.1 QICK 2.0 Core Verification Waveform](./waveform_m1m2_vivado.svg)
+Vivado 波形視窗的截圖（說明在 [Vivado 模擬紀錄](../firmware/vivado_sim/README.md)第 7 節）：
+
+![五項測試的全貌](../firmware/vivado_sim/fig/m1m2_1_all_tests.png)
+![三個無縫 XY 脈衝](../firmware/vivado_sim/fig/m1m2_2_gapless_pulses.png)
 
 1. **TEST 1（0-Cycle Gapless RB + 高斯 BRAM + DRAG + VZ）**：`PASS: 48/48 contiguous RB cycles with 0-cycle gap + DRAG + Virtual-Z!`
 2. **TEST 2（Flux IIR 預失真）**：`PASS: Flux IIR pre-distortion peak=14500`
@@ -45,5 +48,5 @@
 - **Post-Route Timing（`307.20 MHz`, 週期 `3.255 ns`）**：
   - **`WNS = -0.300 ns` / `TNS = -2.764 ns`**（**未收斂**；`16 / 7,161` failing endpoints，全落在 `u_flux` Stage 2，估計 `Fmax ≈ 281.3 MHz`）。
   - `WHS = 0.000 ns` / `THS = 0.000 ns`（`0 / 7,161` failing）；`WPWS = +1.085 ns`。
-  - **切勿線性外推到全晶片！** 0.35% LUT 單體原型無法代表 16-DAC + PS + DDR4 + PFB + SSR 8/16-lane IIR 的真實擁塞；請以 [../DESIGN_PLAN.md](../DESIGN_PLAN.md) 的 Phase 0 SSR OOC 合成與 `v24` 真實基準（`mux8_7864_n9_pfb226_weight`：`1,042 BRAM / 2,160 DSP / 159,660 LUT / WNS +0.021 ns`）為準。
+  - **切勿線性外推到全晶片！** 0.35% LUT 單體原型無法代表 16-DAC + PS + DDR4 + PFB + SSR 8/16-lane IIR 的真實擁塞；請以 [DESIGN_PLAN.md](../docs/DESIGN_PLAN.md) 的 Phase 0 SSR OOC 合成與 `v24` 真實基準（`mux8_7864_n9_pfb226_weight`：`1,042 BRAM / 2,160 DSP / 159,660 LUT / WNS +0.021 ns`）為準。
   - 完整報告見：`routed_timing_307m.rpt`、`routed_critical_paths.rpt`、`routed_utilization_307m.rpt`、`routed_status_307m.rpt`、`routed_drc_307m.rpt`。

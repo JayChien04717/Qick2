@@ -38,7 +38,7 @@ Python：`soc.set_readout_adc(ch, "12")`、`soc.get_readout_adc_status(ch)`，�
 | 單獨繞線，兩顆 ADC 都是 307.2 MHz | setup 最差 `+0.715 ns`、hold 最差 `+0.036 ns` |
 | 資源 | 671 LUT、1,674 FF，不用 BRAM 與 DSP |
 
-[切換波形圖](./doc/fig1_adc_switch.png)（RTL 模擬）：通道 0 切換兩次，切換前後的流水號各自連續，通道 1 不中斷。
+Vivado 波形視窗的截圖：[兩個通道各自切換](../../vivado_sim/fig/sel_1_two_switches.png)、[切換瞬間放大](../../vivado_sim/fig/sel_2_at_the_switch.png)。切換前後的流水號各自連續（說明在 [Vivado 模擬紀錄](../../vivado_sim/README.md)第 5 節）。
 
 ```bash
 bash tb/run_sim.sh                                 # 五組同時跑，約 25 秒

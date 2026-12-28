@@ -4,9 +4,11 @@ Unified Dual-Mode 4-Tap Readout IP matching `qickv2.drivers.qick2_drivers.QrxMux
 
 ## Verification Screenshots (Dual-Clock `100 MHz` AXI-Lite / `307.20 MHz` ADC + FFT SFDR)
 
-- **Head-to-Head SFDR Proof (`54.34 dBc → 91.66 dBc`, `+37.32 dB`):** [sfdr_before_after.png](../sfdr_before_after.png) ([SVG](../sfdr_before_after.svg))
-- **Mux TX (1/2/8-tone + HW Sweep) & Live TX→RX Loopback:** [mux_tx_rx_verify.png](../mux_tx_rx_verify.png) ([SVG](../mux_tx_rx_verify.svg))
-- **Dual-Clock Fixed Pipeline Capture:** [waveform_rx_pipeline_fixed.png](./waveform_rx_pipeline_fixed.png) *(note: top trace window stops at `cyc <= 460` before trigger shot arrives; see `mux_tx_rx_verify.png` Panel 4 for full active loopback pulses).*
+All pictures are captures of the Vivado waveform window; the numbers and the explanation are in the [Vivado simulation record](../../vivado_sim/README.md), section 6.
+
+- **DDC before and after (`54.2 dBc → 91.9 dBc`):** [early_1_ddc_old_and_new.png](../../vivado_sim/fig/early_1_ddc_old_and_new.png)
+- **Mux TX (1/2/8 tones, hardware sweep) and TX→RX loopback:** [early_2_mux_tones.png](../../vivado_sim/fig/early_2_mux_tones.png), [early_3_loopback.png](../../vivado_sim/fig/early_3_loopback.png)
+- **Sweep step, output modes and states, DDC spectrum:** [rx_1_one_step_per_write.png](../../vivado_sim/fig/rx_1_one_step_per_write.png), [rx_2_modes_and_states.png](../../vivado_sim/fig/rx_2_modes_and_states.png), [rx_3_spectrum.png](../../vivado_sim/fig/rx_3_spectrum.png)
 
 ## Known Review Notes (Before Full-Chip Reuse)
 - In `qick2_rx_pipeline`, `s_axis_tvalid` is currently ignored, `trig_i` relies on XDC `set_false_path` rather than a 2-FF synchronizer, and the integration window is capped at `63` clocks.

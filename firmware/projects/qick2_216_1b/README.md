@@ -1,6 +1,6 @@
 # qick2_216_1b：主線韌體（Phase 1b，計畫 v3.4）
 
-以 [`qick2_216_1a`](../qick2_216_1a/README.md) 為底，規格見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md)。和 1a 的差別：
+以 [`qick2_216_1a`](../qick2_216_1a/README.md) 為底，規格見 [`DESIGN_PLAN.md`](../../../docs/DESIGN_PLAN.md)。和 1a 的差別：
 
 | 項目 | 1a | 1b（v3.4） |
 | :--- | :--- | :--- |
@@ -34,7 +34,7 @@ python python/tests/test_resonator_sweep.py <d_1.hwh>  # 軟體掃頻找 resonat
 sim_pfb/run.sh <d_1.hwh>                               # 跨 zone 的 8 tone 送進 PFB RTL，約 5 分鐘
 ```
 
-波形截圖與全部 RTL 模擬結果在 [Vivado 模擬紀錄](../../sim_record/README.md)。
+波形截圖與全部 RTL 模擬結果在 [Vivado 模擬紀錄](../../vivado_sim/README.md)。
 
 ## 繞線結果（2026-12-28，Vivado 2023.1）
 
@@ -74,11 +74,11 @@ sim_pfb/run.sh <d_1.hwh>                               # 跨 zone 的 8 tone 送
 - `.hwh` 的時脈檢查 25 項全部通過，`f_time` 是 `245.76 MHz`。
 - **離線測試全部通過**，Step 1、Step 2 與發布的 `.hwh` 各跑一次。`test_channels_1b.py` 也抓到 5 個故意放入的錯誤（記憶體長度、權重長度、`dyn_readout` 的 multiplexer 接反）。
 - **Tile 0 又有拍差**：`599.04 / 245.76` 不是整數，XY 0–3 的起始時間相對 flux 與 XY 5–7 最多變動 `1.565 ns`（計算值），每 `65.1 ns` 重複。需要精準對齊時，把起始時間排在 `65.1 ns` 的整數倍，或改用 XY 5–7。
-- **mux 驅動**：`test_mux_1b.py` 用真正的 `.hwh` 測 1–8 tone，輸出和理想值最多差 1.5 LSB（滿刻度 32,767）。驅動產生的暫存器寫入與命令，重播到 `sg_translator`＋mux RTL，42,480 個輸出樣本和模型逐位元一致（[腳本](../../sim_record/run.sh)）。
+- **mux 驅動**：`test_mux_1b.py` 用真正的 `.hwh` 測 1–8 tone，輸出和理想值最多差 1.5 LSB（滿刻度 32,767）。驅動產生的暫存器寫入與命令，重播到 `sg_translator`＋mux RTL，42,480 個輸出樣本和模型逐位元一致（[腳本](../../vivado_sim/run.sh)）。
 
 ## 和官方韌體比較
 
-基準是官方 `rfbv2_standard`，完整對照見 [`DESIGN_PLAN.md`](../../../DESIGN_PLAN.md) 1.1 節。
+基準是官方 `rfbv2_standard`，完整對照見 [`DESIGN_PLAN.md`](../../../docs/DESIGN_PLAN.md) 1.1 節。
 
 - **mux 輸出端每一項都不低於官方**，ADC 取樣率、降取樣與 PFB 設定和官方相同。
 - **readout 波形記憶體、`dyn_readout` 長度、Tile 0 取樣率都已和官方相同**；`dyn_readout` 依需求是 2 路（官方 3 路）。

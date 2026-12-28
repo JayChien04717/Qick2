@@ -11,17 +11,17 @@ New-Item -ItemType Directory -Force -Path $SimDir | Out-Null
 Set-Location $SimDir
 
 Write-Host "=== 1. Compiling SystemVerilog (xvlog) ===" -ForegroundColor Cyan
-& "$VivadoBin\xvlog.bat" --sv ..\qtx_cmd_pkg.sv ..\qtx_gapless_core.sv ..\tb_qtx_gapless_core.sv
+& "$VivadoBin\xvlog.bat" --sv ..\gapless_cmd_pkg.sv ..\axis_gapless_signal_gen_v1.sv ..\tb_axis_gapless_signal_gen_v1.sv
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "=== 2. Elaborating design (xelab) ===" -ForegroundColor Cyan
-& "$VivadoBin\xelab.bat" tb_qtx_gapless_core -debug typical -s sim_m1a
+& "$VivadoBin\xelab.bat" tb_axis_gapless_signal_gen_v1 -debug typical -s sim_gapless
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Write-Host "=== 3. Running simulation (xsim) ===" -ForegroundColor Cyan
 if ($Gui) {
-    & "$VivadoBin\xsim.bat" sim_m1a -gui
+    & "$VivadoBin\xsim.bat" sim_gapless -gui
 } else {
-    & "$VivadoBin\xsim.bat" sim_m1a -runall
+    & "$VivadoBin\xsim.bat" sim_gapless -runall
 }
 exit $LASTEXITCODE

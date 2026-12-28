@@ -1,6 +1,6 @@
 # Full verification for fixed QICK2:QICK2:qick2_rx_pipeline:1.0:
 #  1. Dual-clock Vivado 2023.1 xsim testbench (fixes #1-#3 + 2048-pt DDC SFDR capture)
-#  2. Python FFT SFDR measurement + crisp dark-mode SVG screenshot
+#  2. (the waveform pictures and the SFDR come from ../../vivado_sim/run.sh rx early)
 #  3. Clean Vivado 2023.1 IP re-packaging (Verilog-2001 top wrapper)
 #  4. Re-verify m1m2_zcu216_core xsim + 307.20 MHz ZCU216 synthesis
 $VivadoBin = "C:\Xilinx\Vivado\2023.1\bin"
@@ -15,7 +15,7 @@ Copy-Item -Force "$CoreDir\qrx_dyn_ddc.sv"      "$IpRoot\src\qrx_dyn_ddc.sv"
 Copy-Item -Force "$CoreDir\qrx_mux_pipeline.sv" "$IpRoot\src\qrx_mux_pipeline.sv"
 
 Set-Location $SimDir
-Write-Host "=== [1/4] Vivado 2023.1 xsim: Fixed qick2_rx_pipeline Dual-Clock TB ===" -ForegroundColor Cyan
+Write-Host "=== [1/3] Vivado 2023.1 xsim: Fixed qick2_rx_pipeline Dual-Clock TB ===" -ForegroundColor Cyan
 & "$VivadoBin\xvlog.bat" --sv "$IpRoot\src\qrx_dyn_ddc.sv" "$IpRoot\src\qrx_mux_pipeline.sv" "$IpRoot\src\qick2_rx_pipeline.sv" "$IpRoot\tb_qick2_rx_pipeline.sv"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
@@ -25,16 +25,12 @@ if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 & "$VivadoBin\xsim.bat" sim_rx_fixed -runall
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "=== [2/4] Measuring DDC SFDR & Generating SVG Waveform Screenshot ===" -ForegroundColor Cyan
-& "C:\Xilinx\Vivado\2023.1\tps\win64\python-3.8.3\python.exe" "$IpRoot\plot_rx_pipeline.py"
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-Write-Host "=== [3/4] Re-packaging QICK2:QICK2:qick2_rx_pipeline:1.0 ===" -ForegroundColor Cyan
+Write-Host "=== [2/3] Re-packaging QICK2:QICK2:qick2_rx_pipeline:1.0 ===" -ForegroundColor Cyan
 Set-Location $IpRoot
 & "$VivadoBin\vivado.bat" -mode batch -nojournal -nolog -source "$IpRoot\package_ip.tcl"
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "=== [4/4] Re-verifying 5-IP Core (m1m2_zcu216_core) xsim ===" -ForegroundColor Cyan
+Write-Host "=== [3/3] Re-verifying 5-IP Core (m1m2_zcu216_core) xsim ===" -ForegroundColor Cyan
 $CoreSim = Join-Path $CoreDir "sim_work"
 New-Item -ItemType Directory -Force -Path $CoreSim | Out-Null
 Set-Location $CoreSim
