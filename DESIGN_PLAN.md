@@ -334,7 +334,7 @@ Look-ahead 架構另以逐位元整數模型驗證：同一條線路、`8 µs` D
 | Tile 0 `9.58464 GSPS`（`599.04 MHz`，`N=11`） | 放入 `1b` 重跑合成與繞線 | 通過，但沒有餘裕：繞線後 `RFDAC0_CLK` `+0.002 ns` |
 | 1b 全晶片（v3.4 主線） | 合成關卡與繞線（含 6.3 節與 Tile 0 升級） | 通過：`WNS +0.002`、`WHS +0.010 ns`、繞線錯誤 0，已產生 `.bit`（未上板） |
 | 1c 全晶片（已封存） | 雙 ADC 紀錄保留於 `qick2_216_1c/`（不列入主線） | 封存 |
-| 報告用的 Vivado 波形視窗截圖 | 腳本在 `firmware/sim_record/`，還沒執行過 | 暫停 |
+| 報告用的 Vivado 模擬紀錄 | mux、flux、readout 的波形視窗截圖與檢查結果，用最終的 `1b` 設計重跑：[`firmware/sim_record`](./firmware/sim_record/README.md) | 完成 |
 
 **離線無法確認、只能上板量的項目**：類比頻寬、SNR 與鏡像，XY 與 flux 的相對延遲，RFDC 內插濾波器的實際通帶，以及真正的 PYNQ、RFDC、DMA 行為。
 
@@ -405,7 +405,7 @@ Phase 1a 的 `.hwh` 與上游 `qick` 相容，但**軟體採用獨立套件 `pyt
 | 類別 | 內容 |
 | :--- | :--- |
 | **實測**（Vivado 報告、HWH、原始碼） | 6.1 節全部數字；9.1 節 P1 繞線結果與 `122.880 MHz` 時脈錯誤；1a 全晶片繞線結果（含 flux IP 在全晶片中的時序）；5.4 節回授迴路、0a flux IP 與 1b mux IP 的單獨繞線（含 `qick2_sg_mux8` over-constraint 條件）；RFDC IP 接受的 flux、ADC（`Decimation_Mode = 2`）、Tile 0 設定（0b）；v24 的 tile 時脈接法與 `Multi_Tile_Sync`；`qick_processor` `IN_PORT_QTY ≤ 16`、`axis_switch` ≤ 16；`clk_core` 的 MMCM 設定；官方 `rfbv2_standard` 的 Block Design 設定與繞線時序報告；1b（v3.4）全晶片繞線結果；已封存 1c 的全晶片合成結果；上游 `tProc v2` Active Reset (`read_and_jump`) 與 `axis_sg_mux8_v1` 架構；取樣率只能調降；mux 與 PFB 頻率由 AXI 暫存器設定；第 8、9 節的 RTL 問題 |
-| **計算／模擬** | 頻段與鏡像、單一 ADC 的 5 組取樣率滾降帶、mix-mode 響應、tone 縮放損失、flux 誤差（逐位元模型）、起始時間拍差（跨時脈 IP 模擬）、tProc 在 `245.76／215.04 MHz` 的命令傳送與 `TIME` 指令（RTL 模擬）、`qickv2` 載入 1a 的 `.hwh` 並列出 16 個產生器（假的 PYNQ 環境）、`qickv2` 產生的 flux 命令與暫存器寫入（重播到 `sg_translator`＋flux RTL，5.4 萬個輸出樣本與模型逐位元一致；mux 同樣方式 4.2 萬個樣本一致）、軟體掃頻與 active reset 的編譯、mux 數位 SFDR、6.2／6.3 節資源估算（其中 `0.1 dB` 積分權重損耗尚未附計算前提，待核對） |
+| **計算／模擬** | 頻段與鏡像、單一 ADC 的 5 組取樣率滾降帶、mix-mode 響應、tone 縮放損失、flux 誤差（逐位元模型）、起始時間拍差（跨時脈 IP 模擬）、tProc 在 `245.76／215.04 MHz` 的命令傳送與 `TIME` 指令（RTL 模擬）、`qickv2` 載入 1a 的 `.hwh` 並列出 16 個產生器（假的 PYNQ 環境）、`qickv2` 用 1b 的 `.hwh` 產生的 flux 命令與暫存器寫入（重播到 `sg_translator`＋flux RTL，6.6 萬個輸出樣本與模型逐位元一致；mux 同樣方式 4.2 萬個樣本一致；[腳本](./firmware/sim_record/run.sh)）、軟體掃頻與 active reset 的編譯、mux 數位 SFDR、6.2／6.3 節資源估算（其中 `0.1 dB` 積分權重損耗尚未附計算前提，待核對） |
 | **待驗證** | ADC 在 `6–7.5 GHz` 的表現（0c）；bypass 模式的可用頻段比例（取 `0–0.45` 與 `0.55–0.95 Fs`，PG269 原文未能逐字核對）；1b（v3.4）的 `.bit` 上板載入與輸出；1a 的 `.bit` 上板載入與輸出；RFDC 2× 內插濾波器的實際通帶；XY 與 flux 起始時間差的上板量測（1a）；軟體掃頻時各點之間的相位連續性；Tile 0 在 `599.04 MHz` 收斂（1b v3.4） |
 
 ---

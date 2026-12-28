@@ -38,7 +38,8 @@
 - [已驗證 IP：`qick2_flux_predist`（8-lane 4 極點高解析預失真，`WNS = +1.417 ns`）](./firmware/ip/qick2_flux_predist/README.md)
 - [已驗證 IP：`qick2_sg_mux8`（精簡 8-tone Mux，`4.5 BRAM / 97.3 dBc`）](./firmware/ip/qick2_sg_mux8/README.md)
 - 全晶片專案：[Phase 1a（8 路 flux，已繞線）](./firmware/projects/qick2_216_1a/README.md)｜**[Phase 1b（主線 v3.4，已繞線）](./firmware/projects/qick2_216_1b/README.md)**｜*已封存*：[Phase 1c（雙 ADC 紀錄）](./firmware/projects/qick2_216_1c/README.md)・[`qick2_ro_select`](./firmware/ip/qick2_ro_select/README.md)
-- **Vivado 2023.1 模擬截圖**：[SFDR 升級前後實測對照 (`+37.32 dB`)](./firmware/ip/sfdr_before_after.png)｜[Mux 1/2/8-tone + TX→RX Loopback](./firmware/ip/mux_tx_rx_verify.png)
+- **[Vivado 模擬紀錄（1b 主線，波形視窗截圖）](./firmware/sim_record/README.md)**：mux、flux 預失真、8-tone readout，以及 Python 驅動到 RTL 的比對結果
+- 早期 IP 的模擬結果圖（用 xsim 輸出的數據繪製，不是 Vivado 截圖；這些 IP 沒有用在 1b）：[SFDR 升級前後對照 (`+37.32 dB`)](./firmware/ip/sfdr_before_after.png)｜[Mux 1/2/8-tone + TX→RX Loopback](./firmware/ip/mux_tx_rx_verify.png)
 
 ---
 
