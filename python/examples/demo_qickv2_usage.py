@@ -1,182 +1,316 @@
-"""
-QICK 2.0 Python Usage Demo (Standalone `qickv2` — Zero `import qick`!)
+"""How to use the firmware qick2_216_1b with qickv2. No `import qick` is needed.
 
-Shows BOTH:
-  1. Standard QICK-style `class MyExp(QickV2Program)` with `_initialize` / `_body`
-     (including `final_wait`, `reps_innermost`, QICK 2.0 4-Tap Readout, Flux IIR, 1/2/8-tone Mux)
-  2. Wideband 0.10 - 7.50 GHz sweep planner (Option B: 16 DACs @ 245.76 MHz, ADC @ 307.20 MHz)
+Without a board, on any PC: compiles all programs for the real design and loads them into a stand-in for the board
+    python demo_qickv2_usage.py
 
-Runs directly on ANY PC without a ZCU216 board by passing `--dry-run` (default)!
-On a real ZCU216 board, pass `--bit qick2_216_p1.bit` to execute on hardware.
+On the ZCU216: runs one step, or several. The first time, use them in this order
+    python demo_qickv2_usage.py --bit qick2_216_1b.bit info
+    python demo_qickv2_usage.py --bit qick2_216_1b.bit loopback       cable from DAC port 4 through an attenuator to ADC port 6
+    python demo_qickv2_usage.py --bit qick2_216_1b.bit dynamic        cable from DAC port 0 through an attenuator to ADC port 4
+    python demo_qickv2_usage.py --bit qick2_216_1b.bit resonators
+    python demo_qickv2_usage.py --bit qick2_216_1b.bit rabi flux --qubits 0,1,2 --save result.npz
+
+Every --bit run downloads the bitstream, which sets all flux outputs to zero.
+All numbers in QUBITS and CONFIG are placeholders: replace them with those of your chip.
 """
 import argparse
 import os
 import sys
+
 import numpy as np
 
-sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, ".."))
 
-from qickv2 import QickV2Program, plan_wideband_sweep
+MUX = 4                         # generator of the readout tones. XY: generators 0-3 and 5-7, flux: 8-15
+DYN = 0                         # dynamic readout on ADC port 4 (the second one is readout 9, ADC port 5)
+STEPS = ["info", "loopback", "dynamic", "resonators", "rabi", "flux"]
 
+# One line for each qubit, up to 7: there are 7 XY generators. Readout 8 is free. Frequencies in MHz, gains from 0 to 1.
+# ro: readout channel (1-8). threshold: for active reset, in the units of prog.get_raw(); None switches the reset off.
+# line: measured step response of the flux line, [(A, tau in us), ...] from flux_predist.fit_step_response(); [] is no correction.
+QUBITS = [
+    dict(ro=1, f_ro=6290.0, xy=0, f_xy=3600.0, pi_gain=0.5, flux=8, line=[], bias=0.0, threshold=None),
+    dict(ro=2, f_ro=6420.0, xy=1, f_xy=3700.0, pi_gain=0.5, flux=9, line=[], bias=0.0, threshold=None),
+    dict(ro=3, f_ro=6550.0, xy=2, f_xy=3800.0, pi_gain=0.5, flux=10, line=[], bias=0.0, threshold=None),
+    dict(ro=4, f_ro=6680.0, xy=3, f_xy=3900.0, pi_gain=0.5, flux=11, line=[], bias=0.0, threshold=None),
+    dict(ro=5, f_ro=6810.0, xy=5, f_xy=4700.0, pi_gain=0.5, flux=12, line=[], bias=0.0, threshold=None),
+    dict(ro=6, f_ro=6940.0, xy=6, f_xy=4800.0, pi_gain=0.5, flux=13, line=[], bias=0.0, threshold=None),
+    dict(ro=7, f_ro=7070.0, xy=7, f_xy=4900.0, pi_gain=0.5, flux=14, line=[], bias=0.0, threshold=None),
+]
 
-class Qick2ReadoutAndFluxDemo(QickV2Program):
-    """
-    Identical `class / _initialize / _body` workflow as original QICK AveragerProgramV2!
-    Add QICK 2.0 hardware hooks cleanly inside `_initialize`.
-    """
-
-    def _initialize(self, cfg):
-        # 1. Standard QICK declarations (unchanged!)
-        self.declare_gen(ch=cfg["xy_ch"], nqz=2)
-        self.declare_gen(ch=cfg["ro_mux_ch"], nqz=2)
-        self.declare_readout(ch=cfg["ro_ch"], length=cfg["ro_len"])
-
-        # 2. [NEW QICK 2.0] Choose 1, 2, or 8 simultaneous readout tones (no .bit re-flash!)
-        self.config_mux_sweep(
-            ch=cfg["ro_mux_ch"],
-            f0_words=cfg["mux_f0_words"],
-            dfreq_words=cfg["mux_df_words"],
-            gains=cfg["mux_gains"],
-            mask=cfg["mux_mask"],          # e.g. 0b0000_0001 (1 tone), 0b0000_0011 (2), 0b1111_1111 (8)
-            auto_scale=True,               # Auto 1/N scaling prevents clipping in 8-tone mode
-        )
-
-        # 3. [NEW QICK 2.0] Real-time hardware Flux IIR pre-distortion + DC bias
-        self.set_flux_iir(
-            ch=cfg["flux_ch"],
-            tau_cycles=cfg["flux_tau_cycles"],
-            amp=cfg["flux_iir_amp"],
-            dc_offset=cfg["flux_dc_lsb"],
-            enable=True,
-        )
-
-        # 4. [NEW QICK 2.0] Single-bitstream 4-Tap Readout progression:
-        #    mode = "raw"     -> Tap A only (TOF alignment)
-        #    mode = "boxcar"  -> Tap A + Tap B (weights auto-set to 1+0j)
-        #    mode = "matched" -> Tap A + Tap B (custom complex Matched Filter weights)
-        #    mode = "state"   -> Tap A + Tap B + Tap C (|0>, |1>, |2> Leakage + 4b Soft LLR)
-        self.set_readout_mode(
-            ch=cfg["ro_ch"],
-            mode=cfg["ro_mode"],
-            delay=cfg["win_delay"],
-            length=cfg["win_len"],
-            weights=cfg.get("matched_weights"),
-            th_01=cfg.get("th_01"),
-            th_12=cfg.get("th_12"),
-            fb_en=cfg.get("fb_en", False),
-        )
-
-        self.add_gauss(ch=cfg["xy_ch"], name="pi_pulse", sigma=cfg["sigma"], length=cfg["pulse_len"])
-        self.add_loop("shots", cfg["reps"])
-
-    def _body(self, cfg):
-        # Standard QICK _body!
-        self.pulse(ch=cfg["xy_ch"], name="pi_pulse", t=0)
-        self.trigger(ros=[cfg["ro_ch"]], t=0)
+CONFIG = dict(
+    ro_level=0.5,               # gains of all readout tones together. The mux does not scale: more than 1 is refused
+    ro_edge=0.0325,             # rising and falling edge of the readout pulses, us
+    ro_length=1.0,              # integration time, us
+    adc_delay=0.5,              # from the readout pulse to the start of the integration, us: measure it with `loopback`
+    sweep=(6280.0, 7240.0, 0.5),        # resonator search: from, to, step in MHz
+    relax=200.0,                # time between shots, us
+    reps=1000,
+    points=51,                  # points of the rabi and flux sweeps
+    flux_range=0.2,             # the flux sweep goes from minus this gain to plus this gain
+    dyn_freq=900.0,             # tone for the test of the dynamic readout, MHz
+)
 
 
-class _MockRegIP:
-    """Tiny offline mock so you can inspect every AXI-Lite register write on a laptop."""
-
-    def __init__(self, name):
-        self.name = name
-        self.log = []
-
-    def set_mode(self, **kw):
-        self.log.append(("set_mode", kw))
-
-    def load_matched_weights(self, w):
-        self.log.append(("load_matched_weights", f"len={len(w)}, peak={np.max(np.abs(w)):.2f}"))
-
-    def set_3state_thresholds(self, th01, th12):
-        self.log.append(("set_3state_thresholds", (th01, th12)))
-
-    def set_iir(self, tau, amp, dc, en):
-        self.log.append(("set_iir", f"tau={tau}, amp={amp}, dc={dc}, en={en}"))
-
-    def config_tones(self, f0, df, gains, mask=None, auto_scale=False):
-        self.log.append(("config_tones", f"n={len(f0)}, mask=0b{mask:08b}, auto_scale={auto_scale}"))
+def import_qickv2(offline):
+    """The stand-in for the board has to be in place before the drivers are imported."""
+    global AveragerProgramV2, QickSweep1D, QickSoc, SweepStep, sweep_resonators
+    if offline:
+        sys.path.insert(0, os.path.join(HERE, "..", "tests"))
+        import fake_pynq
+        fake_pynq.install()
+    from qickv2.asm_v2 import AveragerProgramV2, QickSweep1D
+    from qickv2.qick import QickSoc
+    from qickv2.resonator_sweep import SweepStep, sweep_resonators
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--bit", default=None, help="Real ZCU216 bitfile path (omit for offline dry-run)")
-    args = parser.parse_args()
+def nyquist_zone(soc, ch, f):
+    """Nyquist zone of a DAC for this frequency, and the frequency of the image that also leaves the DAC."""
+    fs = soc["gens"][ch]["fs"]
+    return (1 if f < fs / 2 else 2), fs - f
 
-    # Build a realistic Option B config (8 Flux, 7 XY, 1x 1/2/8-tone Mux @ 245.76 MHz; ADC @ 307.20 MHz)
-    matched_w = np.exp(-0.5 * ((np.arange(16) - 7.5) / 3.5) ** 2).astype(np.complex64)
-    cfg = {
-        "xy_ch": 0,
-        "flux_ch": 0,
-        "ro_mux_ch": 0,
-        "ro_ch": 0,
-        "ro_len": 16,
-        "sigma": 0.02,
-        "pulse_len": 0.1,
-        "reps": 1000,
-        # Mux tones: choose 1 (0x01), 2 (0x03), or all 8 (0xFF) at runtime!
-        "mux_f0_words": [0x0800_0000 + k * 0x0500_0000 for k in range(8)],
-        "mux_df_words": [0x0040_0000] * 8,
-        "mux_gains": [28000] * 8,
-        "mux_mask": 0b0000_0011,  # 2-tone demo (switch to 0x01 or 0xFF anytime!)
-        # Flux IIR
-        "flux_tau_cycles": 8.0,
-        "flux_iir_amp": 0.40,
-        "flux_dc_lsb": 500,
-        # 4-Tap RX
-        "ro_mode": "state",
-        "win_delay": 6,
-        "win_len": 16,
-        "matched_weights": matched_w,
-        "th_01": 100000,
-        "th_12": 280000,
-        "fb_en": True,
-    }
 
-    print("=== 1. Wideband 0.10 - 7.50 GHz Relay Sweep Plan (Option B: 7.86432 GSPS) ===")
-    for i, seg in enumerate(plan_wideband_sweep(0.10, 7.50, duc_bw_ghz=1.6)):
-        print(f"  [{i}] {seg.f_start_ghz:.2f} -> {seg.f_stop_ghz:.2f} GHz | fs={seg.dac_fs_gsps} GSPS | Zone {seg.nyquist_zone} | NCO={seg.nco_center_ghz:.3f} GHz")
+def check_readout(soc, qubits):
+    """The ADC folds the readout band. Tones must keep away from the zone edges and from each other after folding."""
+    ro = soc["readouts"][qubits[0]["ro"]]
+    half = ro["fs"] / 2
+    for q in qubits:
+        if not 0.095 < q["f_ro"] / half % 1 < 0.905:
+            raise SystemExit("readout tone %.1f MHz is too close to a multiple of %.2f MHz. Try another ADC rate with --adc-rate: "
+                             "2457.6, 2396.16, 2334.72, 2211.84 or 2150.4" % (q["f_ro"], half))
+    seen = sorted((abs((q["f_ro"] + half) % (2 * half) - half), q["f_ro"]) for q in qubits)
+    for (a, fa), (b, fb) in zip(seen, seen[1:]):
+        if b - a < 40:
+            raise SystemExit("readout tones %.1f and %.1f MHz are only %.1f MHz apart after sampling, 40 MHz are needed" % (fa, fb, b - a))
 
-    if args.bit is None:
-        print("\n=== 2. Offline Dry-Run: QickV2Program Hardware Hook Calls ===")
-        # Bypass AveragerProgramV2.compile() when no real soccfg is attached
-        prog = object.__new__(Qick2ReadoutAndFluxDemo)
-        prog._qick2_rx_cfg, prog._qick2_flux_cfg, prog._qick2_mux_cfg = {}, {}, {}
-        prog.set_readout_mode(
-            ch=cfg["ro_ch"], mode=cfg["ro_mode"], delay=cfg["win_delay"], length=cfg["win_len"],
-            weights=cfg["matched_weights"], th_01=cfg["th_01"], th_12=cfg["th_12"], fb_en=cfg["fb_en"],
-        )
-        prog.set_flux_iir(ch=cfg["flux_ch"], tau_cycles=cfg["flux_tau_cycles"], amp=cfg["flux_iir_amp"], dc_offset=cfg["flux_dc_lsb"])
-        prog.config_mux_sweep(ch=cfg["ro_mux_ch"], f0_words=cfg["mux_f0_words"], dfreq_words=cfg["mux_df_words"], gains=cfg["mux_gains"], mask=cfg["mux_mask"], auto_scale=True)
 
-        class _MockSoc:
-            qrx_0 = _MockRegIP("qrx_0")
-            qflux_0 = _MockRegIP("qflux_0")
-            qmux_0 = _MockRegIP("qmux_0")
+# ---------------------------------------------------------------- programs
 
-        soc = _MockSoc()
-        prog.apply_qick2_hw(soc)
-        for drv in (soc.qrx_0, soc.qflux_0, soc.qmux_0):
-            print(f"  {drv.name}:")
-            for entry in drv.log:
-                print(f"    -> {entry[0]}({entry[1]})")
-        print("\nTip: On ZCU216 hardware, run: python demo_qickv2_usage.py --bit qick2_216_p1.bit")
-    else:
-        from qickv2 import QickSoc
+def make_programs():
+    """The programs are written like any AveragerProgramV2 of QICK."""
 
-        soc = QickSoc(args.bit)
-        prog = Qick2ReadoutAndFluxDemo(
-            soc,
-            reps=cfg["reps"],
-            final_delay=10.0,
-            final_wait=0.0,
-            reps_innermost=False,  # Forwarded cleanly to AveragerProgramV2!
-            cfg=cfg,
-        )
-        iq_list = prog.acquire(soc, soft_avgs=1)
-        print("Acquired shape:", [np.shape(x) for x in iq_list])
-        if hasattr(soc, "qrx_0"):
-            print("Last atomic snapshot (I, Q, state, soft_llr):", soc.qrx_0.read_last_result())
+    class Base(AveragerProgramV2):
+        def declare_measurement(self, cfg):
+            """1 to 8 readout tones, one readout channel for each of them."""
+            qs = cfg["qubits"]
+            self.declare_gen(ch=MUX, nqz=2, mux_freqs=[q["f_ro"] for q in qs], mux_gains=[cfg["ro_level"] / len(qs)] * len(qs), ro_ch=qs[0]["ro"])
+            for q in qs:
+                self.declare_readout(ch=q["ro"], length=cfg["ro_length"], freq=q["f_ro"], phase=0, gen_ch=MUX)
+            # mask: which of the declared tones this pulse plays. Several pulses with different masks are allowed.
+            self.add_pulse(ch=MUX, name="readout", style="const", length=cfg["adc_delay"] + cfg["ro_length"], mask=list(range(len(qs))))
+
+        def declare_drive(self, cfg):
+            for q in cfg["qubits"]:
+                self.declare_gen(ch=q["xy"], nqz=nyquist_zone(self.soccfg, q["xy"], q["f_xy"])[0])
+                self.add_gauss(ch=q["xy"], name="gauss", sigma=0.01, length=0.04, even_length=True)
+                self.add_pulse(ch=q["xy"], name="pi%d" % q["xy"], style="arb", envelope="gauss", freq=q["f_xy"], phase=0, gain=q["pi_gain"])
+
+        def measure(self, cfg):
+            self.pulse(ch=MUX, name="readout", t=0)
+            self.trigger(ros=[q["ro"] for q in cfg["qubits"]], t=cfg["adc_delay"])
+
+        def active_reset(self, cfg):
+            """Measure, then play a pi pulse only on the qubits found above their threshold."""
+            qs = [q for q in cfg["qubits"] if q["threshold"] is not None]
+            if not qs:
+                return
+            self.measure(cfg)
+            self.wait_auto(0.2)                 # the result must have arrived before it is read
+            self.delay_auto(0.4 + 0.1 * len(qs))        # the tProc decides one qubit after the other: about 0.1 us for each
+            for q in qs:
+                self.read_and_jump(ro_ch=q["ro"], component="I", threshold=q["threshold"], test="<", label="ground%d" % q["ro"])
+                self.pulse(ch=q["xy"], name="pi%d" % q["xy"], t=0)
+                self.label("ground%d" % q["ro"])
+            self.delay_auto(0.1)
+
+    class Loopback(Base):
+        """Readout pulse, recorded from the moment it is sent: shows when it arrives."""
+        def _initialize(self, cfg):
+            self.declare_measurement(dict(cfg, ro_length=cfg["ro_length"] + 2 * cfg["adc_delay"]))
+            self.add_pulse(ch=MUX, name="short", style="const", length=cfg["ro_length"], mask=list(range(len(cfg["qubits"]))))
+
+        def _body(self, cfg):
+            self.pulse(ch=MUX, name="short", t=0)
+            self.trigger(ros=[q["ro"] for q in cfg["qubits"]], t=0)
+
+    class Dynamic(Base):
+        """A dynamic readout gets its frequency from the tProc, in a configuration that is sent like a pulse."""
+        def _initialize(self, cfg):
+            xy, f = cfg["qubits"][0]["xy"], cfg["dyn_freq"]
+            self.declare_gen(ch=xy, nqz=1)
+            self.declare_readout(ch=DYN, length=2.0)
+            self.add_readoutconfig(ch=DYN, name="tune", freq=f, phase=0, gen_ch=xy)
+            self.add_pulse(ch=xy, name="tone", style="const", length=1.0, freq=f, phase=0, gain=0.5, ro_ch=DYN)
+            self.send_readoutconfig(ch=DYN, name="tune", t=0)
+
+        def _body(self, cfg):
+            self.pulse(ch=cfg["qubits"][0]["xy"], name="tone", t=0)
+            self.trigger(ros=[DYN], t=0)
+
+    class Rabi(Base):
+        """All selected qubits at once: XY pulse with swept gain, then the readout."""
+        def _initialize(self, cfg):
+            self.declare_measurement(cfg)
+            self.add_loop("amp", cfg["points"])         # swept by the tProc, not by Python
+            self.declare_drive(cfg)
+            for q in cfg["qubits"]:
+                self.add_pulse(ch=q["xy"], name="drive%d" % q["xy"], style="arb", envelope="gauss", freq=q["f_xy"], phase=0, gain=QickSweep1D("amp", 0, 1))
+
+        def _body(self, cfg):
+            self.active_reset(cfg)
+            for q in cfg["qubits"]:
+                self.pulse(ch=q["xy"], name="drive%d" % q["xy"], t=0)
+            self.delay_auto(0.02)
+            self.measure(cfg)
+
+    class Flux(Base):
+        """A pi pulse during a flux pulse with swept height: it stops working when the flux moves the qubit away."""
+        def _initialize(self, cfg):
+            self.declare_measurement(cfg)
+            self.add_loop("amp", cfg["points"])
+            self.declare_drive(cfg)
+            for q in cfg["qubits"]:
+                self.declare_gen(ch=q["flux"], nqz=1)   # the only zone with a DC output. Flux pulses have no freq and no phase
+                self.add_cosine(ch=q["flux"], name="ramp", length=0.0325521, even_length=True)
+                self.add_pulse(ch=q["flux"], name="flux%d" % q["flux"], style="flat_top", envelope="ramp", length=0.3,
+                               gain=QickSweep1D("amp", -cfg["flux_range"], cfg["flux_range"]))
+
+        def _body(self, cfg):
+            for q in cfg["qubits"]:
+                self.pulse(ch=q["flux"], name="flux%d" % q["flux"], t=0)
+                self.pulse(ch=q["xy"], name="pi%d" % q["xy"], t=0.15)
+            self.delay_auto(0.1)
+            self.measure(cfg)
+
+    return dict(loopback=Loopback, dynamic=Dynamic, rabi=Rabi, flux=Flux)
+
+
+# ---------------------------------------------------------------- steps
+
+class Demo:
+    def __init__(self, soc, qubits, config, offline):
+        self.soc, self.offline, self.cfg = soc, offline, dict(config, qubits=qubits)
+        self.programs = make_programs()
+        soc.set_mux_edges(MUX, config["ro_edge"])
+        for q in qubits:                                # these settings stay until they are changed
+            limit = soc.set_flux_predistortion(q["flux"], q["line"])["max_gain"]
+            if config["flux_range"] + abs(q["bias"]) > limit:
+                raise SystemExit("flux generator %d would saturate: at most %.3f with this correction" % (q["flux"], limit))
+            soc.set_flux_dc(q["flux"], q["bias"])
+
+    def compile(self, name, reps, relax):
+        prog = self.programs[name](self.soc, reps=reps, final_delay=relax, cfg=self.cfg)
+        t = self.soc["tprocs"][0]
+        print("%-10s compiled: program %d of %d words, waveforms %d of %d" % (
+            name, len(prog.binprog["pmem"]), t["pmem_size"], len(prog.binprog["wmem"]), t["wmem_size"]))
+        if self.offline:
+            prog.load_envelopes(self.soc)
+            prog.config_gens(self.soc)
+            prog.config_readouts(self.soc)
+        return prog
+
+    def info(self):
+        print(self.soc)
+        for q in self.cfg["qubits"]:
+            zone, image = nyquist_zone(self.soc, q["xy"], q["f_xy"])
+            print("XY generator %d: %.1f MHz in Nyquist zone %d, image at %.1f MHz | flux generator %d: %s" % (
+                q["xy"], q["f_xy"], zone, image, q["flux"], self.soc.get_flux_status(q["flux"])))
+        print("readout mux: %s" % self.soc.get_mux_status(MUX))
+
+    def trace(self, name, channels):
+        prog = self.compile(name, reps=1, relax=10.0)
+        if self.offline:
+            return None
+        iq = prog.acquire_decimated(self.soc, rounds=100)
+        out = {}
+        for i, ch in enumerate(channels):
+            t, size = prog.get_time_axis(i), np.hypot(*np.asarray(iq[i]).T)
+            print("readout %d: %.1f at most, arrives after %.3f us" % (ch, size.max(), t[np.argmax(size > size.max() / 2)]))
+            out["time%d" % ch], out["iq%d" % ch] = t, iq[i]
+        return out
+
+    def loopback(self):
+        return self.trace("loopback", [q["ro"] for q in self.cfg["qubits"]])
+
+    def dynamic(self):
+        return self.trace("dynamic", [DYN])
+
+    def resonators(self):
+        lo, hi, step = self.cfg["sweep"]
+        kw, count = {}, []
+        if self.offline:
+            class NoData(SweepStep):
+                def acquire(self, soc, progress=False):
+                    self.config_gens(soc)
+                    self.config_readouts(soc)
+                    count.append(len(self.cfg["freqs"]))
+                    return np.zeros((len(self.cfg["freqs"]), 1, 2))
+            kw["program"] = NoData
+        r = sweep_resonators(self.soc, np.arange(lo, hi, step), gain=self.cfg["ro_level"] / 8, delay=self.cfg["adc_delay"], **kw)
+        if self.offline:
+            print("%-10s compiled: %d frequencies in %d programs, up to %d tones at once" % ("resonators", len(r["freq"]), len(count), max(count)))
+            return None
+        size = np.abs(r["iq"])
+        print("weakest signal at %.2f MHz. Plot abs(iq) against freq to find all resonators" % r["freq"][size.argmin()])
+        return dict(freq=r["freq"], iq=r["iq"])
+
+    def sweep(self, name, pulse):
+        prog = self.compile(name, reps=self.cfg["reps"], relax=self.cfg["relax"])
+        x = prog.get_pulse_param(pulse, "gain", as_array=True)
+        if self.offline:
+            return None
+        iq = prog.acquire(self.soc)
+        out = {"gain": x}
+        for i, q in enumerate(self.cfg["qubits"]):
+            out["iq%d" % q["ro"]] = iq[i][-1]           # the last readout of a shot; active reset adds one before it
+            print("readout %d: I from %.2f to %.2f, Q from %.2f to %.2f" % ((q["ro"],) + tuple(f(v) for v in iq[i][-1].T for f in (np.min, np.max))))
+        return out
+
+    def rabi(self):
+        return self.sweep("rabi", "drive%d" % self.cfg["qubits"][0]["xy"])
+
+    def flux(self):
+        out = self.sweep("flux", "flux%d" % self.cfg["qubits"][0]["flux"])
+        for q in self.cfg["qubits"]:
+            if self.soc.get_flux_status(q["flux"])["saturated"]:
+                print("WARNING: flux generator %d was saturated" % q["flux"])
+        return out
+
+
+def main(argv=None):
+    p = argparse.ArgumentParser(description="Example for the firmware qick2_216_1b", epilog="See the text at the top of this file.")
+    p.add_argument("steps", nargs="*", metavar="step", help="%s (without --bit: all)" % ", ".join(STEPS))
+    p.add_argument("--bit", help="bitstream on the ZCU216, with the .hwh file next to it. Without it nothing is measured")
+    p.add_argument("--hwh", help="design to compile for when there is no board (default: the released qick2_216_1b)")
+    p.add_argument("--qubits", default="0,1,2,3,4,5,6", help="lines of QUBITS to use, for example 0,2")
+    p.add_argument("--adc-rate", type=float, help="ADC sampling rate in MSPS (default 2457.6)")
+    p.add_argument("--save", help="write the data to this .npz file")
+    a = p.parse_args(argv)
+    if set(a.steps) - set(STEPS):
+        p.error("unknown step %s, choose from %s" % (", ".join(sorted(set(a.steps) - set(STEPS))), ", ".join(STEPS)))
+    if a.bit and not a.steps:
+        p.error("choose what to run on the board: %s" % ", ".join(STEPS))
+    offline = a.bit is None
+    design = a.bit or a.hwh or os.path.join(HERE, "..", "..", "firmware", "projects", "qick2_216_1b", "release", "qick2_216_1b.hwh")
+    if not os.path.exists(design):
+        p.error("%s not found" % os.path.normpath(design))
+
+    import_qickv2(offline)
+    soc = QickSoc(design, adc_sample_rates={2: a.adc_rate} if a.adc_rate else None)
+    if soc["gens"][MUX]["type"] != "qick2_sg_mux8" or soc["gens"][8]["type"] != "qick2_flux_predist":
+        p.error("this example is for qick2_216_1b, but %s is another firmware" % design)
+    qubits = [QUBITS[int(i)] for i in a.qubits.split(",")]
+    check_readout(soc, qubits)
+    demo, data = Demo(soc, qubits, CONFIG, offline), {}
+    for step in a.steps or STEPS:
+        for k, v in (getattr(demo, step)() or {}).items():
+            data["%s_%s" % (step, k)] = v
+    if a.save and data:
+        np.savez(a.save, **data)
+        print("saved %s" % a.save)
+    if offline:
+        print("Nothing was measured: use --bit on the ZCU216.")
 
 
 if __name__ == "__main__":

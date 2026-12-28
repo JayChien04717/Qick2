@@ -126,6 +126,24 @@ class Readout(QickV2Program):
         self.trigger(ros=[1, 2, 3], t=0.2)
 ```
 
+**完整範例：** [`demo_qickv2_usage.py`](../../../python/examples/demo_qickv2_usage.py)。檔案開頭的 `QUBITS` 與 `CONFIG` 是佔位數字，要換成自己晶片的值。
+
+```bash
+python python/examples/demo_qickv2_usage.py                                     # 電腦上：編譯全部程式，不需要板子
+python python/examples/demo_qickv2_usage.py --bit qick2_216_1b.bit loopback     # 板子上：執行指定的步驟
+```
+
+| 步驟 | 內容 |
+| :--- | :--- |
+| `info` | 列出通道、XY 的 Nyquist zone 與鏡像位置、flux 與 mux 狀態 |
+| `loopback` | mux 接回 ADC，量出訊號到達時間，用來設定 `adc_delay` |
+| `dynamic` | 用 `dyn_readout` 量 XY 輸出 |
+| `resonators` | 軟體掃頻找 resonator |
+| `rabi` | 選定的 qubit 同時掃 XY gain，再一起讀出；設定 `threshold` 後會先做 active reset |
+| `flux` | 掃 flux pulse 高度，含預失真與 DC 偏壓 |
+
+離線編譯與內容（頻率、時間、active reset 的通道）已核對；`--bit` 的流程用假的量測資料走過，**還沒有在板子上執行過**。
+
 **從舊 mux 換過來要改的地方：**
 
 - **gain**：新 mux 不會自動縮小。一起播放的 tone，gain 絕對值相加不能超過 1，超過時 `add_pulse()` 會報錯，不會默默削波。沒寫 `mux_gains` 時每個 tone 都是 1，所以多 tone 一定要自己設。
