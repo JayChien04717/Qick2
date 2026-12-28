@@ -137,7 +137,7 @@ def make_programs():
             self.wait_auto(0.2)                 # the result must have arrived before it is read
             self.delay_auto(0.4 + 0.1 * len(qs))        # the tProc decides one qubit after the other: about 0.1 us for each
             for q in qs:
-                self.read_and_jump(ro_ch=q["ro"], component="I", threshold=q["threshold"], test="<", label="ground%d" % q["ro"])
+                self.read_and_jump(ro_ch=q["ro"], component="I", threshold=int(round(q["threshold"])), test="<", label="ground%d" % q["ro"])
                 self.pulse(ch=q["xy"], name="pi%d" % q["xy"], t=0)
                 self.label("ground%d" % q["ro"])
             self.delay_auto(0.1)

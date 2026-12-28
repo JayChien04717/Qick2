@@ -126,12 +126,10 @@ class Readout(QickV2Program):
         self.trigger(ros=[1, 2, 3], t=0.2)
 ```
 
-**完整範例：** 兩種用法執行同一套程式，裡面的 qubit 頻率與 gain 都是佔位數字，要換成自己晶片的值。
+**完整範例：** 兩個檔案內容相同、各自獨立，都只需要 `python/qickv2/`。裡面的 qubit 頻率與 gain 都是佔位數字，要換成自己晶片的值。
 
-- **Jupyter：** [`qick2_216_1b_demo.ipynb`](../../../python/examples/qick2_216_1b_demo.ipynb)，每個步驟一格，可以直接改參數和畫圖。把第一格的 `BIT` 改成 `.bit` 的路徑就會量測；`BIT = None` 只編譯。
+- **Jupyter：** [`qick2_216_1b_demo.ipynb`](../../../python/examples/qick2_216_1b_demo.ipynb)，所有程式碼都在裡面，每個實驗一格，可以直接修改和畫圖。把第一格的 `BIT` 改成 `.bit` 的路徑就會量測；`BIT = None` 只編譯。從 `None` 換成真的 `.bit` 時要先重開 kernel。
 - **命令列：** [`demo_qickv2_usage.py`](../../../python/examples/demo_qickv2_usage.py)，設定在檔案開頭的 `QUBITS` 與 `CONFIG`。
-
-兩個檔案要放在同一個資料夾，並保留 `python/` 的資料夾結構。
 
 ```bash
 python python/examples/demo_qickv2_usage.py                                     # 電腦上：編譯全部程式，不需要板子
