@@ -1,4 +1,4 @@
-# Stand-alone place and route of qick2_flux_predist at 245.76 MHz (plan gate: WNS >= +0.2 ns).
+# Stand-alone place and route of axis_flux_predist_v1 at 245.76 MHz (plan gate: WNS >= +0.2 ns).
 # vivado -mode batch -source ooc_route.tcl -tclargs <n_fast> <n_slow> <n>     (reports go to the current folder)
 # <n>: envelope memory of 2^n clocks, 11 in the full design (8.33 us)
 set nf [lindex $argv 0]; set ns [lindex $argv 1]; set n [lindex $argv 2]
@@ -8,7 +8,7 @@ set tag "f${nf}s${ns}n${n}"
 set_param general.maxThreads 4
 read_verilog -sv [glob $here/../src/*.sv]
 read_verilog [glob $here/../src/*.v]
-synth_design -top qick2_flux_predist -part xczu49dr-ffvf1760-2-e -mode out_of_context -generic N=$n -generic N_FAST=$nf -generic N_SLOW=$ns
+synth_design -top axis_flux_predist_v1 -part xczu49dr-ffvf1760-2-e -mode out_of_context -generic N=$n -generic N_FAST=$nf -generic N_SLOW=$ns
 create_clock -period 4.069 -name aclk [get_ports aclk]
 create_clock -period 10.000 -name s_axi_aclk [get_ports s_axi_aclk]
 create_clock -period 10.000 -name s0_axis_aclk [get_ports s0_axis_aclk]

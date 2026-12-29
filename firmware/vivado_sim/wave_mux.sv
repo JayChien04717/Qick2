@@ -1,7 +1,7 @@
-// Readable signals for the waveform window. The test bench itself is ../ip/qick2_sg_mux8/tb/tb_sg_mux8.sv, unchanged.
+// Readable signals for the waveform window. The test bench itself is ../ip/axis_sg_mux8_v3/tb/tb_axis_sg_mux8_v3.sv, unchanged.
 `timescale 1ns / 1ps
 module wave_mux;
-    tb_sg_mux8 tb ();
+    tb_axis_sg_mux8_v3 tb ();
     wire              clk_491M52     = tb.clk;
     wire              command_accept = tb.cv && tb.cr;
     wire       [7:0]  command_mask   = tb.cd[39:32];            // bit t = 1: tone t is on

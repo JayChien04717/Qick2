@@ -1,6 +1,8 @@
-# qick2_sg_mux8：8-tone readout 產生器
+# axis_sg_mux8_v3：8-tone readout 產生器
 
 `axis_sg_mux8_v1` 的精簡版，用於 5.5–7.5 GHz 的 resonator readout（免外部 mixer）。每個 clock 輸出 16 個實數樣本，`491.52 MHz` 時為 `7.86432 GSPS`。
+
+2026-12-28 前的名稱是 `qick2_sg_mux8`，只改名，內容不變。官方驅動已經佔用 `axis_sg_mux8_v1`、`v2`，所以接著用 `v3`；它不是官方發布的 IP，vendor 仍是 `QICK2`。`qickv2` 也認得舊名稱的 `.bit`。
 
 ```
 y[n] = window[n] × Σ（已開啟的 tone） gain_t · cos(2π (pinc_t · n + poff_t) / 2^32)
@@ -27,7 +29,7 @@ y[n] = window[n] × Σ（已開啟的 tone） gain_t · cos(2π (pinc_t · n + p
 
 ## 使用
 
-暫存器表在 [`src/qick2_sg_mux8.v`](./src/qick2_sg_mux8.v) 開頭。Python 端的換算在 [`model/mux8_model.py`](./model/mux8_model.py)：`register_writes(tones, table)` 產生暫存器寫入序列，`raised_cosine(clocks)` 產生餘弦邊緣。
+暫存器表在 [`src/axis_sg_mux8_v3.v`](./src/axis_sg_mux8_v3.v) 開頭。Python 端的換算在 [`model/mux8_model.py`](./model/mux8_model.py)：`register_writes(tones, table)` 產生暫存器寫入序列，`raised_cosine(clocks)` 產生餘弦邊緣。
 
 - 窗的內容只能在輸出閒置時改寫；頻率、相位、gain 隨時可改。
 - 脈衝短於兩個邊緣相加時，上升邊會直接接到下降邊，不會到達滿振幅。
@@ -64,6 +66,6 @@ vivado -mode batch -source package_ip.tcl          # 重新產生 component.xml
 
 ## 還沒做
 
-- 全晶片布局繞線（[`qick2_216_1b`](../../projects/qick2_216_1b/README.md)）與上板量測。
+- 上板量測。全晶片布局繞線的結果見 [`qick2_216_1b`](../../projects/qick2_216_1b/README.md)。
 
 Python 驅動在 [`qickv2/drivers/mux.py`](../../../python/qickv2/drivers/mux.py)。

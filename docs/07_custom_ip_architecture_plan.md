@@ -61,7 +61,7 @@ flowchart TB
 ### 各模組重點差異（相較舊版規劃）
 - **`qtx_xy_drive`**：Phase 1 不做，沿用 `axis_signal_gen_v6`。之後若重做，DRAG 要接在相位旋轉之前。
 - **`qtx_flux_drive`**：最優先。每路 1 個快極點逐點計算、3 個慢極點每 clk 更新一次，先單獨跑過 `245.76 MHz`。規格見 `DESIGN_PLAN.md` 第 5 節。
-- **`qtx_ro_mux`**：Phase 1b 已由 [`qick2_sg_mux8`](../firmware/ip/qick2_sg_mux8/README.md) 取代（數位 SFDR `97.3 dBc`、共享邊緣窗、設定同時切換），`qtx_ro_mux_sweep.sv` 不再使用。CLEAR 快速清腔留作長期選項。
+- **`qtx_ro_mux`**：Phase 1b 已由 [`axis_sg_mux8_v3`](../firmware/ip/axis_sg_mux8_v3/README.md) 取代（數位 SFDR `97.3 dBc`、共享邊緣窗、設定同時切換），`qtx_ro_mux_sweep.sv` 不再使用。CLEAR 快速清腔留作長期選項。
 - **`qrx_capture_hub`**（長期；Phase 1 保留 `mr_buffer_et` 供 ADC 量測）：**移除舊 `mr_buffer_et` + `axi_dma_mr` + `axis_switch_mr`**，改內建一條**全速 pre-mixer raw ADC 抓取模式**（存 URAM），方便驗自製 Balun 轉接板與 SFDR。
 - **第 9 顆**：優先直接對接官方已驗證的 **`XCOM`（`arXiv:2603.18977`）**；`qlink_gty_mesh`（25G `zSFP+/SFP28`）與第 10 顆 `qec_stream_bridge`（外部 Hub FPGA）列為遠期專案。
 

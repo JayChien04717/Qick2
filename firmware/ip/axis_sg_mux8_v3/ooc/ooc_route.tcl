@@ -1,10 +1,10 @@
-# Stand-alone place and route of qick2_sg_mux8 at 491.52 MHz (plan gate: WNS >= +0.2 ns).
+# Stand-alone place and route of axis_sg_mux8_v3 at 491.52 MHz (plan gate: WNS >= +0.2 ns).
 # vivado -mode batch -source ooc_route.tcl     (reports go to the current folder)
 set here [file dirname [file normalize [info script]]]
 set_param general.maxThreads 4
 read_verilog -sv [glob $here/../src/*.sv]
 read_verilog [glob $here/../src/*.v]
-synth_design -top qick2_sg_mux8 -part xczu49dr-ffvf1760-2-e -mode out_of_context
+synth_design -top axis_sg_mux8_v3 -part xczu49dr-ffvf1760-2-e -mode out_of_context
 create_clock -period 2.034 -name aclk [get_ports aclk]
 create_clock -period 10.000 -name s_axi_aclk [get_ports s_axi_aclk]
 set_clock_groups -asynchronous -group aclk -group s_axi_aclk

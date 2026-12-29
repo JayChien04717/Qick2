@@ -24,12 +24,12 @@ foreach {k f} {LUT "REF_NAME =~ LUT*" FF "REF_NAME =~ FD*" DSP "REF_NAME == DSP4
   lappend n "$k=[llength [get_cells -quiet -hier -filter $f]]"
 }
 puts "@@CELLS $n"
-puts "@@FLUX DSP [llength [get_cells -quiet -hier -filter {REF_NAME == DSP48E2 && NAME =~ *qick2_flux_predist*}]]"
+puts "@@FLUX DSP [llength [get_cells -quiet -hier -filter {REF_NAME == DSP48E2 && NAME =~ *axis_flux_predist_v1*}]]"
 proc read_file {f} { set h [open $f]; set t [read $h]; close $h; return $t }
 set drc [read_file $here/reports/synth_drc_dsp.rpt]
 foreach r {DPIP-2 DPOP-3 DPOP-4} { puts "@@$r [regexp -all -line "^$r#" $drc]" }
-puts "@@MUX DSP [llength [get_cells -quiet -hier -filter {REF_NAME == DSP48E2 && NAME =~ *qick2_sg_mux8*}]]"
-puts "@@NEW IP DRC lines [regexp -all {qick2_(flux_predist|sg_mux8|ro_select)} $drc]"
+puts "@@MUX DSP [llength [get_cells -quiet -hier -filter {REF_NAME == DSP48E2 && NAME =~ *axis_sg_mux8_v3*}]]"
+puts "@@NEW IP DRC lines [regexp -all {(axis_flux_predist_v1|axis_sg_mux8_v3|qick2_ro_select)} $drc]"
 
 # Paths between different clocks that are still timed. Every one must be intended.
 foreach l [split [read_file $here/reports/synth_clock_interaction.rpt] \n] {
@@ -58,7 +58,7 @@ foreach l [split [read_file $here/reports/synth_timing.rpt] \n] {
 set known {
   {^axis_pfb_readout_v4_(\d) axis_pfb_readout_v4_\1 } {^axis_weighted_buffer_(\d+) axis_weighted_buffer_\1 }
   {^qick_processor_0 qick_processor_0 } {^qick_processor_0 mr_buffer_et_0 } {^mr_buffer_et_0 mr_buffer_et_0 } {^mr_buffer_et_0 axis_switch_mr }
-  {^rst_dac2 usp_rf_data_converter_0 .*cdc_dac[23]_clk_valid_i} {^qick2_flux_predist_(\d) qick2_flux_predist_\1 .*r_ctrl_reg\[[12]\]}
+  {^rst_dac2 usp_rf_data_converter_0 .*cdc_dac[23]_clk_valid_i} {^axis_flux_predist_v1_(\d) axis_flux_predist_v1_\1 .*r_ctrl_reg\[[12]\]}
 }
 foreach l [split [read_file $here/reports/synth_cdc_critical.rpt] \n] {
   if {![regexp {CDC-\d+\s+Critical.*\sd_1_i/([^/\s]+)(/\S+)\s+d_1_i/([^/\s]+)(/\S+)} $l -> b1 p1 b2 p2]} continue
@@ -68,7 +68,7 @@ foreach l [split [read_file $here/reports/synth_cdc_critical.rpt] \n] {
 }
 if {[info exists cdc]} { dict for {k n} $cdc { puts "@@CDC_KNOWN $n $k" } }
 if {[info exists nc]} { lappend bad "[llength $nc] registers without a clock" }
-if {[regexp {qick2_(flux_predist|sg_mux8|ro_select)} $drc]} { lappend bad "DSP pipeline warnings in the new IP" }
+if {[regexp {(axis_flux_predist_v1|axis_sg_mux8_v3|qick2_ro_select)} $drc]} { lappend bad "DSP pipeline warnings in the new IP" }
 foreach b $bad { puts "@@BAD $b" }
 puts "@@SYNTH_GATE [expr {[llength $bad] ? {FAIL} : {PASS}}]"
 puts "@@REPORT_OK"

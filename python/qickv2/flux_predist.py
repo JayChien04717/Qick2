@@ -1,11 +1,11 @@
-"""Coefficients for the flux pre-distortion hardware (qick2_flux_predist). Needs only numpy.
+"""Coefficients for the flux pre-distortion hardware (axis_flux_predist_v1). Needs only numpy.
 
 The flux line is described by its measured step response
     1 + sum_i A_i * exp(-t / tau_i)
 and the hardware applies the inverse
     y = x + sum_k B_k * (x - s_k),    s_k = x through a one-pole low-pass with time constant tau_k.
 
-The integer arithmetic matches firmware/ip/qick2_flux_predist/model/flux_predist_model.py bit for bit
+The integer arithmetic matches firmware/ip/axis_flux_predist_v1/model/flux_predist_model.py bit for bit
 (tests/test_flux_1a.py compares the two). Times are in us, like everywhere else in QICK.
 """
 import logging

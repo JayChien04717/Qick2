@@ -69,7 +69,8 @@ def _ro_select(ip):
     ip.mmio.array[2] = 0x524F5301
 
 
-PRESET = {"QICK2:QICK2:qick2_flux_predist:1.0": _flux, "QICK2:QICK2:qick2_sg_mux8:1.0": _mux,
+PRESET = {"QICK2:QICK2:axis_flux_predist_v1:1.0": _flux, "QICK2:QICK2:axis_sg_mux8_v3:1.0": _mux,
+          "QICK2:QICK2:qick2_flux_predist:1.0": _flux, "QICK2:QICK2:qick2_sg_mux8:1.0": _mux,      # older bitstreams
           "QICK2:QICK2:qick2_ro_select:1.0": _ro_select}
 
 

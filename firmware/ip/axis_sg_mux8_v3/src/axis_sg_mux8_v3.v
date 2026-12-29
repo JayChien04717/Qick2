@@ -20,7 +20,7 @@
 //   28    STATUS (read) bit 0: output saturated since the last update; bit 1: last update is active
 //   29    ID     (read) 0x4D583810
 `timescale 1ns / 1ps
-module qick2_sg_mux8 #(parameter N_DDS = 16) (           // N_DDS is fixed; QICK reads it from the HWH
+module axis_sg_mux8_v3 #(parameter N_DDS = 16) (           // N_DDS is fixed; QICK reads it from the HWH
     input  wire         s_axi_aclk,
     input  wire         s_axi_aresetn,
     input  wire [7:0]   s_axi_awaddr,

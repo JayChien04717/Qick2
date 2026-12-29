@@ -9,7 +9,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, "..", "..")
-sys.path[:0] = [os.path.join(HERE, ".."), HERE, os.path.join(ROOT, "firmware", "ip", "qick2_sg_mux8", "model")]
+sys.path[:0] = [os.path.join(HERE, ".."), HERE, os.path.join(ROOT, "firmware", "ip", "axis_sg_mux8_v3", "model")]
 import numpy as np
 import fake_pynq
 
@@ -64,7 +64,7 @@ def load(prog, soc):
 def main():
     soc = QickSoc(HWH)
     gens = [g["type"] for g in soc["gens"]]
-    assert gens == ["axis_signal_gen_v6"] * 4 + ["qick2_sg_mux8"] + ["axis_signal_gen_v6"] * 3 + ["qick2_flux_predist"] * 8, gens
+    assert gens == ["axis_signal_gen_v6"] * 4 + ["axis_sg_mux8_v3"] + ["axis_signal_gen_v6"] * 3 + ["axis_flux_predist_v1"] * 8, gens
     g, mux = soc["gens"][MUX], soc.gens[MUX]
     assert (g["dac"], g["n_tones"], round(g["fs"], 6), round(g["f_fabric"], 6)) == ("10", 8, FS, 491.52)
     assert abs(soc["tprocs"][0]["f_time"] - 245.76) < 1e-9

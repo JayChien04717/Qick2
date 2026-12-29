@@ -1,5 +1,5 @@
 """
-Driver for the DC flux generator with pre-distortion (firmware/ip/qick2_flux_predist).
+Driver for the DC flux generator with pre-distortion (firmware/ip/axis_flux_predist_v1).
 """
 import time
 import numpy as np
@@ -7,10 +7,10 @@ from .generator import AbsArbSignalGen, AbsPulsedSignalGen
 from .. import flux_predist
 
 
-class Qick2FluxPredist(AbsArbSignalGen, AbsPulsedSignalGen):
+class AxisFluxPredistV1(AbsArbSignalGen, AbsPulsedSignalGen):
     """
     Flux generator: real envelope, gain, pre-distortion of up to N_FAST + N_SLOW exponentials, DC bias.
-    There is no DDS and no mixer. The register map is at the top of qick2_flux_predist.v.
+    There is no DDS and no mixer. The register map is at the top of axis_flux_predist_v1.v.
 
     CTRL_REG
     * bit 0 : enable the pre-distortion
@@ -18,7 +18,8 @@ class Qick2FluxPredist(AbsArbSignalGen, AbsPulsedSignalGen):
     * bit 2 : clear the saturation flag
     Every write to CTRL_REG makes the coefficients and the DC bias written before it take effect together.
     """
-    bindto = ['QICK2:QICK2:qick2_flux_predist:1.0']
+    bindto = ['QICK2:QICK2:axis_flux_predist_v1:1.0',
+              'QICK2:QICK2:qick2_flux_predist:1.0']      # name in bitstreams built before 2026-12-28
     HAS_MIXER = False
     HAS_DDS = False
     HAS_GAIN = True

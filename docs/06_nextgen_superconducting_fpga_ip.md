@@ -41,9 +41,9 @@ flowchart LR
 
 | 通道類型 | 專用 IP | 核心優化重點 |
 | :--- | :--- | :--- |
-| **Readout Mux TX** | `qick2_sg_mux8`（IP 已完成） | 數位 SFDR 最差 `97.3 dBc`、**共享輕量邊緣窗**（消 sinc 旁瓣）、每 tone gain、頻率相位 gain 同時切換；**CLEAR 快速清腔**留作長期選項 |
+| **Readout Mux TX** | `axis_sg_mux8_v3`（IP 已完成） | 數位 SFDR 最差 `97.3 dBc`、**共享輕量邊緣窗**（消 sinc 旁瓣）、每 tone gain、頻率相位 gain 同時切換；**CLEAR 快速清腔**留作長期選項 |
 | **Qubit RF Drive (XY)** | `axis_signal_gen_v6`（沿用 v24） | Real bypass 直接合成，`7.86432 GSPS`（Tile 0 目標 `9.58464 GSPS`，重點 `2.5–5.0 GHz` 避開鏡像，`< 7 GHz`，`≥ 2 µs`）；DRAG 寫進波形 |
-| **Qubit Flux Drive (Z)** | `qick2_flux_predist` | `3.93216 GSPS` 純實數、DC-coupled；DC pulse＋**4 極點高解析 IIR**；短 FIR 選配，**Crosstalk 矩陣先移除（穩定後再評估）** |
+| **Qubit Flux Drive (Z)** | `axis_flux_predist_v1` | `3.93216 GSPS` 純實數、DC-coupled；DC pulse＋**4 極點高解析 IIR**；短 FIR 選配，**Crosstalk 矩陣先移除（穩定後再評估）** |
 
 ---
 

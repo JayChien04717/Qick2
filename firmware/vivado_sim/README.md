@@ -29,7 +29,7 @@
 
 ## 1. mux：8-tone 讀出訊號產生器
 
-IP：[`qick2_sg_mux8`](../ip/qick2_sg_mux8/README.md)，時脈 `491.52 MHz`，每個 clock 輸出 16 個樣本（`7.86432 GSPS`）。
+IP：[`axis_sg_mux8_v3`](../ip/axis_sg_mux8_v3/README.md)，時脈 `491.52 MHz`，每個 clock 輸出 16 個樣本（`7.86432 GSPS`）。
 測試頻率：`5550、5830、6110、6390、6670、6950、7230、7490 MHz`。
 
 | 訊號 | 意思 |
@@ -72,7 +72,7 @@ IP：[`qick2_sg_mux8`](../ip/qick2_sg_mux8/README.md)，時脈 `491.52 MHz`，�
 
 ## 2. flux：DC pulse 與預失真
 
-IP：[`qick2_flux_predist`](../ip/qick2_flux_predist/README.md)，設定與 1b 相同（1 個快極點、3 個慢極點，邊緣記憶體 `N = 11`），時脈 `245.76 MHz`，輸出 `1.96608 GSPS`。
+IP：[`axis_flux_predist_v1`](../ip/axis_flux_predist_v1/README.md)，設定與 1b 相同（1 個快極點、3 個慢極點，邊緣記憶體 `N = 11`），時脈 `245.76 MHz`，輸出 `1.96608 GSPS`。
 
 | 訊號 | 意思 |
 | :--- | :--- |
@@ -176,7 +176,7 @@ RTL 是官方的 `axis_pfb_readout_v4`，沒有修改。頻率暫存器由 `qick
 | 7 | `94.3 dBc` | `82.0 dBc` | `88.6 dB` | `72.8 dB` |
 | 8 | `94.9 dBc` | `79.9 dBc` | `88.0 dB` | `72.6 dB` |
 
-- 4,096 個樣本的頻譜裡，新 mux 的 SFDR 受限於雜訊的峰值。用逐位元模型把樣本數加到 65,536，8 個 tone 是 `97.7 dBc`，所以和 [IP 說明](../ip/qick2_sg_mux8/README.md)的 `97.3 dBc`（最差值）不衝突。
+- 4,096 個樣本的頻譜裡，新 mux 的 SFDR 受限於雜訊的峰值。用逐位元模型把樣本數加到 65,536，8 個 tone 是 `97.7 dBc`，所以和 [IP 說明](../ip/axis_sg_mux8_v3/README.md)的 `97.3 dBc`（最差值）不衝突。
 - SFDR 以最弱的 tone 為準，沒有計入 0 Hz。
 - 這是 DAC 之前的 16-bit 數位樣本。實際的 DAC 是 14-bit，還有類比雜散，上板後兩者的差距會變小。
 
@@ -232,7 +232,7 @@ IP：[`qick2_rx_pipeline`](../ip/qick2_rx_pipeline/README.md)。
 
 ![早期 mux 頻譜](./fig/early_2_mux_tones.png)
 
-最大的雜散在 0 Hz：1、2、8 個 tone 依序是 `−73.9`、`−67.9`、`−55.8 dBc`。這顆不是 1b 用的 `qick2_sg_mux8`。
+最大的雜散在 0 Hz：1、2、8 個 tone 依序是 `−73.9`、`−67.9`、`−55.8 dBc`。這顆不是 1b 用的 `axis_sg_mux8_v3`。
 
 **圖 20：mux 輸出直接接回接收端**
 
@@ -274,8 +274,8 @@ export PYTHON=<有 numpy 的 python>
 ./run.sh                                      # 圖中的模擬與兩個驅動測試，全部通過才會回傳 0；新舊 mux 比較約 2 分鐘
 ./run.sh early                                # 圖 18–20，另外需要 ip/qick2_ro_mux（不在 GitHub 上）
 powershell -ExecutionPolicy Bypass -File shot.ps1     # 開啟 Vivado 並截圖（圖 18–20 另外加 -Kinds early），存到 work/png/
-../ip/qick2_sg_mux8/tb/run_sim.sh             # mux 完整測試
-../ip/qick2_flux_predist/tb/run_sim.sh 1 3    # flux 完整測試
+../ip/axis_sg_mux8_v3/tb/run_sim.sh             # mux 完整測試
+../ip/axis_flux_predist_v1/tb/run_sim.sh 1 3    # flux 完整測試
 ```
 
 | 檔案 | 用途 |

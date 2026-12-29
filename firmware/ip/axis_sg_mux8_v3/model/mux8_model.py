@@ -1,4 +1,4 @@
-"""Bit-exact reference model of the slim 8-tone readout mux (qick2_sg_mux8).
+"""Bit-exact reference model of the slim 8-tone readout mux (axis_sg_mux8_v3).
 
 Every operation is an integer operation that maps 1:1 to the RTL.
 

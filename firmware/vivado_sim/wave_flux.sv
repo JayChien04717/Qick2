@@ -1,8 +1,8 @@
-// Readable signals for the waveform window. The test bench itself is ../ip/qick2_flux_predist/tb/tb_flux_predist.sv, unchanged.
+// Readable signals for the waveform window. The test bench itself is ../ip/axis_flux_predist_v1/tb/tb_axis_flux_predist_v1.sv, unchanged.
 // A line model behind the RTL output shows what arrives at the chip. It is the test line of docs/DESIGN_PLAN.md, section 5.3.
 `timescale 1ns / 1ps
 module wave_flux;
-    tb_flux_predist tb ();
+    tb_axis_flux_predist_v1 tb ();
     localparam integer LAT = 35 + tb.N_FAST;                    // x to output, in clocks
     localparam real    TS = 1.0 / 1.96608;                      // ns per sample
     wire              clk_245M76     = tb.clk;

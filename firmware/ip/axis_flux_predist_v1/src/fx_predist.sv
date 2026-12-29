@@ -9,7 +9,7 @@ module fx_predist #(
     input  wire               clk,
     input  wire               clr,
     input  wire signed [20:0] x  [0:7],
-    input  wire signed [17:0] cf [0:N_FAST-1][0:18],   // see the register map in qick2_flux_predist.v
+    input  wire signed [17:0] cf [0:N_FAST-1][0:18],   // see the register map in axis_flux_predist_v1.v
     input  wire signed [17:0] cs [0:N_SLOW-1][0:3],
     input  wire        [3:0]  ef [0:N_FAST-1],
     input  wire        [3:0]  es [0:N_SLOW-1],

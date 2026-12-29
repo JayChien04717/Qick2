@@ -1849,7 +1849,7 @@ class StandardGenManager(AbsGenManager):
         return pulse
 
 class FluxGenManager(StandardGenManager):
-    """Manager for the DC flux generator with pre-distortion (qick2_flux_predist).
+    """Manager for the DC flux generator with pre-distortion (axis_flux_predist_v1).
 
     There is no DDS, so pulses have no frequency or phase. (freq=0 and phase=0 are accepted, so that programs written
     for a standard generator still run.)
@@ -1927,7 +1927,7 @@ class MultiplexedGenManager(AbsGenManager):
         return pulse
 
 class SlimMuxGenManager(MultiplexedGenManager):
-    """Manager for qick2_sg_mux8, which adds the tones without scaling them down first."""
+    """Manager for axis_sg_mux8_v3, which adds the tones without scaling them down first."""
 
     def params2pulse(self, par):
         pulse = super().params2pulse(par)
@@ -2059,8 +2059,11 @@ class QickProgramV2(AsmV2, AbsQickProgram):
                 'axis_sg_mux4_v3': MultiplexedGenManager,
                 'axis_sg_mux8_v1': MultiplexedGenManager,
                 'axis_sg_mux8_v2': MultiplexedGenManager,
-                'qick2_sg_mux8': SlimMuxGenManager,
+                'axis_sg_mux8_v3': SlimMuxGenManager,
                 'axis_sg_mixmux8_v1': MultiplexedGenManager,
+                'axis_flux_predist_v1': FluxGenManager,
+                # The same two blocks under the names they had in bitstreams built before 2026-12-28
+                'qick2_sg_mux8': SlimMuxGenManager,
                 'qick2_flux_predist': FluxGenManager,
                 }
 

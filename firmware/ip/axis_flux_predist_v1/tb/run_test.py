@@ -1,4 +1,4 @@
-"""Bit-exact check of qick2_flux_predist against the Python model.
+"""Bit-exact check of axis_flux_predist_v1 against the Python model.
 
   run_test.py gen   <dir> <n_fast> <n_slow> [n]    writes stim.txt
   run_test.py check <dir> <n_fast> <n_slow> [n]    compares dump.txt with the model

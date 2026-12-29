@@ -1,7 +1,7 @@
 // Plays a stimulus file into the IP and dumps the output on every fabric clock.
 // The bit-exact comparison is done by run_test.py.
 `timescale 1ns / 1ps
-module tb_sg_mux8;
+module tb_axis_sg_mux8_v3;
     reg axi_clk = 0, clk = 0, rstn = 0;
     always #5 axi_clk = ~axi_clk;
     always #1.017 clk = ~clk;
@@ -11,7 +11,7 @@ module tb_sg_mux8;
     wire awready, wready, bvalid, arready, rvalid;  wire [31:0] rdata;
     reg  [39:0] cd = 0;  reg cv = 0;  wire cr;
     wire [255:0] m;  wire mv;
-    qick2_sg_mux8 dut (
+    axis_sg_mux8_v3 dut (
         .s_axi_aclk(axi_clk), .s_axi_aresetn(rstn), .s_axi_awaddr(awaddr), .s_axi_awprot(3'd0),
         .s_axi_awvalid(awvalid), .s_axi_awready(awready), .s_axi_wdata(wdata), .s_axi_wstrb(4'hf),
         .s_axi_wvalid(wvalid), .s_axi_wready(wready), .s_axi_bresp(), .s_axi_bvalid(bvalid), .s_axi_bready(1'b1),

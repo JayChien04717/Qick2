@@ -1,15 +1,15 @@
-# Package QICK2:QICK2:qick2_sg_mux8:1.0 (Vivado 2023.1)
+# Package QICK2:QICK2:axis_sg_mux8_v3:1.0 (Vivado 2023.1)
 set ip_dir   [file dirname [file normalize [info script]]]
 set pkg_proj "$ip_dir/_pkg_proj"
 file delete -force $pkg_proj
 create_project pkg_sg_mux8 $pkg_proj -part xczu49dr-ffvf1760-2-e -force
 add_files [concat [glob $ip_dir/src/*.sv] [glob $ip_dir/src/*.v]]
-set_property top qick2_sg_mux8 [current_fileset]
+set_property top axis_sg_mux8_v3 [current_fileset]
 update_compile_order -fileset sources_1
 
 ipx::package_project -root_dir $ip_dir -vendor QICK2 -library QICK2 -taxonomy /QICK2 -force
 set core [ipx::current_core]
-set_property name         qick2_sg_mux8 $core
+set_property name         axis_sg_mux8_v3 $core
 set_property version      1.0 $core
 set_property display_name "QICK 2.0 readout generator, 8 tones" $core
 set_property description  "8-tone direct RF readout generator with edge window, 16 real samples per clock at 491.52 MHz" $core
@@ -24,5 +24,5 @@ set bad [ipx::check_integrity $core]
 ipx::save_core $core
 close_project
 file delete -force $pkg_proj
-puts "@@PACKAGED qick2_sg_mux8 integrity=$bad"
+puts "@@PACKAGED axis_sg_mux8_v3 integrity=$bad"
 exit

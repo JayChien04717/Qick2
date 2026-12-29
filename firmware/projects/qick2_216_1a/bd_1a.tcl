@@ -78,8 +78,8 @@ move_to rst_dac1/peripheral_aresetn [lsearch -all -inline -regexp $t1 {resetn$}]
 #    step 8), so no clock crossing is needed. The flux IP has its own 16-entry command queue.
 set fclk {}; set frst {}
 for {set k 0} {$k < 8} {incr k} {
-  set fx qick2_flux_predist_$k
-  create_bd_cell -type ip -vlnv QICK2:QICK2:qick2_flux_predist:1.0 $fx
+  set fx axis_flux_predist_v1_$k
+  create_bd_cell -type ip -vlnv QICK2:QICK2:axis_flux_predist_v1:1.0 $fx
   set_property -dict [list CONFIG.N {9} CONFIG.N_FAST {1} CONFIG.N_SLOW {3}] [get_bd_cells $fx]
 
   connect_bd_intf_net [get_bd_intf_pins sg_translator_[lindex $trans $k]/m_gen_v6_axis] [get_bd_intf_pins $fx/s1_axis]

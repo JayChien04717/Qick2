@@ -65,7 +65,7 @@ vivado -mode batch -source impl.tcl                    # 時序或繞線沒過�
 | [fig3](./fig/fig3_test_record.png) | 8 組離線測試的輸出文字 | 2026-12-27 在電腦上執行 |
 
 - PFB 的 RTL 模擬（xsim）：兩種設定共 32 個 tone 都降到直流，殘留波動最高 `−52.9 dB`。1c 已封存，沒有另外截圖；同一顆 PFB 的 Vivado 波形見[主線 1b 的 8-tone readout](../../vivado_sim/fig/pfb_1_eight_tones.png)。
-- Vivado 截圖：[ADC 切換](../../vivado_sim/fig/sel_2_at_the_switch.png)。Python 計算：[flux 擬合與校正前後](../../ip/qick2_flux_predist/fig/fig1_fit_correction.png)。
+- Vivado 截圖：[ADC 切換](../../vivado_sim/fig/sel_2_at_the_switch.png)。Python 計算：[flux 擬合與校正前後](../../ip/axis_flux_predist_v1/fig/fig1_fit_correction.png)。
 
 ## 用 Python 控制
 

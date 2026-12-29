@@ -1,4 +1,4 @@
-"""Bit-exact check of qick2_sg_mux8 against the Python model.
+"""Bit-exact check of axis_sg_mux8_v3 against the Python model.
 
   run_test.py gen   <dir>    writes stim.txt
   run_test.py check <dir>    compares dump.txt with the model

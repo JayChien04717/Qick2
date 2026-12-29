@@ -1,14 +1,14 @@
 # Phase 1b: replaces the stock 8-tone mux on DAC 10 by the slim one with edge windows. Everything else stays as in 1a.
 # Runs on the open block design d_1 after bd_v24_base.tcl and bd_1a.tcl, and uses the procedures of bd_1a.tcl.
 set old axis_sg_mux8_v1_0
-set mx  qick2_sg_mux8_0
+set mx  axis_sg_mux8_v3_0
 
 set seg [get_bd_addr_segs -of_objects [get_bd_addr_spaces zynq_ultra_ps_e_0/Data] -filter "NAME =~ *${old}_*"]
 if {[llength $seg] != 1} { error "$old: address segment not found: $seg" }
 set base [get_property OFFSET $seg]
 delete_bd_objs [get_bd_cells $old]
 
-create_bd_cell -type ip -vlnv QICK2:QICK2:qick2_sg_mux8:1.0 $mx
+create_bd_cell -type ip -vlnv QICK2:QICK2:axis_sg_mux8_v3:1.0 $mx
 connect_bd_intf_net [get_bd_intf_pins axis_mux8_cmd_cdc/M_AXIS]    [get_bd_intf_pins $mx/s_axis]
 connect_bd_intf_net [get_bd_intf_pins $mx/m_axis]                  [get_bd_intf_pins $rf/s10_axis]
 connect_bd_intf_net [get_bd_intf_pins ps8_0_axi_periph/M04_AXI]    [get_bd_intf_pins $mx/s_axi]
@@ -27,7 +27,7 @@ if {[llength [get_bd_cells -quiet -filter {NAME =~ axis_sg_mux8_v1*}]]} { error 
 # Envelope and readout memories. 7.86432 GSPS XY: 2^10 clocks = 2.08 us. Flux: 2^11 clocks = 8.33 us.
 # Readout: 1024 points = 26.7 us on the 8 filter bank channels, 4096 points = 13.3 us on the dynamic readouts.
 foreach i {0 1 2 3 4 5 6} { set_property CONFIG.N {10} [get_bd_cells axis_signal_gen_v6_$i] }
-foreach k {0 1 2 3 4 5 6 7} { set_property CONFIG.N {11} [get_bd_cells qick2_flux_predist_$k] }
+foreach k {0 1 2 3 4 5 6 7} { set_property CONFIG.N {11} [get_bd_cells axis_flux_predist_v1_$k] }
 foreach i {2 3 4 5 6 7 8 9} { set_property -dict {CONFIG.N_BUF {10} CONFIG.N_WGT {10}} [get_bd_cells axis_weighted_buffer_$i] }
 set_property -dict {CONFIG.N_BUF {12} CONFIG.N_WGT {12}} [get_bd_cells axis_weighted_buffer_0]
 

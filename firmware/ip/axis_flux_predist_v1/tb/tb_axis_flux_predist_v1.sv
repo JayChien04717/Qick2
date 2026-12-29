@@ -2,7 +2,7 @@
 // The bit-exact comparison is done by run_test.py.
 `timescale 1ns / 1ps
 `include "tb_cfg.vh"
-module tb_flux_predist;
+module tb_axis_flux_predist_v1;
     parameter integer N_FAST = `TB_N_FAST, N_SLOW = `TB_N_SLOW;
     reg axi_clk = 0, clk = 0, rstn = 0, run = 1;
     always #5 axi_clk = ~axi_clk;
@@ -14,7 +14,7 @@ module tb_flux_predist;
     reg  [31:0] ed = 0;  reg ev = 0;  wire er;
     reg  [159:0] cd = 0;  reg cv = 0;  wire cr;
     wire [127:0] m;  wire mv;
-    qick2_flux_predist #(.N(`TB_N), .N_FAST(N_FAST), .N_SLOW(N_SLOW)) dut (
+    axis_flux_predist_v1 #(.N(`TB_N), .N_FAST(N_FAST), .N_SLOW(N_SLOW)) dut (
         .s_axi_aclk(axi_clk), .s_axi_aresetn(rstn), .s_axi_awaddr(awaddr), .s_axi_awprot(3'd0),
         .s_axi_awvalid(awvalid), .s_axi_awready(awready), .s_axi_wdata(wdata), .s_axi_wstrb(4'hf),
         .s_axi_wvalid(wvalid), .s_axi_wready(wready), .s_axi_bresp(), .s_axi_bvalid(bvalid), .s_axi_bready(1'b1),

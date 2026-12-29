@@ -11,7 +11,7 @@
 | 通道 | v24 現況 | v3.4 目標（主線 `1b`） |
 | :--- | :--- | :--- |
 | `DAC00..03` | `axis_signal_gen_v6` ×4（`7.86 GSPS`, `N=9`） | **`9.58464 GSPS`（`599.04 MHz`）、`N=11`（`3.42 µs`）**（1a 為 `7.86 GSPS, N=9`） |
-| `DAC10` | `axis_sg_mux8_v1` | 1a 不變；1b 起換成 `qick2_sg_mux8` |
+| `DAC10` | `axis_sg_mux8_v1` | 1a 不變；1b 起換成 `axis_sg_mux8_v3` |
 | `DAC11..13` | `axis_signal_gen_v6` ×3（`7.86 GSPS`, `N=9`） | 維持 `7.86432 GSPS`（共用 Tile 1 時脈），**`N=10`（`2.08 µs`）** |
 | `DAC20..23`、`DAC30..33` | `axis_sg_int4_v2` ×8，`6.88128 GSPS` | **flux IP ×8，`3.93216 GSPS`，`N=11`（`8.33 µs` 邊緣 RAM）** |
 | ADC Tile 2（唯一使用的 tile） | `axis_pfb_readout_v4`（`vin22`）＋`axis_dyn_readout_v1` ×1（`vin20`） | PFB ×1（`vin22`）＋ **`axis_dyn_readout_v1` ×2（`vin20`、`vin21`）**；`N_BUF=N_WGT=10/12` |
@@ -39,7 +39,7 @@ flowchart LR
 ## 三、Phase 1a 的 Block Design 改動清單
 
 1. **RFDC Tiles 2–3**：取樣率改 `3.93216 GSPS`、`DAC_Mode = DUC 0 to Fs/2`（代碼 0）、real 資料、Mixer Mode `Real->Real`（代碼 2，Mixer Type 要選 `Coarse`，代碼 1）、2× 內插、8 samples/clk、`Link_Coupling` 改 DC。這組設定已用 RFDC IP 確認合法；`No DUC`（代碼 3）不能搭配 2× 內插。改完後確認 IP 要求的 `s2/s3_axis_aclk` 是 `245.76 MHz`，且與實際接上的時脈一致。P1 就是這一步差了 2 倍。
-2. **移除 8 顆 `axis_sg_int4_v2`，換上 `qick2_flux_predist`**（忙線保護已補上並重新驗證）。對應的 8 顆 `sg_translator` **保留**，因為 flux IP 沿用 `signal_gen_v6` 的 160-bit 命令格式。邊緣波形沿用 `axis_switch_gen` 的 `M07–M14` 載入。**`s0_axis` 格式已確認相容**：`axis_switch_gen` 與 flux IP 都是 32-bit，QICK 每個取樣打包成 `{Q[31:16], I[15:0]}`，flux IP 只取低 16-bit 的 I，Q 會被忽略。
+2. **移除 8 顆 `axis_sg_int4_v2`，換上 `axis_flux_predist_v1`**（忙線保護已補上並重新驗證）。對應的 8 顆 `sg_translator` **保留**，因為 flux IP 沿用 `signal_gen_v6` 的 160-bit 命令格式。邊緣波形沿用 `axis_switch_gen` 的 `M07–M14` 載入。**`s0_axis` 格式已確認相容**：`axis_switch_gen` 與 flux IP 都是 32-bit，QICK 每個取樣打包成 `{Q[31:16], I[15:0]}`，flux IP 只取低 16-bit 的 I，Q 會被忽略。
 3. **Flux 命令不需要 CDC。** tProc、`sg_translator`、`axis_tmux_v1` 與 flux IP 都在 `clk_dac2`，接法與 v24 的 int4 相同。flux IP 內建 16 筆命令佇列。到 XY、mux、readout 的 CDC 全部保留。
 4. **`clk_core`**：輸入改為 `245.76 MHz`，只輸出 `c_clk = 215.04 MHz`（`×6.125`、`÷7`，VCO `1505.28 MHz`）。`t_clk` 留在 `clk_dac2`，不經過 MMCM。
 5. **Tile 1 改接 `clk_dac1`**：包含 `s1_axis_aclk`、mux、`DAC11..13` 的三顆 `signal_gen_v6`、它們的 `axis_clock_converter`，並新增一顆 `proc_sys_reset`。
@@ -49,7 +49,7 @@ flowchart LR
 
 **Phase 1b 的改動與 v3.4 目標**（腳本是 [`bd_1b.tcl`](../firmware/projects/qick2_216_1b/bd_1b.tcl)，接在 1a 之後執行）：
 
-- **1b 初版（已合成）**：`axis_sg_mux8_v1_0` 換成 `qick2_sg_mux8_0`，位址、時脈與命令路徑不變；維持單一 ADC（`Tile 2`）。
+- **1b 初版（已合成）**：`axis_sg_mux8_v1_0` 換成 `axis_sg_mux8_v3_0`，位址、時脈與命令路徑不變；維持單一 ADC（`Tile 2`）。
 - **v3.4 補齊（繞線通過）**：[`bd_1b.tcl`](../firmware/projects/qick2_216_1b/bd_1b.tcl) 加大記憶體並補第 2 路 `dyn_readout`（`IN_PORT_QTY = 11`、`OUT_TRIG_QTY = 21`、`ps8_0_axi_periph = 45`），[`bd_1b_tile0.tcl`](../firmware/projects/qick2_216_1b/bd_1b_tile0.tcl) 把 Tile 0 切到 `9.58464 GSPS`。各項實際用量見 `DESIGN_PLAN.md` 6.3 節。
 - *（原雙 ADC 方案 `bd_1c.tcl` / `qick2_ro_select` 已封存，不列入主線。）*
 
@@ -66,10 +66,10 @@ v24 用掉 `1,042 / 1,080` BRAM，1a 實測各單體 BRAM（見 `routed_utilizat
 | 模組 | BRAM（1a 實測） | v3.4 處理 |
 | :--- | :---: | :--- |
 | `axis_signal_gen_v6` ×7（`N=9`） | 336（`48`/路） | Tile 1 `N=10`（`+0`）；Tile 0 `N=11`（`+16`/路） |
-| `axis_sg_mux8_v1` ×1 | 256 | 1b 換成 `qick2_sg_mux8`，降到 4.5 |
+| `axis_sg_mux8_v1` ×1 | 256 | 1b 換成 `axis_sg_mux8_v3`，降到 4.5 |
 | `axis_weighted_buffer` ×9 | 142.5（`dyn` `18.5`, `pfb` `15.5`/路） | `N_BUF/N_WGT` 加大至 `10/12`（`+12`）；第 2 路 `dyn` `+22.5` |
 | `axis_dyn_readout_v1` | 16（1 路） | 1b 加到 2 路（`+16`） |
-| `qick2_flux_predist` ×8（`N=9`） | 16（`2`/路） | `N=11`（`8.33 µs`），共 `64`（`+48`） |
+| `axis_flux_predist_v1` ×8（`N=9`） | 16（`2`/路） | `N=11`（`8.33 µs`），共 `64`（`+48`） |
 | `qick_processor` | 96.5 | 保留（`IN_PORT_QTY` `10 → 11`，`+1`） |
 | `ddr4` | 29.5 | 保留；不需要長時間連續擷取時可移除 |
 | `mr_buffer_et` | 8 | **保留**，量測 ADC 原始訊號用 |

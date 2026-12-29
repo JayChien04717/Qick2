@@ -13,14 +13,14 @@ one() (
   L=""; t=${k#drv_}; [ $k = $t ] || R="$(m "$H/replay.py")"
   "$PYTHON" "$R" gen $t .;  X="$B/../data/ip/xpm"; G=""
   case $k in
-    mux)  F=("$IP"/qick2_sg_mux8/src/*.sv "$IP"/qick2_sg_mux8/src/*.v "$IP/qick2_sg_mux8/tb/tb_sg_mux8.sv") ;;
-    flux) F=("$IP"/qick2_flux_predist/src/*.sv "$IP"/qick2_flux_predist/src/*.v "$IP/qick2_flux_predist/tb/tb_flux_predist.sv")
+    mux)  F=("$IP"/axis_sg_mux8_v3/src/*.sv "$IP"/axis_sg_mux8_v3/src/*.v "$IP/axis_sg_mux8_v3/tb/tb_axis_sg_mux8_v3.sv") ;;
+    flux) F=("$IP"/axis_flux_predist_v1/src/*.sv "$IP"/axis_flux_predist_v1/src/*.v "$IP/axis_flux_predist_v1/tb/tb_axis_flux_predist_v1.sv")
           printf '`define TB_N 11\n`define TB_N_FAST 1\n`define TB_N_SLOW 3\n`define PULSE_LSB 15999.0\n' > tb_cfg.vh ;;
     pfb)  mkdir xsim.dir; cp -r "$P/xsim.dir/xil_defaultlib" xsim.dir/; cp "$P"/fir_?.mif .; F=()
           L="-L xil_defaultlib -L fir_compiler_v7_2_19 -L dds_compiler_v6_0_22 -L xbip_utils_v3_0_10 -L axi_utils_v2_0_6 -L unisims_ver -L unisim -L xpm" ;;
     spec) O=$H/work/old_mux; mkdir -p "$O"
           [ -f "$O/dds_compiler_0/sim/dds_compiler_0.vhd" ] || ( cd "$O"; "$B/vivado.bat" -mode batch -nojournal -log gen.log -source "$(m "$H/gen_old_mux.tcl")" > gen.out 2>&1; grep -q "^@@IP_OK" gen.out )
-          Q="$(m "$H/../../../firmware/ip/axis_sg_mux8_v1/src")"; F=("$IP"/qick2_sg_mux8/src/*.sv "$IP"/qick2_sg_mux8/src/*.v "$H/spectrum.sv")
+          Q="$(m "$H/../../../firmware/ip/axis_sg_mux8_v1/src")"; F=("$IP"/axis_sg_mux8_v3/src/*.sv "$IP"/axis_sg_mux8_v3/src/*.v "$H/spectrum.sv")
           "$B/xvhdl.bat" -nolog -work xil_defaultlib "$Q"/fifo/{bin2gray,gray2bin,synchronizer_vect,bram_dp,bram_simple_dp,fifo,rd2axi,fifo_axi,fifo_dc}.vhd "$Q/synchronizer_n.vhd" "$(m "$O")/dds_compiler_0/sim/dds_compiler_0.vhd" > xvhdl.out 2>&1
           "$B/xvlog.bat" -nolog -work xil_defaultlib -sv "$Q"/{sg_mux8,dds_top,latency_reg,mult_32x32}.v "$Q"/{ctrl,phase_ctrl}.sv > xvlog_old.out 2>&1
           L="-L xil_defaultlib -L dds_compiler_v6_0_22 -L xbip_utils_v3_0_10 -L axi_utils_v2_0_6 -L unisims_ver -L unisim" ;;
@@ -32,7 +32,7 @@ one() (
           F=("$IP"/qick2_rx_pipeline/src/{qrx_dyn_ddc,qrx_mux_pipeline,qick2_rx_pipeline}.sv "$IP/qick2_ro_mux/src/qick2_ro_mux.v" "$H/spectrum.sv" tb.sv) ;;
     m1m2) C="$(m "$H/../../m1m2_zcu216_core")"; F=("$C"/{qtx_cmd_pkg,qtx_gapless_xy,qtx_flux_predistort,qtx_ro_mux_sweep,qrx_dyn_ddc,qrx_mux_pipeline,qsys_m1m2_top,tb_qsys_m1m2}.sv) ;;
     drv_mux|drv_flux)
-          if [ $k = drv_mux ]; then D=qick2_sg_mux8; T=tb_sg_mux8; O=2; N=39; Q=mux4; A=s; else D=qick2_flux_predist; T=tb_flux_predist; O=0; N=159; Q=gen_v6; A=s1; fi
+          if [ $k = drv_mux ]; then D=axis_sg_mux8_v3; T=tb_axis_sg_mux8_v3; O=2; N=39; Q=mux4; A=s; else D=axis_flux_predist_v1; T=tb_axis_flux_predist_v1; O=0; N=159; Q=gen_v6; A=s1; fi
           printf '`define TB_N 11\n`define TB_N_FAST 1\n`define TB_N_SLOW 3\n' > tb_cfg.vh
           { echo '`timescale 1ns / 1ps'; cat "$H/../../../firmware/ip/qick_sg_translator/src/sg_translator.v"; } > sg_translator_ts.v
           o=""; for q in gen_v6 int4 mux4 readout; do [ $q = $Q ] || o="$o, .m_${q}_axis_tready(1'b1)"; done

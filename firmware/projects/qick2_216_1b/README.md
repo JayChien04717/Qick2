@@ -4,7 +4,7 @@
 
 | 項目 | 1a | 1b（v3.4） |
 | :--- | :--- | :--- |
-| readout mux（`DAC10`） | `axis_sg_mux8_v1` | [`qick2_sg_mux8`](../../ip/qick2_sg_mux8/README.md)，1–8 tone、每 tone gain、邊緣窗 |
+| readout mux（`DAC10`） | `axis_sg_mux8_v1` | [`axis_sg_mux8_v3`](../../ip/axis_sg_mux8_v3/README.md)，1–8 tone、每 tone gain、邊緣窗 |
 | XY 0–3（`DAC00..03`） | `7.86432 GSPS`，`1.04 µs` | **`9.58464 GSPS`，`3.42 µs`** |
 | XY 5–7（`DAC11..13`） | `7.86432 GSPS`，`1.04 µs` | `7.86432 GSPS`，**`2.08 µs`** |
 | flux 8–15 的邊緣／任意波形 | `2.08 µs` | **`8.33 µs`** |
@@ -36,28 +36,37 @@ sim_pfb/run.sh <d_1.hwh>                               # 跨 zone 的 8 tone 送
 
 波形截圖與全部 RTL 模擬結果在 [Vivado 模擬紀錄](../../vivado_sim/README.md)。
 
-## 繞線結果（2026-12-28，Vivado 2023.1）
+## IP 改名（2026-12-28）
+
+mux 與 flux 改成 QICK 官方的命名方式，內容沒有改：`qick2_sg_mux8` → `axis_sg_mux8_v3`，`qick2_flux_predist` → `axis_flux_predist_v1`。
+
+- 用新名稱重新合成，關卡通過；DSP、BRAM、LUT、FF 與各時脈的時序估計和改名前逐項相同。
+- 新舊 `.hwh` 的 118 個模組，參數、連線、位址全部相同，只差名稱。
+- 已用新名稱重新繞線並通過（2026-12-29），`release/` 是新的 `.bit` 與 `.hwh`。改名前的整套檔案留在 `release/before_rename/`。
+- `qickv2` 新舊名稱都認得。改名後的 `.hwh` 要用這一版以後的 `qickv2`。
+
+## 繞線結果（2026-12-29，Vivado 2023.1，改名後）
 
 **時序與繞線都通過，已產生 `.bit`，但還沒上板。**
 
 | 時脈 | 用在 | setup 最差 | hold 最差 |
 | :--- | :--- | :---: | :---: |
-| **`RFDAC0_CLK`（`599.04 MHz`）** | XY 0–3 | **`+0.002 ns`** | `+0.010 ns` |
-| `RFDAC1_CLK`（`491.52 MHz`） | mux、XY 5–7 | `+0.080 ns` | `+0.010 ns` |
-| `RFDAC2_CLK`（`245.76 MHz`） | tProc、flux | `+0.089 ns` | `+0.010 ns` |
-| `RFADC2_CLK`（`307.2 MHz`） | readout | `+0.223 ns` | `+0.010 ns` |
-| `c_clk`（`215.04 MHz`） | tProc 核心 | `+0.234 ns` | `+0.019 ns` |
-| DDR4（`mmcm_clkout0`） | DDR4 | `+0.060 ns` | `+0.010 ns` |
-| `clk_pl_0` | AXI | `+0.413 ns` | `+0.010 ns` |
+| **`RFDAC0_CLK`（`599.04 MHz`）** | XY 0–3 | **`+0.001 ns`** | `+0.010 ns` |
+| `RFDAC1_CLK`（`491.52 MHz`） | mux、XY 5–7 | `+0.007 ns` | `+0.007 ns` |
+| `RFDAC2_CLK`（`245.76 MHz`） | tProc、flux | `+0.069 ns` | `+0.010 ns` |
+| `RFADC2_CLK`（`307.2 MHz`） | readout | `+0.038 ns` | `+0.010 ns` |
+| `c_clk`（`215.04 MHz`） | tProc 核心 | `+0.052 ns` | `+0.018 ns` |
+| DDR4（`mmcm_clkout0`） | DDR4 | `+0.130 ns` | `+0.011 ns` |
+| `clk_pl_0` | AXI | `+0.613 ns` | `+0.010 ns` |
 
 | 用量 | DSP | BRAM | LUT | FF |
 | :--- | :---: | :---: | :---: | :---: |
-| 繞線後 | 1,925（45.1%） | 842（78.0%） | 170,089（40.0%） | 287,962（33.9%） |
+| 繞線後 | 1,925（45.1%） | 842（78.0%） | 170,053（40.0%） | 291,071（34.2%） |
 
-- **XY 0–3 沒有時序餘裕。** 數字已包含 Vivado 的最差製程、溫度、電壓與時脈不確定度，所以符合規格；但任何改動都可能讓它變負。第一次繞線是 `−0.002 ns`（2 個端點），`impl.tcl` 沒有輸出 `.bit`；沒有放寬任何條件，再整體重繞一次後才通過。
-- **`hook_close_timing.tcl`**：時序沒過時自動重試，順序是只重繞沒過的線、最佳化、整體重繞。這次前面幾步都沒有用，有效的是整體重繞（2 小時 27 分）。`vivado -mode batch -source impl.tcl -tclargs resume` 可以從繞線後接著試，不用重做布局。
-- **critical CDC** 沒有出現 1a 以外的種類。DRC 沒有錯誤；兩顆新 IP（mux、flux）沒有 DSP pipeline 警告。
-- **`PDRC-153`（gated clock）7 個警告**：布局器把 `rst_dac0`、`rst_dac1` 兩條 reset 放到全域緩衝器造成的，1a 沒有。`check_timing` 的 `no_clock` 是 0，表示沒有暫存器拿 reset 當時脈。
+- **XY 0–3 與 mux／XY 5–7 都沒有時序餘裕。** 數字已包含 Vivado 的最差製程、溫度、電壓與時脈不確定度，所以符合規格；但任何改動都可能讓它變負。這次第一次繞完是 `−0.057 ns`（13 個端點），自動重試後才通過；改名前那次是 `−0.002 ns`，重繞後 `+0.002 ns`。兩次都沒有放寬任何條件。
+- **`hook_close_timing.tcl`**：時序沒過時自動重試，順序是只重繞沒過的線、最佳化、整體重繞。兩次都是整體重繞才有效；這次重繞後還差 `−0.028 ns`，再做一次最佳化才通過。整個流程共 13.6 小時。`vivado -mode batch -source impl.tcl -tclargs resume` 可以從繞線後接著試，不用重做布局。
+- **critical CDC** 沒有出現 1a 以外的種類。DRC 沒有錯誤。mux 有 6 個 DSP pipeline 警告（改名前沒有）；合成網表用量相同，推測是時序最佳化把 DSP 內的暫存器移到外面，屬效能提醒，時序仍通過。
+- **`PDRC-153`（gated clock）2 個警告（改名前 7 個）**：布局器把 reset（這次是 `rst_dac1`） 放到全域緩衝器造成的，1a 沒有。`check_timing` 的 `no_clock` 是 0，表示沒有暫存器拿 reset 當時脈。
 
 ## 合成結果
 

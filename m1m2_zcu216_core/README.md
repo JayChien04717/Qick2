@@ -12,7 +12,7 @@
 | :--- | :--- | :--- |
 | `qtx_cmd_pkg.sv` | 統一 128-bit 指令匯流排（取代 `sg_translator`） | 對齊 32-bit 壓縮 RB `Gate-ID + VZ` 介面 |
 | `qtx_gapless_xy.sv` | 16 層 FWFT FIFO + 0-Cycle Gapless RB + `256`-sample BRAM + 即時 DRAG + Virtual-Z | **升為 SSR `4 IQ/clk` + Convergent Rounding / TPDF Dither** |
-| `qtx_flux_predistort.sv` | Flux Z 單極點 IIR 預失真 + 動態 DC Bias | **重寫為 8 lane、4 極點高解析 IIR @ `245.76 MHz`（最優先項目 `qick2_flux_predist`；Crosstalk 先移除）** |
+| `qtx_flux_predistort.sv` | Flux Z 單極點 IIR 預失真 + 動態 DC Bias | **重寫為 8 lane、4 極點高解析 IIR @ `245.76 MHz`（最優先項目 `axis_flux_predist_v1`；Crosstalk 先移除）** |
 | `qtx_ro_mux_sweep.sv` | 多音 Readout Mux TX + 硬體同步掃頻（目前使用 **`256-entry` ROM `~48 dBc`**） | **升為 SSR `4/8 IQ/clk` + `1024-pt` 插值 ROM (`>90 dBc` 數位) + 共享邊緣窗 + 原子 `WE_REG`** |
 | `qrx_dyn_ddc.sv` | `1024-pt` 插值動態掃頻 RX DDC（`90.49 dBc` 為 **`xsim` 數位模擬 SFDR**，非類比迴路） | 串接升級版 PFB（`12–16+` taps、`18–24b`、`pkt_align`） |
 | `qrx_mux_pipeline.sv` | Tap A (Raw) → Tap B (Boxcar/MF) → Tap C (3-State `\|0⟩/\|1⟩/\|2⟩` + 4b Soft LLR) | 補入 Tap A **全速 pre-mixer raw ADC** 路徑 |

@@ -1,6 +1,8 @@
-# qick2_flux_predist：DC flux 產生器＋高解析預失真
+# axis_flux_predist_v1：DC flux 產生器＋高解析預失真
 
 一顆 IP 對應一路 flux 輸出，每 clk 輸出 8 個 16-bit real 取樣（`245.76 MHz`，`1.96608 GSPS`，之後由 RFDC 2× 內插到 `3.93216 GSPS`）。規格來源是 [`DESIGN_PLAN.md`](../../../docs/DESIGN_PLAN.md) 第 5 節。
+
+2026-12-28 前的名稱是 `qick2_flux_predist`，只改名，內容不變。它不是官方發布的 IP，vendor 仍是 `QICK2`。`qickv2` 也認得舊名稱的 `.bit`。
 
 ```
 tProc 命令 → pulse player（包絡記憶體、gain） → 預失真 → DC bias → 飽和 → RFDC
@@ -40,7 +42,7 @@ for addr, value in M.register_writes(fast, slow, dc=0):   # 位址是 word addre
 
 ## 暫存器
 
-位址表在 [`src/qick2_flux_predist.v`](./src/qick2_flux_predist.v) 開頭。係數寫入後，要等寫 `CTRL` 才會一次全部生效。`CTRL[1]` 清除極點狀態，只能在輸出閒置時使用：清除需要約 130 clk。
+位址表在 [`src/axis_flux_predist_v1.v`](./src/axis_flux_predist_v1.v) 開頭。係數寫入後，要等寫 `CTRL` 才會一次全部生效。`CTRL[1]` 清除極點狀態，只能在輸出閒置時使用：清除需要約 130 clk。
 
 ## 驗證
 

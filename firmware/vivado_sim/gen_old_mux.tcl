@@ -1,4 +1,4 @@
-# Simulation model of the DDS inside the stock mux (../../../firmware/ip/axis_sg_mux8_v1), for the comparison with qick2_sg_mux8.
+# Simulation model of the DDS inside the stock mux (../../../firmware/ip/axis_sg_mux8_v1), for the comparison with axis_sg_mux8_v3.
 # vivado -mode batch -source gen_old_mux.tcl      (runs in work/old_mux, the stock files stay unchanged)
 set src [file normalize [file dirname [info script]]/../../../firmware/ip/axis_sg_mux8_v1/src]
 create_project -force p ./p -part xczu49dr-ffvf1760-2-e

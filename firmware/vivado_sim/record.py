@@ -27,7 +27,7 @@ def load(path):
 
 
 def mux_test():
-    T = load(os.path.join(IP, "qick2_sg_mux8", "tb", "run_test.py")); M = T.M
+    T = load(os.path.join(IP, "axis_sg_mux8_v3", "tb", "run_test.py")); M = T.M
     f = [5550.0, 5830.0, 6110.0, 6390.0, 6670.0, 6950.0, 7230.0, 7490.0]
     rng = np.random.RandomState(5)
     ph = [int(rng.randint(0, 2 ** 32, dtype=np.int64)) for _ in f]
@@ -40,7 +40,7 @@ def mux_test():
 
 
 def flux_test():
-    T = load(os.path.join(IP, "qick2_flux_predist", "tb", "run_test.py")); M = T.M
+    T = load(os.path.join(IP, "axis_flux_predist_v1", "tb", "run_test.py")); M = T.M
     env = np.zeros(T.WORDS * 8, np.int64)
     edge = 0.5 * (1 + np.tanh((np.arange(64) - 31.5) / (0.7e-9 * M.FS)))
     env[0:64] = np.round(edge * 32766); env[64:128] = env[0:64][::-1]

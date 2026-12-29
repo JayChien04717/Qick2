@@ -1,4 +1,4 @@
-// The new mux (qick2_sg_mux8) next to the stock one (sg_mux8 inside axis_sg_mux8_v1): the same 1 to 8 tones, then their spectra.
+// The new mux (axis_sg_mux8_v3) next to the stock one (sg_mux8 inside axis_sg_mux8_v1): the same 1 to 8 tones, then their spectra.
 // Time axis of the spectra: 1 ns is 1 MHz, so 105.550 us shows 5,550 MHz.
 `timescale 1ns / 1ps
 module wave_spec;
@@ -10,7 +10,7 @@ module wave_spec;
     reg [31:0] pinc [0:7], poff [0:7];  reg [15:0] g_old [0:7];
     reg [39:0] cmd = 0;  reg cv_new = 0, cv_old = 0, we = 0;  wire cr_new, cr_old, v_new, v_old;  wire [255:0] d_new, d_old;
     reg [7:0] aw = 0;  reg [31:0] wd = 0;  reg av = 0;  wire ar;
-    qick2_sg_mux8 dut_new (.s_axi_aclk(axi), .s_axi_aresetn(rstn), .s_axi_awaddr(aw), .s_axi_awprot(3'd0), .s_axi_awvalid(av), .s_axi_awready(ar),
+    axis_sg_mux8_v3 dut_new (.s_axi_aclk(axi), .s_axi_aresetn(rstn), .s_axi_awaddr(aw), .s_axi_awprot(3'd0), .s_axi_awvalid(av), .s_axi_awready(ar),
         .s_axi_wdata(wd), .s_axi_wstrb(4'hf), .s_axi_wvalid(av), .s_axi_wready(), .s_axi_bresp(), .s_axi_bvalid(), .s_axi_bready(1'b1),
         .s_axi_araddr(8'd0), .s_axi_arprot(3'd0), .s_axi_arvalid(1'b0), .s_axi_arready(), .s_axi_rdata(), .s_axi_rresp(), .s_axi_rvalid(), .s_axi_rready(1'b1),
         .aclk(clk), .aresetn(rstn), .s_axis_tdata(cmd), .s_axis_tvalid(cv_new), .s_axis_tready(cr_new), .m_axis_tdata(d_new), .m_axis_tvalid(v_new), .m_axis_tready(1'b1));

@@ -1,20 +1,21 @@
 """
-Driver for the slim 8-tone readout generator (firmware/ip/qick2_sg_mux8).
+Driver for the slim 8-tone readout generator (firmware/ip/axis_sg_mux8_v3).
 """
 import time
 import numpy as np
 from .generator import AbsMuxSignalGen
 
 
-class Qick2SgMux8(AbsMuxSignalGen):
+class AxisSgMux8V3(AbsMuxSignalGen):
     """
     8 tones with their own frequency, phase and gain, full speed, no DAC mixer, and one edge window for all pulses.
 
     Tones are declared and pulsed like those of axis_sg_mux8_v1, with one difference: the tones are added without any
     scaling. The gains of the tones that play together must not add up to more than 1 (checked when a pulse is added).
-    The register map is at the top of qick2_sg_mux8.v.
+    The register map is at the top of axis_sg_mux8_v3.v.
     """
-    bindto = ['QICK2:QICK2:qick2_sg_mux8:1.0']
+    bindto = ['QICK2:QICK2:axis_sg_mux8_v3:1.0',
+              'QICK2:QICK2:qick2_sg_mux8:1.0']      # name in bitstreams built before 2026-12-28
     HAS_MIXER = False
     HAS_GAIN = True
     HAS_PHASE = True

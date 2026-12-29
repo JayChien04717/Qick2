@@ -37,9 +37,9 @@ def generators(soc):
     fast = abs(soc["gens"][0]["fs"] - 9584.64) < 1e-6
     # DAC, IP, sampling rate, fabric clock, envelope samples
     tile0 = (9584.64, 599.04, 32768) if fast else (7864.32, 491.52, 16384)
-    want = [("0%d" % b, "axis_signal_gen_v6") + tile0 for b in range(4)] + [("10", "qick2_sg_mux8", 7864.32, 491.52, None)]
+    want = [("0%d" % b, "axis_signal_gen_v6") + tile0 for b in range(4)] + [("10", "axis_sg_mux8_v3", 7864.32, 491.52, None)]
     want += [("1%d" % b, "axis_signal_gen_v6", 7864.32, 491.52, 16384) for b in (1, 2, 3)]
-    want += [("%d%d" % (t, b), "qick2_flux_predist", 3932.16, 245.76, 16384) for t in (2, 3) for b in range(4)]
+    want += [("%d%d" % (t, b), "axis_flux_predist_v1", 3932.16, 245.76, 16384) for t in (2, 3) for b in range(4)]
     for ch, (w, g) in enumerate(zip(want, soc["gens"])):
         got = (g["dac"], g["type"], round(g["fs"], 6), round(g["f_fabric"], 6), g.get("maxlen"))
         assert got == w, "generator %d: %s, expected %s" % (ch, got, w)

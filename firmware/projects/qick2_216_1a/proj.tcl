@@ -12,7 +12,7 @@ set_property ip_output_repo $here/top/top.cache/ip $p
 set_property simulator_language Mixed $p
 
 # Stock QICK IP (outer repository, not modified) and the flux IP
-set_property ip_repo_paths [list [file normalize $here/../../../../firmware/ip] [file normalize $here/../../ip/qick2_flux_predist]] [get_filesets sources_1]
+set_property ip_repo_paths [list [file normalize $here/../../../../firmware/ip] [file normalize $here/../../ip/axis_flux_predist_v1]] [get_filesets sources_1]
 update_ip_catalog -rebuild
 add_files -fileset constrs_1 [list $here/timing.xdc $here/ios.xdc]
 

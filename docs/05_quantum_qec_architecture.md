@@ -21,7 +21,7 @@
 
 ### ③ Qubit Flux Drive 鏈（Z 脈衝，DC ~ 2 GHz）
 - **硬體層**：搭配自製 **DC-coupled** 轉接板（主動差動轉單端放大＋符合 PG269 `DAC_Link_Coupling = DC` 共模/VOP 規範，**不可接磁性 Balun**）。
-- **FPGA 層（`qick2_flux_predist`）**：去掉 DDS（純實數基頻），Phase 1 做 **4 極點高解析 IIR**（18-bit 係數、48-bit 狀態），短 FIR 為選配，**Crosstalk 矩陣暫時移除（等單路穩定後再視需要新增）**，無論動態分支怎麼跑都能維持平整脈衝。
+- **FPGA 層（`axis_flux_predist_v1`）**：去掉 DDS（純實數基頻），Phase 1 做 **4 極點高解析 IIR**（18-bit 係數、48-bit 狀態），短 FIR 為選配，**Crosstalk 矩陣暫時移除（等單路穩定後再視需要新增）**，無論動態分支怎麼跑都能維持平整脈衝。
 
 ### ④ 獨立第二顆 Bitstream（之後再做）
 - 若需要 **`4–8 GHz` 單頻、`≤ 1 ns` 時間解析度、最低雜訊底的光發射偵測**，**獨立做 `emission_1dac.bit`**（只開 1 DAC + 1 ADC、關閉其餘 Tile 與邏輯，免類比 Mixer 靠雙時脈 `2.4576 / 2.21184 GSPS` + 外部 BPF + RFDC Fine NCO + `÷2` 高阻帶 FIR），不要混進 16-DAC 量子控制 `.bit` 裡。

@@ -14,7 +14,7 @@
 //   Coefficients are signed Q0.17 in [17:0]. For g the extra right shift e is in [23:20].
 `timescale 1ns / 1ps
 `default_nettype none
-module qick2_flux_predist #(
+module axis_flux_predist_v1 #(
     parameter integer N      = 9,      // envelope memory: 2^N clocks (8 samples each)
     parameter integer N_FAST = 1,      // 1..2
     parameter integer N_SLOW = 3       // 1..8
@@ -58,7 +58,7 @@ module qick2_flux_predist #(
     output wire         m_axis_tvalid,
     input  wire         m_axis_tready
 );
-    qick2_flux_core #(.N(N), .N_FAST(N_FAST), .N_SLOW(N_SLOW)) u_core (
+    fx_core #(.N(N), .N_FAST(N_FAST), .N_SLOW(N_SLOW)) u_core (
         .s_axi_aclk(s_axi_aclk), .s_axi_aresetn(s_axi_aresetn),
         .s_axi_awaddr(s_axi_awaddr[8:2]), .s_axi_awvalid(s_axi_awvalid), .s_axi_awready(s_axi_awready),
         .s_axi_wdata(s_axi_wdata), .s_axi_wvalid(s_axi_wvalid), .s_axi_wready(s_axi_wready),

@@ -98,7 +98,7 @@ def connect(bit=None, hwh=None, adc_rate=None):
         raise SettingsError("%s not found" % os.path.normpath(design))
     import_qickv2(bit is None)
     soc = QickSoc(design, adc_sample_rates={2: adc_rate} if adc_rate else None)
-    if soc["gens"][MUX]["type"] != "qick2_sg_mux8" or soc["gens"][8]["type"] != "qick2_flux_predist":
+    if soc["gens"][MUX]["type"] != "axis_sg_mux8_v3" or soc["gens"][8]["type"] != "axis_flux_predist_v1":
         raise SettingsError("this example is for qick2_216_1b, but %s is another firmware" % design)
     return soc
 

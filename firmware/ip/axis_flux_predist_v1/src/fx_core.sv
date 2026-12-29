@@ -1,7 +1,7 @@
 // Registers, clock crossings, envelope memory; connects the pulse player to the pre-distortion.
 `timescale 1ns / 1ps
 `default_nettype none
-module qick2_flux_core #(
+module fx_core #(
     parameter integer N = 9, parameter integer N_FAST = 1, parameter integer N_SLOW = 3
 ) (
     input  wire         s_axi_aclk, s_axi_aresetn,

@@ -1,4 +1,4 @@
-// Registers, clock crossings, phase accumulators, tone distribution and window for qick2_sg_mux8.
+// Registers, clock crossings, phase accumulators, tone distribution and window for axis_sg_mux8_v3.
 // Register map: see the top file.
 `timescale 1ns / 1ps
 `default_nettype none

@@ -25,8 +25,8 @@ from .drivers.tproc import *
 from .drivers.peripherals import *
 from .drivers.xcom import *
 from .drivers.qick2_drivers import *
-from .drivers.flux import Qick2FluxPredist
-from .drivers.mux import Qick2SgMux8
+from .drivers.flux import AxisFluxPredistV1
+from .drivers.mux import AxisSgMux8V3
 from .drivers.ro_select import Qick2RoSelect
 from .board_utils import read_dac_avtt, set_dac_avtt
 
@@ -1753,7 +1753,7 @@ class QickSoc(Overlay, QickConfig):
 
     def _flux_gen(self, ch):
         gen = self.gens[ch]
-        if not isinstance(gen, Qick2FluxPredist):
+        if not isinstance(gen, AxisFluxPredistV1):
             raise RuntimeError("generator %d is a %s, not a flux generator" % (ch, gen['type']))
         return gen
 
@@ -1809,7 +1809,7 @@ class QickSoc(Overlay, QickConfig):
 
     def _slim_mux(self, ch):
         gen = self.gens[ch]
-        if not isinstance(gen, Qick2SgMux8):
+        if not isinstance(gen, AxisSgMux8V3):
             raise RuntimeError("generator %d is a %s, which has no edge window" % (ch, gen['type']))
         return gen
 

@@ -39,7 +39,7 @@
 | **Tile 0 XY（`0..3`）取樣率** | **`9.58464 GSPS`**（`599.04 MHz`） | **`9.58464 GSPS`**（`2.5–4.31 GHz` 無鏡像落入 `2.5–5.0 GHz`） | 同左 | 相同 |
 | **Tile 1 XY（`5..7`）** | 3× `int4_v2`（`6.88 GSPS`，`1.72 GHz` 範圍，`19–38 µs`） | 3× `v6`（`7.86 GSPS` 全頻段，**`N=10` → `2.08 µs`**） | 同左 | 滿足 `≥ 2 µs` |
 | **Tile 0 XY 波形長度** | `1.71–6.84 µs`（`N=12/10/11/10`） | 4 路都是 **`3.42 µs`**（`N=11`） | 同左 | 滿足 `≥ 2 µs` |
-| **Tiles 2–3（`8..15`）** | 8× `int4_v2`（AC RF，`6.88 GSPS`，`19 µs`，無預失真） | 8× `qick2_flux_predist`（DC，4 極點預失真，邊緣 **`N=11` → `8.33 µs`**＋無限長 `flat_top`） | 同左 | 刻意升級給 Flux |
+| **Tiles 2–3（`8..15`）** | 8× `int4_v2`（AC RF，`6.88 GSPS`，`19 µs`，無預失真） | 8× `axis_flux_predist_v1`（DC，4 極點預失真，邊緣 **`N=11` → `8.33 µs`**＋無限長 `flat_top`） | 同左 | 刻意升級給 Flux |
 | RF 板 v2 控制（SPI／GPIO） | 有 | 無 | 用自製轉接板時不需要；若用 RF 板 v2 才需補上（11 節） | 待確認 |
 | time tagger | 有 | 無 | 不在需求內 | 刻意移除 |
 
@@ -169,6 +169,21 @@
 
 沿用 `axis_signal_gen_v6`，不使用 P1 的 `qick2_xy_drive`。需要 DRAG 時直接寫進 I/Q 波形。
 
+**要不要做新的 XY IP（2026-12-28 評估）：目前不需要。** 官方 v6 滿足全部需求，也是官方韌體實際在用的版本；它不是理論上最好的，但可改進的地方現在用不到。
+
+| 項目 | 官方 `v6` 量到的值 | 自己重做能改善多少 | 現在需要嗎 |
+| :--- | :--- | :--- | :--- |
+| 功能 | 全頻段、I/Q 任意波形、頻率／相位／gain 硬體掃描 | — | 已足夠 |
+| 數位 SFDR | 滿 gain 時 `94–97 dBc`（RTL 模擬） | 差不多 | 不需要 |
+| 數位 SNR | `72 dB`（同上，整個 Nyquist 頻寬） | 約 `86 dB`（和新 mux 相同的算法） | 不需要：`100 fs` 時脈抖動在 `4 GHz` 時的上限約 `52 dB` |
+| 有包絡的脈衝最大振幅 | 滿刻度的 `0.5`（只有 tone 時是 `1.0`） | 最多 `2×`（`+6 dB`） | XY 功率不夠時才需要 |
+| 單獨繞線 `599.04 MHz`（`N=11`） | `WNS +0.263 ns` | 試過兩處修改（減法移進 DSP、管線不用 reset），輸出逐位元相同，但只有 `+0.170 ns` | 不採用 |
+| BRAM | `N=11` 時每路 `64`，其中 DDS 查表佔 `32` | 改用新 mux 的無查表算法，7 路估計省約 `224`（晶片的 `21%`） | 要更長的波形時才需要 |
+
+- 時序量法和 mux 相同：布局繞線時多要求 `0.25 ns`，再用真實週期量。
+- 1b 全晶片的 XY 時序只剩 `+0.001 ns`，但單獨繞線有 `+0.263 ns`，所以瓶頸是全晶片的走線與擁塞，不是 IP 的邏輯。
+- **什麼時候再做**：需要更大的 XY 振幅、比 `3.42 µs` 更長的任意波形，或 BRAM 不夠時。最後兩欄的「估計」還沒有實作驗證。
+
 | 取樣率 | `Fs/2`（Nyquist 邊界） | Zone 1 可用（`0.05–0.45 Fs`） | Zone 2 可用（`0.55–0.95 Fs`） | `2.5–5.0 GHz` 鏡像風險 | `≥ 2 µs` 所需 `N` |
 | :--- | :---: | :---: | :---: | :--- | :---: |
 | **`9.58464 GSPS`（Tile 0 目標）** | **`4.792 GHz`** | **`0.05–4.31 GHz`**（鏡像在 **`5.27–9.53 GHz`**，全在 `5.0 GHz` 之外） | `5.27–9.10 GHz` | **推薦**：`2.5–4.31 GHz` 內無任何鏡像落入 `2.5–5.0 GHz`；僅 `4.31–5.0 GHz` 接近邊界 | **`N=11`（`3.42 µs`）**；`N=10` 只有 `1.71 µs` |
@@ -179,7 +194,7 @@
   - 使用者的重點頻段是 **`2.5–5.0 GHz`**，在 `7.86432 GSPS` 下 `Fs/2 = 3.932 GHz` 正好切進核心頻段：`3.0 GHz` 會產生 `4.86 GHz` 鏡像、`4.5 GHz` 會產生 `3.36 GHz` 鏡像，而且 `3.54–4.33 GHz` 鏡像距主頻 `< 0.79 GHz`。
   - **升到 `9.58464 GSPS` 後**，`2.5–4.31 GHz` 全落在 Zone 1 且鏡像被推到 **`5.27–7.08 GHz`（完全離開 `2.5–5.0 GHz`）**，高於 `5.0 GHz`（`5.27–7.0 GHz`）也可走 Zone 2。只剩 `4.31–5.0 GHz` 靠近 Nyquist 邊界（`4.33–5.0 GHz` 可改用 Tile 1 的 Zone 2，只是鏡像會落回 `2.86–3.53 GHz`）。
   - *(註：就算推到 Gen 3 DAC 硬體上限 `9.8304 GSPS`［`614.4 MHz` fabric］，`Fs/2 = 4.915 GHz` 仍切過 `4.9–5.0 GHz`，且時序難度更高，因此先維持官方驗證過的 `9.58464 GSPS`。)*
-- **Tile 1 的 3 路 XY（`DAC11..13`）維持 `7.86432 GSPS`**：因與 `qick2_sg_mux8`（`DAC10`）共用 Tile 1 時脈，正好當作 `4.33–7.0 GHz` 的互補輸出。
+- **Tile 1 的 3 路 XY（`DAC11..13`）維持 `7.86432 GSPS`**：因與 `axis_sg_mux8_v3`（`DAC10`）共用 Tile 1 時脈，正好當作 `4.33–7.0 GHz` 的互補輸出。
 - **Tile 0 上 `599.04 MHz` 的難度（2026-12-27 更正）**：官方 `rfbv2_standard` 就是用 4 顆**未修改**的 `axis_signal_gen_v6` 跑 `599.04 MHz`，繞線結果是 `WNS = −0.005 ns`、2 個失敗端點（使用者日常已在板上穩定使用；本計畫 7.2 節建置關卡仍要求 `WNS ≥ 0` 才能產出 `.bit`）。官方最差兩條路徑有 86–93% 延遲是走線，所以**先試布局策略與減輕擁塞，不行再改 pipeline**。
 
 ---
@@ -240,7 +255,7 @@ Look-ahead 架構另以逐位元整數模型驗證：同一條線路、`8 µs` D
 - **固定延遲**：從命令到輸出固定 45 clk（`183 ns`）。它不影響波形，但 XY 與 flux 的相對延遲校正要把它算進去。
 - **RFDC 設定**：已用 Vivado 確認（見第 7 節 0b）。Real 資料走 `No DUC` 時只接受 1×、16 samples/clk，所以原本的「bypass＋2×」和備案「`1.96608 GSPS`、1×、8 samples/clk」都不合法。改用 `DUC 0 to Fs/2`、Real→Real、2×、8 samples/clk，fabric 時脈同樣是 `245.76 MHz`。
 - **實務操作與已知限制（開工前必讀）**：
-  - **更新係數（已加忙線保護）**：寫 `CTRL` 後，下一次 AXI 寫入會自動等到這次更新生效（模擬為 3–4 個 AXI clock），`DC` 與係數不會新舊混用。flux 時脈停止時最多等 64 個 AXI clock，不會卡住匯流排。`qick2_sg_mux8` 只擋重複的更新要求，更新期間（約 `0.55 µs`）仍不可改寫暫存器，要先讀 `STATUS[1]`。
+  - **更新係數（已加忙線保護）**：寫 `CTRL` 後，下一次 AXI 寫入會自動等到這次更新生效（模擬為 3–4 個 AXI clock），`DC` 與係數不會新舊混用。flux 時脈停止時最多等 64 個 AXI clock，不會卡住匯流排。`axis_sg_mux8_v3` 只擋重複的更新要求，更新期間（約 `0.55 µs`）仍不可改寫暫存器，要先讀 `STATUS[1]`。
   - **`flat_top` 滿刻度減半坑**：`outsel 0` 為包絡 ÷ 2，照官方 `qick` 的 `flat_top` 算法最大輸出只剩滿刻度一半（`−6 dB`）。**`qickv2` 已改用 `outsel 2` 邊緣搭配 `outsel 1` 平台**，flux 通道的 `const`、`arb`、`flat_top` 在同一個 gain 下輸出相同，`gain = 1` 就是滿刻度。
   - **`flat_top` 的最短長度**：`t_clk = 245.76 MHz` 時，上升緣至少 `12.21 ns`、上升緣加平台至少 `24.41 ns`，更短要用單一包絡（見 2.2 節）。
   - **`CTRL[1]` 清除狀態（`130 clk`）限制**：只能在輸出閒置且不需保留長拖尾時呼叫，不可隨意插在 pulse 之間以免打斷 `τ = 30 µs` 級別的衰減補償。
@@ -276,7 +291,7 @@ Look-ahead 架構另以逐位元整數模型驗證：同一條線路、`8 µs` D
 | 再加每路 8-tap FIR（估算） | ~2,450（57.4%） | 847（78.4%） |
 | *（封存對照）`1c` 雙 ADC 現況（合成後實際值，未加 6.3 節）* | *2,001（46.8%）* | *699.5（64.8%）* |
 
-單顆實測基準（取自 1a 繞線報告 `routed_utilization_hier.rpt`）：`axis_signal_gen_v6`（`N=9`）= `48 BRAM / 83 DSP`、`qick2_flux_predist`（`N=9`）= `2 BRAM / 59 DSP`、`axis_dyn_readout_v1` = `16 BRAM / 157 DSP`、`axis_weighted_buffer`（`N_BUF=N_WGT=11`）= `18.5 BRAM / 4 DSP`、（`N_BUF=N_WGT=8`）= `15.5 BRAM / 4 DSP`。若 flux 改用 2 快＋2 慢，每路 86 DSP，8 路共多 216 DSP。拿掉第 2 顆 ADC 後，DSP `45%`、BRAM `78%`，比 `v24`（`2,160 DSP / 1,042 BRAM`）與 `1a`（`1,904 DSP / 930 BRAM`）都更寬鬆，也更有利於 Tile 0 收斂 `599.04 MHz`。**FIR 上限先維持每路 8 tap**，等 1b（v3.4）收斂後再評估。
+單顆實測基準（取自 1a 繞線報告 `routed_utilization_hier.rpt`）：`axis_signal_gen_v6`（`N=9`）= `48 BRAM / 83 DSP`、`axis_flux_predist_v1`（`N=9`）= `2 BRAM / 59 DSP`、`axis_dyn_readout_v1` = `16 BRAM / 157 DSP`、`axis_weighted_buffer`（`N_BUF=N_WGT=11`）= `18.5 BRAM / 4 DSP`、（`N_BUF=N_WGT=8`）= `15.5 BRAM / 4 DSP`。若 flux 改用 2 快＋2 慢，每路 86 DSP，8 路共多 216 DSP。拿掉第 2 顆 ADC 後，DSP `45%`、BRAM `78%`，比 `v24`（`2,160 DSP / 1,042 BRAM`）與 `1a`（`1,904 DSP / 930 BRAM`）都更寬鬆，也更有利於 Tile 0 收斂 `599.04 MHz`。**FIR 上限先維持每路 8 tap**，等 1b（v3.4）收斂後再評估。
 
 **Readout 埠數對照（`1b` 單 ADC，補上第 2 路 `dyn_readout` 後共 10 路）：**
 
@@ -295,13 +310,13 @@ Look-ahead 架構另以逐位元整數模型驗證：同一條線路、`8 µs` D
 | 8 個 PFB 通道 `N_BUF`／`N_WGT` | 8 | **10** | `6.7 → 26.7 µs`（對齊官方 1,024 點） | `+8 BRAM` |
 | 原有 `dyn_readout` `N_BUF`／`N_WGT` | 11 | **12** | `6.7 → 13.3 µs`（對齊官方 4,096 點） | `+4 BRAM` |
 | 第 2 路 `axis_dyn_readout_v1`＋`weighted_buffer`（`N_BUF=N_WGT=12`） | 無 | **新增 1 路** | `1 → 2` 路（滿足需求上限） | **`+38.5 BRAM`、`+161 DSP`** |
-| 8 路 `qick2_flux_predist` `N` | 9 | **11** | 邊緣／任意波形 **`2.08 → 8.33 µs`**（`≥ 5 µs`） | **`+48 BRAM`** |
+| 8 路 `axis_flux_predist_v1` `N` | 9 | **11** | 邊緣／任意波形 **`2.08 → 8.33 µs`**（`≥ 5 µs`） | **`+48 BRAM`** |
 | 3 路 Tile 1 XY `v6`（`DAC11..13`）`N` | 9 | **10** | `1.04 → 2.08 µs`（`≥ 2 µs`） | `0`（原本的 BRAM 沒用滿） |
 | 4 路 Tile 0 XY `v6`（`DAC00..03`）`N` | 9 | **11**（`9.58 GSPS`） | `1.04 → 3.42 µs`（`≥ 2 µs`） | `+64 BRAM`（`N=10` 時是 `0`） |
 
 - 分兩步做，兩步的合成關卡、`.hwh` 檢查與全部離線測試都通過：先在 `7.86432 GSPS` 加大記憶體與補 `dyn_readout`，再把 Tile 0 切到 `9.58464 GSPS`。
 - 第 2 路 `dyn_readout` 接 `vin21`（ADC Tile 2 block 1），在 `qickv2` 裡是 readout 9；原本的 0（`dyn`）與 1–8（PFB）編號不變。
-- **`599.04 MHz` 的餘裕很小**：第一次繞線 `RFDAC0_CLK` 是 `−0.002 ns`（2 個端點），再整體重繞一次後是 `+0.002 ns`。最差的路徑都在官方 `axis_signal_gen_v6` 裡，大多是走線延遲。改任何設計後都可能再變負，`impl.tcl` 會自動重試；一直收不進來時，先在 `v6` 加 pipeline，或把 Tile 0 降回 `7.86432 GSPS`（`proj.tcl -tclargs 7.86432`）。
+- **`599.04 MHz` 的餘裕很小**：第一次繞線 `RFDAC0_CLK` 是 `−0.002 ns`（2 個端點），再整體重繞一次後是 `+0.002 ns`；IP 改名後重跑，從 `−0.057 ns` 收到 `+0.001 ns`。最差的路徑都在官方 `axis_signal_gen_v6` 裡，大多是走線延遲。改任何設計後都可能再變負，`impl.tcl` 會自動重試；一直收不進來時，先在 `v6` 加 pipeline，或把 Tile 0 降回 `7.86432 GSPS`（`proj.tcl -tclargs 7.86432`）。
 
 ---
 
@@ -309,11 +324,11 @@ Look-ahead 架構另以逐位元整數模型驗證：同一條線路、`8 µs` D
 
 | 階段 | 工作 | 通過條件 |
 | :--- | :--- | :--- |
-| **0a（通過）** | 新 flux IP [`qick2_flux_predist`](../firmware/ip/qick2_flux_predist/README.md)：RTL、逐位元 Python 模型、testbench、單獨繞線腳本 | 逐位元一致（約 14.8 萬個樣本，含寫完 `CTRL` 立刻改寫全部係數）；5.3 節測例誤差 `0.0048%`（規格 `0.02%`，16-bit 輸出）；`245.76 MHz` 單獨繞線 `WNS = +1.417 ns`（規格 `+0.2 ns`） |
+| **0a（通過）** | 新 flux IP [`axis_flux_predist_v1`](../firmware/ip/axis_flux_predist_v1/README.md)：RTL、逐位元 Python 模型、testbench、單獨繞線腳本 | 逐位元一致（約 14.8 萬個樣本，含寫完 `CTRL` 立刻改寫全部係數）；5.3 節測例誤差 `0.0048%`（規格 `0.02%`，16-bit 輸出）；`245.76 MHz` 單獨繞線 `WNS = +1.417 ns`（規格 `+0.2 ns`） |
 | **0b（IP 設定已確認）** | Flux tile：`DUC 0 to Fs/2`、Real→Real、2×、8 samples/clk、DC coupling → `245.76 MHz`；ADC 五種取樣率（real、1×、8 samples/clk）與 Tile 0 `9.58464 GSPS` → `599.04 MHz` 也都合法 | 剩下的檢查併入 1a：BD 實際接上的時脈與 IP 要求一致 |
 | **0c** | 視需要以平常使用的官方韌體或 `v24` 量 ADC 在 `5.5–7.5 GHz` 的增益、SNR 與邊界滾降 | 確認實際可用保護帶寬度 |
 | **1a（繞線通過，尚未上板）** | v24 換上 8 路 flux；Tile 1 改接 `clk_dac1`；`t_clk` 改為 `245.76 MHz`，與 flux 同一條 `clk_dac2`。專案在 [`qick2_216_1a`](../firmware/projects/qick2_216_1a/README.md)，繞線後 1,904 DSP（45%）、930 BRAM（86%）、`WNS = 0.000 ns`、`WHS = +0.010 ns`、繞線錯誤 0 | 全晶片 `WNS ≥ 0`（**已通過**）；上板後 XY、mux、readout 與 v24 表現一致；flux 步階響應通過 |
-| **1b（主線，v3.4）** | 精簡 mux [`qick2_sg_mux8`](../firmware/ip/qick2_sg_mux8/README.md)、每 tone gain、邊緣窗、**維持單一 ADC（`Tile 2 blk 2`）**。6.3 節已全部補齊（`N_BUF/N_WGT = 10/12`、第 2 路 `dyn_readout`、flux `N=11` `8.33 µs`、XY `≥ 2 µs`），**全晶片繞線通過（`1,925 DSP / 842 BRAM`、`WNS +0.002 ns`），已產生 `.bit`**；並將 **Tile 0 升級為 `9.58464 GSPS`（`599.04 MHz`，`N=11`）** 以確保 `2.5–4.31 GHz` 無鏡像落入 `2.5–5.0 GHz` | IP：255 種 tone 組合逐位元一致、SFDR 最差 `97.3 dBc`、`491.52 MHz` OOC `WNS = +0.351 ns`（`0.25 ns` over-constraint；預設 `+0.101 ns`）。全晶片：`WNS ≥ 0`、1.1 節全部達標 |
+| **1b（主線，v3.4）** | 精簡 mux [`axis_sg_mux8_v3`](../firmware/ip/axis_sg_mux8_v3/README.md)、每 tone gain、邊緣窗、**維持單一 ADC（`Tile 2 blk 2`）**。6.3 節已全部補齊（`N_BUF/N_WGT = 10/12`、第 2 路 `dyn_readout`、flux `N=11` `8.33 µs`、XY `≥ 2 µs`），**全晶片繞線通過（`1,925 DSP / 842 BRAM`、`WNS +0.001 ns`），已產生 `.bit`**；並將 **Tile 0 升級為 `9.58464 GSPS`（`599.04 MHz`，`N=11`）** 以確保 `2.5–4.31 GHz` 無鏡像落入 `2.5–5.0 GHz` | IP：255 種 tone 組合逐位元一致、SFDR 最差 `97.3 dBc`、`491.52 MHz` OOC `WNS = +0.351 ns`（`0.25 ns` over-constraint；預設 `+0.101 ns`）。全晶片：`WNS ≥ 0`、1.1 節全部達標 |
 | **1c（已封存）** | 原雙 ADC 方案（[`qick2_216_1c`](../firmware/projects/qick2_216_1c/README.md)＋[`qick2_ro_select`](../firmware/ip/qick2_ro_select/README.md)），2026-12-27 決定維持單一 ADC，不列入主線，僅保留已完成的合成與離線模擬紀錄 | 封存 |
 | **2a** | 選配短 FIR（依 1b v3.4 實測資源決定）；**Flux Crosstalk Matrix 先自範圍移除，等單路預失真上機穩定後再評估是否獨立加掛（建議稀疏相鄰耦合）** | 依 1b 實測資源與步階響應決定範圍 |
 | **2b** | 分散式 sequencer、`XCOM`（見 [`11`](./11_phase2_distributed_sequencer_and_compiler.md)） | 開工前依本計畫時脈重算 |
@@ -331,8 +346,8 @@ Look-ahead 架構另以逐位元整數模型驗證：同一條線路、`8 µs` D
 | 精簡 mux，1–8 tone 任選、邊緣窗 | RTL 與模型逐位元一致；驅動產生的命令重播到 RTL（42,480 個樣本） | 通過 |
 | 一顆 ADC 跨 zone 收 8 個 tone | `1b` 的 `.hwh` 經驅動設定後，8 個 tone 送進官方 PFB 的 RTL（[`sim_pfb`](../firmware/projects/qick2_216_1b/sim_pfb/run.sh)） | 通過：5 組取樣率都收得到，殘餘漣波 `≤ −54.1 dB`；故意寫錯的 2 種暫存器都被抓到 |
 | 6.3 節全部項目（`N_BUF/N_WGT`、2 路 `dyn_readout`、flux `N=11`、XY `≥ 2 µs`） | 在 `1b` 重跑合成關卡與全部離線測試；flux `N=11` 單獨模擬與繞線 | 通過（合成） |
-| Tile 0 `9.58464 GSPS`（`599.04 MHz`，`N=11`） | 放入 `1b` 重跑合成與繞線 | 通過，但沒有餘裕：繞線後 `RFDAC0_CLK` `+0.002 ns` |
-| 1b 全晶片（v3.4 主線） | 合成關卡與繞線（含 6.3 節與 Tile 0 升級） | 通過：`WNS +0.002`、`WHS +0.010 ns`、繞線錯誤 0，已產生 `.bit`（未上板） |
+| Tile 0 `9.58464 GSPS`（`599.04 MHz`，`N=11`） | 放入 `1b` 重跑合成與繞線 | 通過，但沒有餘裕：繞線後 `RFDAC0_CLK` `+0.001 ns` |
+| 1b 全晶片（v3.4 主線） | 合成關卡與繞線（含 6.3 節與 Tile 0 升級） | 通過：`WNS +0.001`、`WHS +0.007 ns`、繞線錯誤 0，已產生 `.bit`（未上板） |
 | 1c 全晶片（已封存） | 雙 ADC 紀錄保留於 `qick2_216_1c/`（不列入主線） | 封存 |
 | 報告用的 Vivado 模擬紀錄 | mux、flux、readout 的波形視窗截圖與檢查結果，用最終的 `1b` 設計重跑：[`firmware/vivado_sim`](../firmware/vivado_sim/README.md) | 完成 |
 
@@ -358,7 +373,7 @@ Phase 1a 的 `.hwh` 與上游 `qick` 相容，但**軟體採用獨立套件 `pyt
 | 問題（已對照原始碼） | 本計畫的處理 |
 | :--- | :--- |
 | `signal_gen.v` 以截斷取代 rounding | Phase 1a 不動；確認時序有餘裕後再修 |
-| `sg_mux8.v` 粗略縮放、無邊緣窗；`dds_top.v` 的 `GAIN_REG` 沒有與 `WE_REG` 同步 | 已在 `qick2_sg_mux8` 修正，Phase 1b 換上 |
+| `sg_mux8.v` 粗略縮放、無邊緣窗；`dds_top.v` 的 `GAIN_REG` 沒有與 `WE_REG` 同步 | 已在 `axis_sg_mux8_v3` 修正，Phase 1b 換上 |
 | mux 與 PFB 的頻率不受 tProc 控制 | 不改；初期掃頻用軟體即可（3.3 節） |
 | `AbsMuxSignalGen.set_tones()` 呼叫不存在的 `set_all_int()`，直接用會出錯 | `qickv2` 已修正 |
 | `axis_pfb_readout_v4` 只有 7 taps/branch，且內部截斷 | 先量鄰近 tone 的實際串擾，不足再升級 |
@@ -404,7 +419,7 @@ Phase 1a 的 `.hwh` 與上游 `qick` 相容，但**軟體採用獨立套件 `pyt
 
 | 類別 | 內容 |
 | :--- | :--- |
-| **實測**（Vivado 報告、HWH、原始碼） | 6.1 節全部數字；9.1 節 P1 繞線結果與 `122.880 MHz` 時脈錯誤；1a 全晶片繞線結果（含 flux IP 在全晶片中的時序）；5.4 節回授迴路、0a flux IP 與 1b mux IP 的單獨繞線（含 `qick2_sg_mux8` over-constraint 條件）；RFDC IP 接受的 flux、ADC（`Decimation_Mode = 2`）、Tile 0 設定（0b）；v24 的 tile 時脈接法與 `Multi_Tile_Sync`；`qick_processor` `IN_PORT_QTY ≤ 16`、`axis_switch` ≤ 16；`clk_core` 的 MMCM 設定；官方 `rfbv2_standard` 的 Block Design 設定與繞線時序報告；1b（v3.4）全晶片繞線結果；已封存 1c 的全晶片合成結果；上游 `tProc v2` Active Reset (`read_and_jump`) 與 `axis_sg_mux8_v1` 架構；取樣率只能調降；mux 與 PFB 頻率由 AXI 暫存器設定；第 8、9 節的 RTL 問題 |
+| **實測**（Vivado 報告、HWH、原始碼） | 6.1 節全部數字；9.1 節 P1 繞線結果與 `122.880 MHz` 時脈錯誤；1a 全晶片繞線結果（含 flux IP 在全晶片中的時序）；5.4 節回授迴路、0a flux IP 與 1b mux IP 的單獨繞線（含 `axis_sg_mux8_v3` over-constraint 條件）；RFDC IP 接受的 flux、ADC（`Decimation_Mode = 2`）、Tile 0 設定（0b）；v24 的 tile 時脈接法與 `Multi_Tile_Sync`；`qick_processor` `IN_PORT_QTY ≤ 16`、`axis_switch` ≤ 16；`clk_core` 的 MMCM 設定；官方 `rfbv2_standard` 的 Block Design 設定與繞線時序報告；1b（v3.4）全晶片繞線結果；已封存 1c 的全晶片合成結果；上游 `tProc v2` Active Reset (`read_and_jump`) 與 `axis_sg_mux8_v1` 架構；取樣率只能調降；mux 與 PFB 頻率由 AXI 暫存器設定；第 8、9 節的 RTL 問題 |
 | **計算／模擬** | 頻段與鏡像、單一 ADC 的 5 組取樣率滾降帶、mix-mode 響應、tone 縮放損失、flux 誤差（逐位元模型）、起始時間拍差（跨時脈 IP 模擬）、tProc 在 `245.76／215.04 MHz` 的命令傳送與 `TIME` 指令（RTL 模擬）、`qickv2` 載入 1a 的 `.hwh` 並列出 16 個產生器（假的 PYNQ 環境）、`qickv2` 用 1b 的 `.hwh` 產生的 flux 命令與暫存器寫入（重播到 `sg_translator`＋flux RTL，6.6 萬個輸出樣本與模型逐位元一致；mux 同樣方式 4.2 萬個樣本一致；[腳本](../firmware/vivado_sim/run.sh)）、軟體掃頻與 active reset 的編譯、mux 數位 SFDR、6.2／6.3 節資源估算（其中 `0.1 dB` 積分權重損耗尚未附計算前提，待核對） |
 | **待驗證** | ADC 在 `6–7.5 GHz` 的表現（0c）；bypass 模式的可用頻段比例（取 `0–0.45` 與 `0.55–0.95 Fs`，PG269 原文未能逐字核對）；1b（v3.4）的 `.bit` 上板載入與輸出；1a 的 `.bit` 上板載入與輸出；RFDC 2× 內插濾波器的實際通帶；XY 與 flux 起始時間差的上板量測（1a）；軟體掃頻時各點之間的相位連續性 |
 
