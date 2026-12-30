@@ -1,0 +1,261 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2023.1 (win64) Build 3865809 Sun May  7 15:05:29 MDT 2023
+| Date         : Tue Dec 29 12:07:15 2026
+| Host         : DESKTOP-J6AS8FH running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -hierarchical_depth 3 -file C:/Users/zx123/Desktop/qick-main/FPGA_tutorial/firmware/projects/qick2_216_1b/reports/routed_utilization_hier.rpt
+| Design       : d_1_wrapper
+| Device       : xczu49dr-ffvf1760-2-e
+| Speed File   : -2
+| Design State : Physopt postRoute
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++-------------------------------+------------------------------------------------------------------------------+------------+------------+---------+-------+--------+--------+--------+------+------------+
+|            Instance           |                                    Module                                    | Total LUTs | Logic LUTs | LUTRAMs |  SRLs |   FFs  | RAMB36 | RAMB18 | URAM | DSP Blocks |
++-------------------------------+------------------------------------------------------------------------------+------------+------------+---------+-------+--------+--------+--------+------+------------+
+| d_1_wrapper                   |                                                                        (top) |     170053 |     136740 |    8078 | 25235 | 291071 |    782 |    120 |    0 |       1925 |
+|   (d_1_wrapper)               |                                                                        (top) |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|   d_1_i                       |                                                                          d_1 |     169625 |     136332 |    8058 | 25235 | 290330 |    782 |    120 |    0 |       1925 |
+|     (d_1_i)                   |                                                                          d_1 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axi_dma_avg               |                                                            d_1_axi_dma_avg_0 |       1103 |       1016 |       8 |    79 |   1673 |      1 |      1 |    0 |          0 |
+|       (axi_dma_avg)           |                                                            d_1_axi_dma_avg_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                    d_1_axi_dma_avg_0_axi_dma |       1103 |       1016 |       8 |    79 |   1673 |      1 |      1 |    0 |          0 |
+|     axi_dma_buf               |                                                            d_1_axi_dma_buf_0 |        899 |        813 |       8 |    78 |   1365 |      1 |      0 |    0 |          0 |
+|       (axi_dma_buf)           |                                                            d_1_axi_dma_buf_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                    d_1_axi_dma_buf_0_axi_dma |        899 |        813 |       8 |    78 |   1365 |      1 |      0 |    0 |          0 |
+|     axi_dma_gen               |                                                            d_1_axi_dma_gen_0 |        461 |        429 |       0 |    32 |    751 |      1 |      0 |    0 |          0 |
+|       (axi_dma_gen)           |                                                            d_1_axi_dma_gen_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                    d_1_axi_dma_gen_0_axi_dma |        461 |        429 |       0 |    32 |    751 |      1 |      0 |    0 |          0 |
+|     axi_dma_mr                |                                                             d_1_axi_dma_mr_0 |        896 |        810 |       8 |    78 |   1365 |      1 |      0 |    0 |          0 |
+|       (axi_dma_mr)            |                                                             d_1_axi_dma_mr_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                     d_1_axi_dma_mr_0_axi_dma |        896 |        810 |       8 |    78 |   1365 |      1 |      0 |    0 |          0 |
+|     axi_dma_tproc             |                                                          d_1_axi_dma_tproc_0 |       2629 |       2503 |      32 |    94 |   4078 |      7 |      2 |    0 |          0 |
+|       (axi_dma_tproc)         |                                                          d_1_axi_dma_tproc_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                  d_1_axi_dma_tproc_0_axi_dma |       2629 |       2503 |      32 |    94 |   4078 |      7 |      2 |    0 |          0 |
+|     axi_dma_wgt               |                                                            d_1_axi_dma_wgt_0 |        463 |        431 |       0 |    32 |    751 |      1 |      0 |    0 |          0 |
+|       (axi_dma_wgt)           |                                                            d_1_axi_dma_wgt_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                    d_1_axi_dma_wgt_0_axi_dma |        463 |        431 |       0 |    32 |    751 |      1 |      0 |    0 |          0 |
+|     axi_intc_0                |                                                             d_1_axi_intc_0_0 |        131 |        131 |       0 |     0 |    125 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                    d_1_axi_intc_0_0_axi_intc |        131 |        131 |       0 |     0 |    125 |      0 |      0 |    0 |          0 |
+|     axi_smc                   |                                                                d_1_axi_smc_0 |       7180 |       5009 |    2088 |    83 |  11216 |      0 |      0 |    0 |          0 |
+|       (axi_smc)               |                                                                d_1_axi_smc_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                                                        d_1_axi_smc_0_bd_5915 |       7180 |       5009 |    2088 |    83 |  11216 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_0        |                                                     d_1_axis_broadcaster_0_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_0_0_top_d_1_axis_broadcaster_0_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_1        |                                                     d_1_axis_broadcaster_1_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_1_0_top_d_1_axis_broadcaster_1_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_2        |                                                     d_1_axis_broadcaster_2_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_2_0_top_d_1_axis_broadcaster_2_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_3        |                                                     d_1_axis_broadcaster_3_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_3_0_top_d_1_axis_broadcaster_3_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_4        |                                                     d_1_axis_broadcaster_4_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_4_0_top_d_1_axis_broadcaster_4_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_5        |                                                     d_1_axis_broadcaster_5_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_5_0_top_d_1_axis_broadcaster_5_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_6        |                                                     d_1_axis_broadcaster_6_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_6_0_top_d_1_axis_broadcaster_6_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_7        |                                                     d_1_axis_broadcaster_7_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_7_0_top_d_1_axis_broadcaster_7_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_8        |                                                     d_1_axis_broadcaster_8_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_8_0_top_d_1_axis_broadcaster_8_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_broadcaster_9        |                                                     d_1_axis_broadcaster_9_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_broadcaster_9_0_top_d_1_axis_broadcaster_9_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     axis_cdcsync_v1_0         |                                                      d_1_axis_cdcsync_v1_0_0 |        426 |         54 |     372 |     0 |   1053 |      0 |      0 |    0 |          0 |
+|       inst                    |                                      d_1_axis_cdcsync_v1_0_0_axis_cdcsync_v1 |        426 |         54 |     372 |     0 |   1053 |      0 |      0 |    0 |          0 |
+|     axis_cdcsync_v1_2         |                                                      d_1_axis_cdcsync_v1_2_0 |        195 |         49 |     146 |     0 |    415 |      0 |      0 |    0 |          0 |
+|       inst                    |                                      d_1_axis_cdcsync_v1_2_0_axis_cdcsync_v1 |        195 |         49 |     146 |     0 |    415 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_0      |                                                   d_1_axis_clk_cnvrt_avg_0_0 |         97 |         57 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_0_0_axis_clock_converter_v1_1_29_axis_clock_converter |         97 |         57 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_1      |                                                   d_1_axis_clk_cnvrt_avg_1_0 |         99 |         59 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_1_0_axis_clock_converter_v1_1_29_axis_clock_converter |         99 |         59 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_2      |                                                   d_1_axis_clk_cnvrt_avg_2_0 |         96 |         56 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_2_0_axis_clock_converter_v1_1_29_axis_clock_converter |         96 |         56 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_3      |                                                   d_1_axis_clk_cnvrt_avg_3_0 |         99 |         59 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_3_0_axis_clock_converter_v1_1_29_axis_clock_converter |         99 |         59 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_4      |                                                   d_1_axis_clk_cnvrt_avg_4_0 |         98 |         58 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_4_0_axis_clock_converter_v1_1_29_axis_clock_converter |         98 |         58 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_5      |                                                   d_1_axis_clk_cnvrt_avg_5_0 |        100 |         60 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_5_0_axis_clock_converter_v1_1_29_axis_clock_converter |        100 |         60 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_6      |                                                   d_1_axis_clk_cnvrt_avg_6_0 |         98 |         58 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_6_0_axis_clock_converter_v1_1_29_axis_clock_converter |         98 |         58 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_7      |                                                   d_1_axis_clk_cnvrt_avg_7_0 |        100 |         60 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_7_0_axis_clock_converter_v1_1_29_axis_clock_converter |        100 |         60 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_8      |                                                   d_1_axis_clk_cnvrt_avg_8_0 |         98 |         58 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_8_0_axis_clock_converter_v1_1_29_axis_clock_converter |         98 |         58 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_clk_cnvrt_avg_9      |                                                   d_1_axis_clk_cnvrt_avg_9_0 |        100 |         60 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|       inst                    | d_1_axis_clk_cnvrt_avg_9_0_axis_clock_converter_v1_1_29_axis_clock_converter |        100 |         60 |      40 |     0 |    220 |      0 |      0 |    0 |          0 |
+|     axis_dyn_readout_v1_0     |                                                  d_1_axis_dyn_readout_v1_0_0 |       6133 |       1468 |      48 |  4617 |  12013 |     16 |      0 |    0 |        157 |
+|       (axis_dyn_readout_v1_0) |                                                  d_1_axis_dyn_readout_v1_0_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                              d_1_axis_dyn_readout_v1_0_0_axis_dyn_readout_v1 |       6133 |       1468 |      48 |  4617 |  12013 |     16 |      0 |    0 |        157 |
+|     axis_dyn_readout_v1_1     |                                                  d_1_axis_dyn_readout_v1_1_0 |       6129 |       1464 |      48 |  4617 |  11996 |     16 |      0 |    0 |        157 |
+|       (axis_dyn_readout_v1_1) |                                                  d_1_axis_dyn_readout_v1_1_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                              d_1_axis_dyn_readout_v1_1_0_axis_dyn_readout_v1 |       6129 |       1464 |      48 |  4617 |  11996 |     16 |      0 |    0 |        157 |
+|     axis_flux_predist_v1_0    |                                                 d_1_axis_flux_predist_v1_0_0 |       3462 |       2833 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|       inst                    |                            d_1_axis_flux_predist_v1_0_0_axis_flux_predist_v1 |       3462 |       2833 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|     axis_flux_predist_v1_1    |                                                 d_1_axis_flux_predist_v1_1_0 |       3461 |       2832 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|       inst                    |                            d_1_axis_flux_predist_v1_1_0_axis_flux_predist_v1 |       3461 |       2832 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|     axis_flux_predist_v1_2    |                                                 d_1_axis_flux_predist_v1_2_0 |       3463 |       2834 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|       inst                    |                            d_1_axis_flux_predist_v1_2_0_axis_flux_predist_v1 |       3463 |       2834 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|     axis_flux_predist_v1_3    |                                                 d_1_axis_flux_predist_v1_3_0 |       3462 |       2833 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|       inst                    |                            d_1_axis_flux_predist_v1_3_0_axis_flux_predist_v1 |       3462 |       2833 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|     axis_flux_predist_v1_4    |                                                 d_1_axis_flux_predist_v1_4_0 |       3462 |       2833 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|       inst                    |                            d_1_axis_flux_predist_v1_4_0_axis_flux_predist_v1 |       3462 |       2833 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|     axis_flux_predist_v1_5    |                                                 d_1_axis_flux_predist_v1_5_0 |       3463 |       2834 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|       inst                    |                            d_1_axis_flux_predist_v1_5_0_axis_flux_predist_v1 |       3463 |       2834 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|     axis_flux_predist_v1_6    |                                                 d_1_axis_flux_predist_v1_6_0 |       3463 |       2834 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|       inst                    |                            d_1_axis_flux_predist_v1_6_0_axis_flux_predist_v1 |       3463 |       2834 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|     axis_flux_predist_v1_7    |                                                 d_1_axis_flux_predist_v1_7_0 |       3463 |       2834 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|       inst                    |                            d_1_axis_flux_predist_v1_7_0_axis_flux_predist_v1 |       3463 |       2834 |      32 |   597 |   7856 |      8 |      0 |    0 |         59 |
+|     axis_mux8_cmd_cdc         |                                                      d_1_axis_mux8_cmd_cdc_0 |         83 |         59 |      24 |     0 |    185 |      0 |      0 |    0 |          0 |
+|       inst                    |    d_1_axis_mux8_cmd_cdc_0_axis_clock_converter_v1_1_29_axis_clock_converter |         83 |         59 |      24 |     0 |    185 |      0 |      0 |    0 |          0 |
+|     axis_pfb_readout_v4_0     |                                                  d_1_axis_pfb_readout_v4_0_0 |      11816 |       8643 |     444 |  2729 |  23052 |     16 |      0 |    0 |        221 |
+|       (axis_pfb_readout_v4_0) |                                                  d_1_axis_pfb_readout_v4_0_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                              d_1_axis_pfb_readout_v4_0_0_axis_pfb_readout_v4 |      11816 |       8643 |     444 |  2729 |  23052 |     16 |      0 |    0 |        221 |
+|     axis_register_slice_0     |                                                  d_1_axis_register_slice_0_0 |        384 |        128 |       0 |   256 |    520 |      0 |      0 |    0 |          0 |
+|       U0                      |                           d_1_axis_register_slice_0_0_axis_register_slice_nb |        384 |        128 |       0 |   256 |    520 |      0 |      0 |    0 |          0 |
+|     axis_register_slice_1     |                                                  d_1_axis_register_slice_1_0 |        384 |        128 |       0 |   256 |    536 |      0 |      0 |    0 |          0 |
+|       U0                      |                           d_1_axis_register_slice_1_0_axis_register_slice_nb |        384 |        128 |       0 |   256 |    536 |      0 |      0 |    0 |          0 |
+|     axis_register_slice_2     |                                                  d_1_axis_register_slice_2_0 |        373 |        128 |       0 |   245 |    518 |      0 |      0 |    0 |          0 |
+|       U0                      |                           d_1_axis_register_slice_2_0_axis_register_slice_nb |        373 |        128 |       0 |   245 |    518 |      0 |      0 |    0 |          0 |
+|     axis_register_slice_3     |                                                  d_1_axis_register_slice_3_0 |        384 |        128 |       0 |   256 |    518 |      0 |      0 |    0 |          0 |
+|       U0                      |                           d_1_axis_register_slice_3_0_axis_register_slice_nb |        384 |        128 |       0 |   256 |    518 |      0 |      0 |    0 |          0 |
+|     axis_register_slice_4     |                                                  d_1_axis_register_slice_4_0 |        126 |        126 |       0 |     0 |    240 |      0 |      0 |    0 |          0 |
+|       inst                    |  d_1_axis_register_slice_4_0_axis_register_slice_v1_1_28_axis_register_slice |        126 |        126 |       0 |     0 |    240 |      0 |      0 |    0 |          0 |
+|     axis_register_slice_5     |                                                  d_1_axis_register_slice_5_0 |        126 |        126 |       0 |     0 |    240 |      0 |      0 |    0 |          0 |
+|       inst                    |  d_1_axis_register_slice_5_0_axis_register_slice_v1_1_28_axis_register_slice |        126 |        126 |       0 |     0 |    240 |      0 |      0 |    0 |          0 |
+|     axis_register_slice_6     |                                                  d_1_axis_register_slice_6_0 |        126 |        126 |       0 |     0 |    240 |      0 |      0 |    0 |          0 |
+|       inst                    |  d_1_axis_register_slice_6_0_axis_register_slice_v1_1_28_axis_register_slice |        126 |        126 |       0 |     0 |    240 |      0 |      0 |    0 |          0 |
+|     axis_register_slice_7     |                                                  d_1_axis_register_slice_7_0 |        126 |        126 |       0 |     0 |    240 |      0 |      0 |    0 |          0 |
+|       inst                    |  d_1_axis_register_slice_7_0_axis_register_slice_v1_1_28_axis_register_slice |        126 |        126 |       0 |     0 |    240 |      0 |      0 |    0 |          0 |
+|     axis_sg_mux8_v3_0         |                                                      d_1_axis_sg_mux8_v3_0_0 |       3301 |       2744 |     344 |   213 |  15978 |      0 |      9 |    0 |        292 |
+|       inst                    |                                      d_1_axis_sg_mux8_v3_0_0_axis_sg_mux8_v3 |       3301 |       2744 |     344 |   213 |  15978 |      0 |      9 |    0 |        292 |
+|     axis_signal_gen_v6_0      |                                                   d_1_axis_signal_gen_v6_0_0 |       6135 |       5271 |      80 |   784 |  10163 |     64 |      0 |    0 |         83 |
+|       inst                    |                                d_1_axis_signal_gen_v6_0_0_axis_signal_gen_v6 |       6135 |       5271 |      80 |   784 |  10163 |     64 |      0 |    0 |         83 |
+|     axis_signal_gen_v6_1      |                                                   d_1_axis_signal_gen_v6_1_0 |       6304 |       5439 |      80 |   785 |  10404 |     64 |      0 |    0 |         83 |
+|       inst                    |                                d_1_axis_signal_gen_v6_1_0_axis_signal_gen_v6 |       6304 |       5439 |      80 |   785 |  10404 |     64 |      0 |    0 |         83 |
+|     axis_signal_gen_v6_2      |                                                   d_1_axis_signal_gen_v6_2_0 |       6209 |       5344 |      80 |   785 |   9859 |     64 |      0 |    0 |         83 |
+|       inst                    |                                d_1_axis_signal_gen_v6_2_0_axis_signal_gen_v6 |       6209 |       5344 |      80 |   785 |   9859 |     64 |      0 |    0 |         83 |
+|     axis_signal_gen_v6_3      |                                                   d_1_axis_signal_gen_v6_3_0 |       6176 |       5311 |      80 |   785 |   9906 |     64 |      0 |    0 |         83 |
+|       inst                    |                                d_1_axis_signal_gen_v6_3_0_axis_signal_gen_v6 |       6176 |       5311 |      80 |   785 |   9906 |     64 |      0 |    0 |         83 |
+|     axis_signal_gen_v6_4      |                                                   d_1_axis_signal_gen_v6_4_0 |       6181 |       5316 |      80 |   785 |   9872 |     32 |     32 |    0 |         83 |
+|       inst                    |                                d_1_axis_signal_gen_v6_4_0_axis_signal_gen_v6 |       6181 |       5316 |      80 |   785 |   9872 |     32 |     32 |    0 |         83 |
+|     axis_signal_gen_v6_5      |                                                   d_1_axis_signal_gen_v6_5_0 |       6185 |       5320 |      80 |   785 |   9604 |     32 |     32 |    0 |         83 |
+|       inst                    |                                d_1_axis_signal_gen_v6_5_0_axis_signal_gen_v6 |       6185 |       5320 |      80 |   785 |   9604 |     32 |     32 |    0 |         83 |
+|     axis_signal_gen_v6_6      |                                                   d_1_axis_signal_gen_v6_6_0 |       6195 |       5330 |      80 |   785 |   9644 |     32 |     32 |    0 |         83 |
+|       inst                    |                                d_1_axis_signal_gen_v6_6_0_axis_signal_gen_v6 |       6195 |       5330 |      80 |   785 |   9644 |     32 |     32 |    0 |         83 |
+|     axis_switch_avg           |                                                        d_1_axis_switch_avg_0 |        350 |        350 |       0 |     0 |    261 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_switch_avg_0_axis_switch_v1_1_28_axis_switch |        350 |        350 |       0 |     0 |    261 |      0 |      0 |    0 |          0 |
+|     axis_switch_buf           |                                                        d_1_axis_switch_buf_0 |        223 |        223 |       0 |     0 |    261 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_switch_buf_0_axis_switch_v1_1_28_axis_switch |        223 |        223 |       0 |     0 |    261 |      0 |      0 |    0 |          0 |
+|     axis_switch_ddr           |                                                        d_1_axis_switch_ddr_0 |        208 |        208 |       0 |     0 |    221 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_switch_ddr_0_axis_switch_v1_1_28_axis_switch |        208 |        208 |       0 |     0 |    221 |      0 |      0 |    0 |          0 |
+|     axis_switch_gen           |                                                        d_1_axis_switch_gen_0 |       1470 |       1470 |       0 |     0 |   1115 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_switch_gen_0_axis_switch_v1_1_28_axis_switch |       1470 |       1470 |       0 |     0 |   1115 |      0 |      0 |    0 |          0 |
+|     axis_switch_mr            |                                                         d_1_axis_switch_mr_0 |        483 |        483 |       0 |     0 |   1311 |      0 |      0 |    0 |          0 |
+|       inst                    |                         d_1_axis_switch_mr_0_axis_switch_v1_1_28_axis_switch |        483 |        483 |       0 |     0 |   1311 |      0 |      0 |    0 |          0 |
+|     axis_switch_wgt           |                                                        d_1_axis_switch_wgt_0 |       1248 |       1248 |       0 |     0 |    823 |      0 |      0 |    0 |          0 |
+|       inst                    |                        d_1_axis_switch_wgt_0_axis_switch_v1_1_28_axis_switch |       1248 |       1248 |       0 |     0 |    823 |      0 |      0 |    0 |          0 |
+|     axis_tmux_v1_0            |                                                         d_1_axis_tmux_v1_0_0 |          2 |          2 |       0 |     0 |    256 |      0 |      0 |    0 |          0 |
+|       inst                    |                                            d_1_axis_tmux_v1_0_0_axis_tmux_v1 |          2 |          2 |       0 |     0 |    256 |      0 |      0 |    0 |          0 |
+|     axis_v6_cmd_cdc_0         |                                                      d_1_axis_v6_cmd_cdc_0_0 |        137 |         57 |      80 |     0 |    385 |      0 |      0 |    0 |          0 |
+|       inst                    |    d_1_axis_v6_cmd_cdc_0_0_axis_clock_converter_v1_1_29_axis_clock_converter |        137 |         57 |      80 |     0 |    385 |      0 |      0 |    0 |          0 |
+|     axis_v6_cmd_cdc_1         |                                                      d_1_axis_v6_cmd_cdc_1_0 |        138 |         58 |      80 |     0 |    385 |      0 |      0 |    0 |          0 |
+|       inst                    |    d_1_axis_v6_cmd_cdc_1_0_axis_clock_converter_v1_1_29_axis_clock_converter |        138 |         58 |      80 |     0 |    385 |      0 |      0 |    0 |          0 |
+|     axis_v6_cmd_cdc_2         |                                                      d_1_axis_v6_cmd_cdc_2_0 |        139 |         59 |      80 |     0 |    385 |      0 |      0 |    0 |          0 |
+|       inst                    |    d_1_axis_v6_cmd_cdc_2_0_axis_clock_converter_v1_1_29_axis_clock_converter |        139 |         59 |      80 |     0 |    385 |      0 |      0 |    0 |          0 |
+|     axis_weighted_buffer_0    |                                                 d_1_axis_weighted_buffer_0_0 |        885 |        767 |     100 |    18 |   1586 |     22 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_0_0_axis_weighted_buffer |        885 |        767 |     100 |    18 |   1586 |     22 |      1 |    0 |          4 |
+|     axis_weighted_buffer_1    |                                                 d_1_axis_weighted_buffer_1_0 |        888 |        770 |     100 |    18 |   1586 |     22 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_1_0_axis_weighted_buffer |        888 |        770 |     100 |    18 |   1586 |     22 |      1 |    0 |          4 |
+|     axis_weighted_buffer_2    |                                                 d_1_axis_weighted_buffer_2_0 |        881 |        763 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_2_0_axis_weighted_buffer |        881 |        763 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|     axis_weighted_buffer_3    |                                                 d_1_axis_weighted_buffer_3_0 |        880 |        762 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_3_0_axis_weighted_buffer |        880 |        762 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|     axis_weighted_buffer_4    |                                                 d_1_axis_weighted_buffer_4_0 |        881 |        763 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_4_0_axis_weighted_buffer |        881 |        763 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|     axis_weighted_buffer_5    |                                                 d_1_axis_weighted_buffer_5_0 |        881 |        763 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_5_0_axis_weighted_buffer |        881 |        763 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|     axis_weighted_buffer_6    |                                                 d_1_axis_weighted_buffer_6_0 |        880 |        762 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_6_0_axis_weighted_buffer |        880 |        762 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|     axis_weighted_buffer_7    |                                                 d_1_axis_weighted_buffer_7_0 |        881 |        763 |     100 |    18 |   1569 |     16 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_7_0_axis_weighted_buffer |        881 |        763 |     100 |    18 |   1569 |     16 |      1 |    0 |          4 |
+|     axis_weighted_buffer_8    |                                                 d_1_axis_weighted_buffer_8_0 |        881 |        763 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_8_0_axis_weighted_buffer |        881 |        763 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|     axis_weighted_buffer_9    |                                                 d_1_axis_weighted_buffer_9_0 |        880 |        762 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|       inst                    |                            d_1_axis_weighted_buffer_9_0_axis_weighted_buffer |        880 |        762 |     100 |    18 |   1566 |     16 |      1 |    0 |          4 |
+|     clk104_gpio               |                                                            d_1_clk104_gpio_0 |         31 |         31 |       0 |     0 |     42 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                   d_1_clk104_gpio_0_axi_gpio |         31 |         31 |       0 |     0 |     42 |      0 |      0 |    0 |          0 |
+|     clk_core                  |                                                               d_1_clk_core_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |                                                       d_1_clk_core_0_clk_wiz |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     ddr4                      |                                                              ddr4_imp_WWAZVX |      18550 |      15669 |    1812 |  1069 |  26343 |     29 |      1 |    0 |          3 |
+|       axi_smc_1               |                                                              d_1_axi_smc_1_0 |       6852 |       4880 |    1212 |   760 |  10351 |      0 |      0 |    0 |          0 |
+|       axis_buffer_ddr_v1_0    |                                                   d_1_axis_buffer_ddr_v1_0_0 |       1058 |       1058 |       0 |     0 |   2595 |      4 |      0 |    0 |          0 |
+|       axis_clock_converter_0  |                                                 d_1_axis_clock_converter_0_0 |        206 |         58 |     148 |     0 |    604 |      0 |      0 |    0 |          0 |
+|       axis_dwidth_converter_0 |                                                d_1_axis_dwidth_converter_0_0 |         11 |         11 |       0 |     0 |    300 |      0 |      0 |    0 |          0 |
+|       ddr4_0                  |                                                                 d_1_ddr4_0_0 |      10412 |       9652 |     452 |   308 |  12460 |     25 |      1 |    0 |          3 |
+|       rst_ddr4                |                                                               d_1_rst_ddr4_0 |         13 |         12 |       0 |     1 |     33 |      0 |      0 |    0 |          0 |
+|     mr_buffer_et_0            |                                                         d_1_mr_buffer_et_0_0 |        632 |        452 |     180 |     0 |    719 |      8 |      0 |    0 |          0 |
+|       U0                      |                                          d_1_mr_buffer_et_0_0_mr_buffer_v1_0 |        632 |        452 |     180 |     0 |    719 |      8 |      0 |    0 |          0 |
+|     ps8_0_axi_periph          |                                                       d_1_ps8_0_axi_periph_0 |       2990 |       2905 |      40 |    45 |   2325 |      0 |      0 |    0 |          0 |
+|       s00_couplers            |                                                       s00_couplers_imp_4LOF0 |       1234 |       1149 |      40 |    45 |   1353 |      0 |      0 |    0 |          0 |
+|       tier2_xbar_0            |                                                           d_1_tier2_xbar_0_0 |        260 |        260 |       0 |     0 |    141 |      0 |      0 |    0 |          0 |
+|       tier2_xbar_1            |                                                           d_1_tier2_xbar_1_0 |        251 |        251 |       0 |     0 |    141 |      0 |      0 |    0 |          0 |
+|       tier2_xbar_2            |                                                           d_1_tier2_xbar_2_0 |        251 |        251 |       0 |     0 |    141 |      0 |      0 |    0 |          0 |
+|       tier2_xbar_3            |                                                           d_1_tier2_xbar_3_0 |        259 |        259 |       0 |     0 |    138 |      0 |      0 |    0 |          0 |
+|       tier2_xbar_4            |                                                           d_1_tier2_xbar_4_0 |        253 |        253 |       0 |     0 |    138 |      0 |      0 |    0 |          0 |
+|       tier2_xbar_5            |                                                           d_1_tier2_xbar_5_0 |        203 |        203 |       0 |     0 |    133 |      0 |      0 |    0 |          0 |
+|       xbar                    |                                                                   d_1_xbar_0 |        279 |        279 |       0 |     0 |    140 |      0 |      0 |    0 |          0 |
+|     qick_processor_0          |                                                       d_1_qick_processor_0_0 |      11742 |      11742 |       0 |     0 |  11178 |     97 |      1 |    0 |          2 |
+|       inst                    |                                   d_1_qick_processor_0_0_axis_qick_processor |      11742 |      11742 |       0 |     0 |  11178 |     97 |      1 |    0 |          2 |
+|     rst_100                   |                                                                d_1_rst_100_0 |         17 |         16 |       0 |     1 |     38 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                 d_1_rst_100_0_proc_sys_reset |         17 |         16 |       0 |     1 |     38 |      0 |      0 |    0 |          0 |
+|     rst_adc2                  |                                                               d_1_rst_adc2_0 |         35 |         34 |       0 |     1 |     69 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                d_1_rst_adc2_0_proc_sys_reset |         35 |         34 |       0 |     1 |     69 |      0 |      0 |    0 |          0 |
+|     rst_core                  |                                                               d_1_rst_core_0 |         14 |         13 |       0 |     1 |     51 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                d_1_rst_core_0_proc_sys_reset |         14 |         13 |       0 |     1 |     51 |      0 |      0 |    0 |          0 |
+|     rst_dac0                  |                                                               d_1_rst_dac0_0 |         17 |         16 |       0 |     1 |     33 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                d_1_rst_dac0_0_proc_sys_reset |         17 |         16 |       0 |     1 |     33 |      0 |      0 |    0 |          0 |
+|     rst_dac1                  |                                                               d_1_rst_dac1_0 |         14 |         13 |       0 |     1 |     33 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                d_1_rst_dac1_0_proc_sys_reset |         14 |         13 |       0 |     1 |     33 |      0 |      0 |    0 |          0 |
+|     rst_dac2                  |                                                               d_1_rst_dac2_0 |         14 |         13 |       0 |     1 |     77 |      0 |      0 |    0 |          0 |
+|       U0                      |                                                d_1_rst_dac2_0_proc_sys_reset |         14 |         13 |       0 |     1 |     77 |      0 |      0 |    0 |          0 |
+|     sg_translator_0           |                                                        d_1_sg_translator_0_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_1           |                                                        d_1_sg_translator_1_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_10          |                                                       d_1_sg_translator_10_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_11          |                                                       d_1_sg_translator_11_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_12          |                                                       d_1_sg_translator_12_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_13          |                                                       d_1_sg_translator_13_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_14          |                                                       d_1_sg_translator_14_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_15          |                                                       d_1_sg_translator_15_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_16          |                                                       d_1_sg_translator_16_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_17          |                                                       d_1_sg_translator_17_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_2           |                                                        d_1_sg_translator_2_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_3           |                                                        d_1_sg_translator_3_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_4           |                                                        d_1_sg_translator_4_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_5           |                                                        d_1_sg_translator_5_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_6           |                                                        d_1_sg_translator_6_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_7           |                                                        d_1_sg_translator_7_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_8           |                                                        d_1_sg_translator_8_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     sg_translator_9           |                                                        d_1_sg_translator_9_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     usp_rf_data_converter_0   |                                                d_1_usp_rf_data_converter_0_0 |       6443 |       6443 |       0 |     0 |   4748 |      0 |      0 |    0 |          0 |
+|       inst                    |                                          d_1_usp_rf_data_converter_0_0_block |       6443 |       6443 |       0 |     0 |   4748 |      0 |      0 |    0 |          0 |
+|     xlconcat_intc             |                                                          d_1_xlconcat_intc_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     zynq_ultra_ps_e_0         |                                                      d_1_zynq_ultra_ps_e_0_0 |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|       inst                    |               d_1_zynq_ultra_ps_e_0_0_zynq_ultra_ps_e_v3_5_0_zynq_ultra_ps_e |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|   dbg_hub                     |                                                                      dbg_hub |        428 |        408 |      20 |     0 |    741 |      0 |      0 |    0 |          0 |
+|     (dbg_hub)                 |                                                                      dbg_hub |          0 |          0 |       0 |     0 |      0 |      0 |      0 |    0 |          0 |
+|     inst                      |                                                           xsdbm_v3_0_0_xsdbm |        428 |        408 |      20 |     0 |    741 |      0 |      0 |    0 |          0 |
+|       BSCANID.u_xsdbm_id      |                                                        xsdbm_v3_0_0_xsdbm_id |        428 |        408 |      20 |     0 |    741 |      0 |      0 |    0 |          0 |
++-------------------------------+------------------------------------------------------------------------------+------------+------------+---------+-------+--------+--------+--------+------+------------+
+* Note: The sum of lower-level cells may be larger than their parent cells total, due to cross-hierarchy LUT combining
+
+

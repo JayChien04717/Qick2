@@ -1,0 +1,1419 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2023.1 (win64) Build 3865809 Sun May  7 15:05:29 MDT 2023
+| Date              : Sun Dec 27 07:28:41 2026
+| Host              : DESKTOP-J6AS8FH running 64-bit major release  (build 9200)
+| Command           : report_timing -delay_type min_max -max_paths 25 -nworst 1 -file C:/Users/zx123/Desktop/qick-main/FPGA_tutorial/firmware/projects/qick2_216_1a/reports/routed_critical_paths.rpt
+| Design            : d_1_wrapper
+| Device            : xczu49dr-ffvf1760
+| Speed File        : -2  PRODUCTION 1.32 01-31-2021
+| Design State      : Physopt postRoute
+| Temperature Grade : E
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.000ns  (required time - arrival time)
+  Source:                 d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/pinc_r2_reg[1]/C
+                            (rising edge-triggered cell FDRE clocked by RFDAC1_CLK  {rise@0.000ns fall@1.018ns period=2.035ns})
+  Destination:            d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/GEN_phase[5].phase_v0_r2_reg[5][31]_srl2___signal_gen_top_i_signal_gen_i_ctrl_i_en_reg_r2_reg_r/D
+                            (rising edge-triggered cell SRL16E clocked by RFDAC1_CLK  {rise@0.000ns fall@1.018ns period=2.035ns})
+  Path Group:             RFDAC1_CLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            2.035ns  (RFDAC1_CLK rise@2.035ns - RFDAC1_CLK rise@0.000ns)
+  Data Path Delay:        1.954ns  (logic 0.403ns (20.622%)  route 1.551ns (79.378%))
+  Logic Levels:           4  (CARRY8=4)
+  Clock Path Skew:        0.028ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    3.447ns = ( 5.482 - 2.035 ) 
+    Source Clock Delay      (SCD):    3.819ns
+    Clock Pessimism Removal (CPR):    0.400ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Clock Net Delay (Source):      3.108ns (routing 1.589ns, distribution 1.519ns)
+  Clock Net Delay (Destination): 2.903ns (routing 1.444ns, distribution 1.459ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFDAC1_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFDAC_X0Y1           RFDAC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx1_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y1           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.336     0.336 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx1_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.245     0.581    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac1_bufg_gt_0
+    BUFG_GT_X1Y135       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.711 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac1_bufg_gt/O
+    X2Y3 (CLOCK_ROOT)    net (fo=87390, routed)       3.108     3.819    d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/aclk
+    SLICE_X21Y238        FDRE                                         r  d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/pinc_r2_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X21Y238        FDRE (Prop_AFF2_SLICEM_C_Q)
+                                                      0.080     3.899 r  d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/pinc_r2_reg[1]/Q
+                         net (fo=35, routed)          1.096     4.995    d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/pinc_N[5]
+    SLICE_X2Y207         CARRY8 (Prop_CARRY8_SLICEL_S[0]_CO[7])
+                                                      0.190     5.185 r  d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[5]_carry/CO[7]
+                         net (fo=1, routed)           0.026     5.211    d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[5]_carry_n_0
+    SLICE_X2Y208         CARRY8 (Prop_CARRY8_SLICEL_CI_CO[7])
+                                                      0.015     5.226 r  d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[5]_carry__0/CO[7]
+                         net (fo=1, routed)           0.026     5.252    d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[5]_carry__0_n_0
+    SLICE_X2Y209         CARRY8 (Prop_CARRY8_SLICEL_CI_CO[7])
+                                                      0.015     5.267 r  d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[5]_carry__1/CO[7]
+                         net (fo=1, routed)           0.052     5.319    d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[5]_carry__1_n_0
+    SLICE_X2Y210         CARRY8 (Prop_CARRY8_SLICEL_CI_O[6])
+                                                      0.103     5.422 r  d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[5]_carry__2/O[6]
+                         net (fo=1, routed)           0.351     5.773    d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[5]_69[31]
+    SLICE_X1Y209         SRL16E                                       r  d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/GEN_phase[5].phase_v0_r2_reg[5][31]_srl2___signal_gen_top_i_signal_gen_i_ctrl_i_en_reg_r2_reg_r/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFDAC1_CLK rise edge)
+                                                      2.035     2.035 r  
+    RFDAC_X0Y1           RFDAC                        0.000     2.035 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx1_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y1           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.281     2.316 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx1_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.149     2.465    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac1_bufg_gt_0
+    BUFG_GT_X1Y135       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     2.579 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac1_bufg_gt/O
+    X2Y3 (CLOCK_ROOT)    net (fo=87390, routed)       2.903     5.482    d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/aclk
+    SLICE_X1Y209         SRL16E                                       r  d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/GEN_phase[5].phase_v0_r2_reg[5][31]_srl2___signal_gen_top_i_signal_gen_i_ctrl_i_en_reg_r2_reg_r/CLK
+                         clock pessimism              0.400     5.882    
+                         clock uncertainty           -0.035     5.847    
+    SLICE_X1Y209         SRL16E (Setup_F5LUT_SLICEM_CLK_D)
+                                                     -0.074     5.773    d_1_i/axis_signal_gen_v6_5/inst/signal_gen_top_i/signal_gen_i/ctrl_i/GEN_phase[5].phase_v0_r2_reg[5][31]_srl2___signal_gen_top_i_signal_gen_i_ctrl_i_en_reg_r2_reg_r
+  -------------------------------------------------------------------
+                         required time                          5.773    
+                         arrival time                          -5.773    
+  -------------------------------------------------------------------
+                         slack                                  0.000    
+
+Slack (MET) :             0.009ns  (required time - arrival time)
+  Source:                 d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/pinc_r2_reg[25]/C
+                            (rising edge-triggered cell FDRE clocked by RFDAC0_CLK  {rise@0.000ns fall@1.018ns period=2.035ns})
+  Destination:            d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/GEN_phase[15].phase_v0_r2_reg[15][31]_srl2___signal_gen_top_i_signal_gen_i_ctrl_i_en_reg_r2_reg_r/D
+                            (rising edge-triggered cell SRL16E clocked by RFDAC0_CLK  {rise@0.000ns fall@1.018ns period=2.035ns})
+  Path Group:             RFDAC0_CLK
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            2.035ns  (RFDAC0_CLK rise@2.035ns - RFDAC0_CLK rise@0.000ns)
+  Data Path Delay:        1.773ns  (logic 0.364ns (20.532%)  route 1.409ns (79.468%))
+  Logic Levels:           2  (CARRY8=1 LUT2=1)
+  Clock Path Skew:        -0.135ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    3.132ns = ( 5.167 - 2.035 ) 
+    Source Clock Delay      (SCD):    3.564ns
+    Clock Pessimism Removal (CPR):    0.297ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Clock Net Delay (Source):      2.853ns (routing 1.381ns, distribution 1.472ns)
+  Clock Net Delay (Destination): 2.588ns (routing 1.255ns, distribution 1.333ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFDAC0_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFDAC_X0Y0           RFDAC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx0_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y0           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.336     0.336 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx0_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.245     0.581    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac0_bufg_gt_0
+    BUFG_GT_X1Y110       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.711 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac0_bufg_gt/O
+    X2Y3 (CLOCK_ROOT)    net (fo=49984, routed)       2.853     3.564    d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/aclk
+    SLICE_X33Y124        FDRE                                         r  d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/pinc_r2_reg[25]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X33Y124        FDRE (Prop_GFF_SLICEL_C_Q)
+                                                      0.079     3.643 r  d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/pinc_r2_reg[25]/Q
+                         net (fo=46, routed)          1.042     4.685    d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/pinc_N[29]
+    SLICE_X22Y191        LUT2 (Prop_B6LUT_SLICEL_I1_O)
+                                                      0.051     4.736 r  d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[15]_carry__2_i_7/O
+                         net (fo=1, routed)           0.009     4.745    d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[15]_carry__2_i_7_n_0
+    SLICE_X22Y191        CARRY8 (Prop_CARRY8_SLICEL_S[1]_O[7])
+                                                      0.234     4.979 r  d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[15]_carry__2/O[7]
+                         net (fo=1, routed)           0.358     5.337    d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/phase_v0[15]_76[31]
+    SLICE_X21Y191        SRL16E                                       r  d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/GEN_phase[15].phase_v0_r2_reg[15][31]_srl2___signal_gen_top_i_signal_gen_i_ctrl_i_en_reg_r2_reg_r/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFDAC0_CLK rise edge)
+                                                      2.035     2.035 r  
+    RFDAC_X0Y0           RFDAC                        0.000     2.035 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx0_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y0           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.281     2.316 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx0_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.149     2.465    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac0_bufg_gt_0
+    BUFG_GT_X1Y110       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     2.579 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac0_bufg_gt/O
+    X2Y3 (CLOCK_ROOT)    net (fo=49984, routed)       2.588     5.167    d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/aclk
+    SLICE_X21Y191        SRL16E                                       r  d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/GEN_phase[15].phase_v0_r2_reg[15][31]_srl2___signal_gen_top_i_signal_gen_i_ctrl_i_en_reg_r2_reg_r/CLK
+                         clock pessimism              0.297     5.464    
+                         clock uncertainty           -0.035     5.429    
+    SLICE_X21Y191        SRL16E (Setup_G5LUT_SLICEM_CLK_D)
+                                                     -0.082     5.347    d_1_i/axis_signal_gen_v6_3/inst/signal_gen_top_i/signal_gen_i/ctrl_i/GEN_phase[15].phase_v0_r2_reg[15][31]_srl2___signal_gen_top_i_signal_gen_i_ctrl_i_en_reg_r2_reg_r
+  -------------------------------------------------------------------
+                         required time                          5.347    
+                         arrival time                          -5.337    
+  -------------------------------------------------------------------
+                         slack                                  0.009    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_rd_b.gen_rd_b_synth_template.gen_nc_narrow_pipe.doutb_reg_reg[36]/C
+                            (rising edge-triggered cell FDRE clocked by RFDAC0_CLK  {rise@0.000ns fall@1.018ns period=2.035ns})
+  Destination:            d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_rd_b.gen_doutb_pipe.gen_stage.doutb_pipe_reg[0][36]/D
+                            (rising edge-triggered cell FDRE clocked by RFDAC0_CLK  {rise@0.000ns fall@1.018ns period=2.035ns})
+  Path Group:             RFDAC0_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFDAC0_CLK rise@0.000ns - RFDAC0_CLK rise@0.000ns)
+  Data Path Delay:        0.253ns  (logic 0.060ns (23.715%)  route 0.193ns (76.285%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.181ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    3.542ns
+    Source Clock Delay      (SCD):    3.047ns
+    Clock Pessimism Removal (CPR):    0.314ns
+  Clock Net Delay (Source):      2.503ns (routing 1.255ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.831ns (routing 1.381ns, distribution 1.450ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFDAC0_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFDAC_X0Y0           RFDAC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx0_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y0           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.281     0.281 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx0_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.149     0.430    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac0_bufg_gt_0
+    BUFG_GT_X1Y110       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.544 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac0_bufg_gt/O
+    X2Y3 (CLOCK_ROOT)    net (fo=49984, routed)       2.503     3.047    d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/clka
+    SLICE_X42Y127        FDRE                                         r  d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_rd_b.gen_rd_b_synth_template.gen_nc_narrow_pipe.doutb_reg_reg[36]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X42Y127        FDRE (Prop_EFF2_SLICEM_C_Q)
+                                                      0.060     3.107 r  d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_rd_b.gen_rd_b_synth_template.gen_nc_narrow_pipe.doutb_reg_reg[36]/Q
+                         net (fo=1, routed)           0.193     3.300    d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_rd_b.gen_rd_b_synth_template.gen_nc_narrow_pipe.doutb_reg_reg[36]
+    SLICE_X43Y119        FDRE                                         r  d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_rd_b.gen_doutb_pipe.gen_stage.doutb_pipe_reg[0][36]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFDAC0_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFDAC_X0Y0           RFDAC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx0_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y0           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.336     0.336 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx0_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.245     0.581    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac0_bufg_gt_0
+    BUFG_GT_X1Y110       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.711 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac0_bufg_gt/O
+    X2Y3 (CLOCK_ROOT)    net (fo=49984, routed)       2.831     3.542    d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/clka
+    SLICE_X43Y119        FDRE                                         r  d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_rd_b.gen_doutb_pipe.gen_stage.doutb_pipe_reg[0][36]/C
+                         clock pessimism             -0.314     3.228    
+    SLICE_X43Y119        FDRE (Hold_AFF2_SLICEL_C_D)
+                                                      0.062     3.290    d_1_i/axis_signal_gen_v6_0/inst/signal_gen_top_i/fifo_i/xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_rd_b.gen_doutb_pipe.gen_stage.doutb_pipe_reg[0][36]
+  -------------------------------------------------------------------
+                         required time                         -3.290    
+                         arrival time                           3.300    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMA/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMA/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMA/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_A5LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMA
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMA_D1/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMA_D1/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMA_D1/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_A6LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMA_D1
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMB/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMB/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMB/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_B5LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMB
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMB_D1/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMB_D1/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMB_D1/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_B6LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMB_D1
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMC/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMC/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMC/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_C5LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMC
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMC_D1/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMC_D1/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMC_D1/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_C6LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMC_D1
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMD/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMD/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMD/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_D5LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMD
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMD_D1/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMD_D1/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMD_D1/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_D6LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMD_D1
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAME/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAME/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAME/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_E5LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAME
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAME_D1/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAME_D1/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAME_D1/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_E6LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAME_D1
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMF/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMF/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMF/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_F5LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMF
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMF_D1/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMF_D1/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMF_D1/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_F6LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMF_D1
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMG/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMG/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMG/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_G5LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMG
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMG_D1/WADR3
+                            (rising edge-triggered cell RAMD32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMG_D1/WADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMD32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMG_D1/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMD32 (Hold_G6LUT_SLICEM_CLK_WADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMG_D1
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMH/ADR3
+                            (rising edge-triggered cell RAMS32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMS32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMH/ADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMS32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMH/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMS32 (Hold_H5LUT_SLICEM_CLK_ADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMH
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMH_D1/ADR3
+                            (rising edge-triggered cell RAMS32 clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.060ns (27.687%)  route 0.157ns (72.313%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.116ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.960ns
+    Source Clock Delay      (SCD):    2.534ns
+    Clock Pessimism Removal (CPR):    0.309ns
+  Clock Net Delay (Source):      2.148ns (routing 0.900ns, distribution 1.248ns)
+  Clock Net Delay (Destination): 2.434ns (routing 0.988ns, distribution 1.446ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.148     2.534    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/wr_clk
+    SLICE_X68Y278        FDRE                                         r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X68Y278        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.594 r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/wrp_inst/count_value_i_reg[3]/Q
+                         net (fo=83, routed)          0.157     2.751    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/ADDRH3
+    SLICE_X70Y279        RAMS32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMH_D1/ADR3
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.434     2.960    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/WCLK
+    SLICE_X70Y279        RAMS32                                       r  d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMH_D1/CLK
+                         clock pessimism             -0.309     2.650    
+    SLICE_X70Y279        RAMS32 (Hold_H6LUT_SLICEM_CLK_ADR3)
+                                                      0.091     2.741    d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/avg_top_i/fifo_i/xpm_fifo_async_inst/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_14_27/RAMH_D1
+  -------------------------------------------------------------------
+                         required time                         -2.741    
+                         arrival time                           2.751    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/ENABLE_AXIS_SKID.I_INDET_BTT_SKID_BUF/sig_data_reg_out_reg[130]/C
+                            (rising edge-triggered cell FDRE clocked by clk_pl_0  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_S2MM_MMAP_SKID_BUF/sig_data_skid_reg_reg[130]/D
+                            (rising edge-triggered cell FDRE clocked by clk_pl_0  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk_pl_0
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (clk_pl_0 rise@0.000ns - clk_pl_0 rise@0.000ns)
+  Data Path Delay:        0.193ns  (logic 0.058ns (30.029%)  route 0.135ns (69.971%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.121ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.695ns
+    Source Clock Delay      (SCD):    2.359ns
+    Clock Pessimism Removal (CPR):    0.215ns
+  Clock Net Delay (Source):      2.177ns (routing 0.698ns, distribution 1.479ns)
+  Clock Net Delay (Destination): 2.469ns (routing 0.772ns, distribution 1.697ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk_pl_0 rise edge)
+                                                      0.000     0.000 r  
+    PS8_X0Y0             PS8                          0.000     0.000 r  d_1_i/zynq_ultra_ps_e_0/inst/PS8_i/PLCLK[0]
+                         net (fo=1, routed)           0.157     0.157    d_1_i/zynq_ultra_ps_e_0/inst/pl_clk_unbuffered[0]
+    BUFG_PS_X0Y67        BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.025     0.182 r  d_1_i/zynq_ultra_ps_e_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+    X2Y3 (CLOCK_ROOT)    net (fo=83945, routed)       2.177     2.359    d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/ENABLE_AXIS_SKID.I_INDET_BTT_SKID_BUF/m_axi_s2mm_aclk
+    SLICE_X10Y260        FDRE                                         r  d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/ENABLE_AXIS_SKID.I_INDET_BTT_SKID_BUF/sig_data_reg_out_reg[130]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X10Y260        FDRE (Prop_CFF_SLICEL_C_Q)
+                                                      0.058     2.417 r  d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/ENABLE_AXIS_SKID.I_INDET_BTT_SKID_BUF/sig_data_reg_out_reg[130]/Q
+                         net (fo=2, routed)           0.135     2.552    d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_S2MM_MMAP_SKID_BUF/D[130]
+    SLICE_X9Y258         FDRE                                         r  d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_S2MM_MMAP_SKID_BUF/sig_data_skid_reg_reg[130]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk_pl_0 rise edge)
+                                                      0.000     0.000 r  
+    PS8_X0Y0             PS8                          0.000     0.000 r  d_1_i/zynq_ultra_ps_e_0/inst/PS8_i/PLCLK[0]
+                         net (fo=1, routed)           0.198     0.198    d_1_i/zynq_ultra_ps_e_0/inst/pl_clk_unbuffered[0]
+    BUFG_PS_X0Y67        BUFG_PS (Prop_BUFG_PS_I_O)
+                                                      0.028     0.226 r  d_1_i/zynq_ultra_ps_e_0/inst/buffer_pl_clk_0.PL_CLK_0_BUFG/O
+    X2Y3 (CLOCK_ROOT)    net (fo=83945, routed)       2.469     2.695    d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_S2MM_MMAP_SKID_BUF/m_axi_s2mm_aclk
+    SLICE_X9Y258         FDRE                                         r  d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_S2MM_MMAP_SKID_BUF/sig_data_skid_reg_reg[130]/C
+                         clock pessimism             -0.215     2.480    
+    SLICE_X9Y258         FDRE (Hold_HFF2_SLICEL_C_D)
+                                                      0.062     2.542    d_1_i/axi_dma_tproc/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/I_S2MM_MMAP_SKID_BUF/sig_data_skid_reg_reg[130]
+  -------------------------------------------------------------------
+                         required time                         -2.542    
+                         arrival time                           2.552    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/qick_processor_0/inst/QPROC/DISPATCHER/m_axis_tdata_r_reg[14][100]/C
+                            (rising edge-triggered cell FDCE clocked by RFDAC2_CLK  {rise@0.000ns fall@2.034ns period=4.069ns})
+  Destination:            d_1_i/qick2_flux_predist_6/inst/u_core/u_pulse/q_reg_0_15_28_41/RAMA/I
+                            (rising edge-triggered cell RAMD32 clocked by RFDAC2_CLK  {rise@0.000ns fall@2.034ns period=4.069ns})
+  Path Group:             RFDAC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFDAC2_CLK rise@0.000ns - RFDAC2_CLK rise@0.000ns)
+  Data Path Delay:        0.217ns  (logic 0.059ns (27.189%)  route 0.158ns (72.811%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.132ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    3.876ns
+    Source Clock Delay      (SCD):    3.339ns
+    Clock Pessimism Removal (CPR):    0.405ns
+  Clock Net Delay (Source):      2.795ns (routing 1.536ns, distribution 1.259ns)
+  Clock Net Delay (Destination): 3.165ns (routing 1.691ns, distribution 1.474ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFDAC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFDAC_X0Y2           RFDAC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx2_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y2           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.281     0.281 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx2_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.149     0.430    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac2_bufg_gt_0
+    BUFG_GT_X1Y144       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.544 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac2_bufg_gt/O
+    X2Y4 (CLOCK_ROOT)    net (fo=57184, routed)       2.795     3.339    d_1_i/qick_processor_0/inst/QPROC/DISPATCHER/t_clk_i
+    SLICE_X51Y395        FDCE                                         r  d_1_i/qick_processor_0/inst/QPROC/DISPATCHER/m_axis_tdata_r_reg[14][100]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y395        FDCE (Prop_DFF_SLICEL_C_Q)
+                                                      0.059     3.398 r  d_1_i/qick_processor_0/inst/QPROC/DISPATCHER/m_axis_tdata_r_reg[14][100]/Q
+                         net (fo=1, routed)           0.158     3.556    d_1_i/qick2_flux_predist_6/inst/u_core/u_pulse/q_reg_0_15_28_41/DIA0
+    SLICE_X53Y397        RAMD32                                       r  d_1_i/qick2_flux_predist_6/inst/u_core/u_pulse/q_reg_0_15_28_41/RAMA/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFDAC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFDAC_X0Y2           RFDAC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx2_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y2           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.336     0.336 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx2_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.245     0.581    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac2_bufg_gt_0
+    BUFG_GT_X1Y144       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.711 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac2_bufg_gt/O
+    X2Y4 (CLOCK_ROOT)    net (fo=57184, routed)       3.165     3.876    d_1_i/qick2_flux_predist_6/inst/u_core/u_pulse/q_reg_0_15_28_41/WCLK
+    SLICE_X53Y397        RAMD32                                       r  d_1_i/qick2_flux_predist_6/inst/u_core/u_pulse/q_reg_0_15_28_41/RAMA/CLK
+                         clock pessimism             -0.405     3.471    
+    SLICE_X53Y397        RAMD32 (Hold_A5LUT_SLICEM_CLK_I)
+                                                      0.075     3.546    d_1_i/qick2_flux_predist_6/inst/u_core/u_pulse/q_reg_0_15_28_41/RAMA
+  -------------------------------------------------------------------
+                         required time                         -3.546    
+                         arrival time                           3.556    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[15].g_data_sym_casc_buff.i_data_sym_casc_buff/g_buff.i_buff/gen_dly.gen_shiftreg.gen_rtl_delay.delay_bus_reg[1][7]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[9].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]_srl6/D
+                            (rising edge-triggered cell SRL16E clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.130ns  (logic 0.058ns (44.615%)  route 0.072ns (55.385%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.088ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.967ns
+    Source Clock Delay      (SCD):    2.523ns
+    Clock Pessimism Removal (CPR):    0.356ns
+  Clock Net Delay (Source):      2.137ns (routing 0.900ns, distribution 1.237ns)
+  Clock Net Delay (Destination): 2.441ns (routing 0.988ns, distribution 1.453ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.137     2.523    d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[15].g_data_sym_casc_buff.i_data_sym_casc_buff/g_buff.i_buff/aclk
+    SLICE_X66Y272        FDRE                                         r  d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[15].g_data_sym_casc_buff.i_data_sym_casc_buff/g_buff.i_buff/gen_dly.gen_shiftreg.gen_rtl_delay.delay_bus_reg[1][7]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X66Y272        FDRE (Prop_HFF_SLICEM_C_Q)
+                                                      0.058     2.581 r  d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[15].g_data_sym_casc_buff.i_data_sym_casc_buff/g_buff.i_buff/gen_dly.gen_shiftreg.gen_rtl_delay.delay_bus_reg[1][7]/Q
+                         net (fo=1, routed)           0.072     2.653    d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[9].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]
+    SLICE_X66Y273        SRL16E                                       r  d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[9].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]_srl6/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.441     2.967    d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[9].g_data_sym_casc_dly.i_data_sym_casc_dly/aclk
+    SLICE_X66Y273        SRL16E                                       r  d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[9].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]_srl6/CLK
+                         clock pessimism             -0.356     2.611    
+    SLICE_X66Y273        SRL16E (Hold_H6LUT_SLICEM_CLK_D)
+                                                      0.032     2.643    d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[9].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]_srl6
+  -------------------------------------------------------------------
+                         required time                         -2.643    
+                         arrival time                           2.653    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/kd_reg[2][1]/C
+                            (rising edge-triggered cell FDRE clocked by RFDAC2_CLK  {rise@0.000ns fall@2.034ns period=4.069ns})
+  Destination:            d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/g_out[2].d/gn.sr_reg[8][1]_srl10/D
+                            (rising edge-triggered cell SRL16E clocked by RFDAC2_CLK  {rise@0.000ns fall@2.034ns period=4.069ns})
+  Path Group:             RFDAC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFDAC2_CLK rise@0.000ns - RFDAC2_CLK rise@0.000ns)
+  Data Path Delay:        0.178ns  (logic 0.058ns (32.584%)  route 0.120ns (67.416%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.140ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    4.030ns
+    Source Clock Delay      (SCD):    3.471ns
+    Clock Pessimism Removal (CPR):    0.419ns
+  Clock Net Delay (Source):      2.927ns (routing 1.536ns, distribution 1.391ns)
+  Clock Net Delay (Destination): 3.319ns (routing 1.691ns, distribution 1.628ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFDAC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFDAC_X0Y2           RFDAC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx2_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y2           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.281     0.281 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx2_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.149     0.430    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac2_bufg_gt_0
+    BUFG_GT_X1Y144       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.544 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac2_bufg_gt/O
+    X2Y4 (CLOCK_ROOT)    net (fo=57184, routed)       2.927     3.471    d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/aclk
+    SLICE_X72Y448        FDRE                                         r  d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/kd_reg[2][1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X72Y448        FDRE (Prop_BFF_SLICEM_C_Q)
+                                                      0.058     3.529 r  d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/kd_reg[2][1]/Q
+                         net (fo=1, routed)           0.120     3.649    d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/g_out[2].d/gn.sr_reg[9][1]_1
+    SLICE_X70Y446        SRL16E                                       r  d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/g_out[2].d/gn.sr_reg[8][1]_srl10/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFDAC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFDAC_X0Y2           RFDAC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx2_u_dac/INTERNAL_FBRC_MUX
+    RFDAC_X0Y2           RFDAC (Prop_RFDAC_INTERNAL_FBRC_MUX_CLK_DAC)
+                                                      0.336     0.336 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/tx2_u_dac/CLK_DAC
+                         net (fo=2, routed)           0.245     0.581    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac2_bufg_gt_0
+    BUFG_GT_X1Y144       BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.711 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/dac2_bufg_gt/O
+    X2Y4 (CLOCK_ROOT)    net (fo=57184, routed)       3.319     4.030    d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/g_out[2].d/aclk
+    SLICE_X70Y446        SRL16E                                       r  d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/g_out[2].d/gn.sr_reg[8][1]_srl10/CLK
+                         clock pessimism             -0.419     3.611    
+    SLICE_X70Y446        SRL16E (Hold_D6LUT_SLICEM_CLK_D)
+                                                      0.028     3.639    d_1_i/qick2_flux_predist_6/inst/u_core/u_pre/g_out[2].d/gn.sr_reg[8][1]_srl10
+  -------------------------------------------------------------------
+                         required time                         -3.639    
+                         arrival time                           3.649    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[55].g_data_sym_casc_buff.i_data_sym_casc_buff/g_buff.i_buff/gen_dly.gen_shiftreg.gen_rtl_delay.delay_bus_reg[1][7]/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[49].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]_srl6/D
+                            (rising edge-triggered cell SRL16E clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.133ns  (logic 0.058ns (43.609%)  route 0.075ns (56.391%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.091ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    2.967ns
+    Source Clock Delay      (SCD):    2.523ns
+    Clock Pessimism Removal (CPR):    0.353ns
+  Clock Net Delay (Source):      2.137ns (routing 0.900ns, distribution 1.237ns)
+  Clock Net Delay (Destination): 2.441ns (routing 0.988ns, distribution 1.453ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.137     2.523    d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[55].g_data_sym_casc_buff.i_data_sym_casc_buff/g_buff.i_buff/aclk
+    SLICE_X67Y172        FDRE                                         r  d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[55].g_data_sym_casc_buff.i_data_sym_casc_buff/g_buff.i_buff/gen_dly.gen_shiftreg.gen_rtl_delay.delay_bus_reg[1][7]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X67Y172        FDRE (Prop_HFF_SLICEM_C_Q)
+                                                      0.058     2.581 r  d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[55].g_data_sym_casc_buff.i_data_sym_casc_buff/g_buff.i_buff/gen_dly.gen_shiftreg.gen_rtl_delay.delay_bus_reg[1][7]/Q
+                         net (fo=1, routed)           0.075     2.656    d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[49].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]
+    SLICE_X67Y174        SRL16E                                       r  d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[49].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]_srl6/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.441     2.967    d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[49].g_data_sym_casc_dly.i_data_sym_casc_dly/aclk
+    SLICE_X67Y174        SRL16E                                       r  d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[49].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]_srl6/CLK
+                         clock pessimism             -0.353     2.614    
+    SLICE_X67Y174        SRL16E (Hold_H6LUT_SLICEM_CLK_D)
+                                                      0.032     2.646    d_1_i/axis_dyn_readout_v1_0/inst/readout_top_i/down_conversion_fir_i/fir_i/U0/i_synth/g_single_rate.i_single_rate/g_parallel.g_paths[1].g_symmetric.g_data_sym_array.g_data_sym[49].g_data_sym_casc_dly.i_data_sym_casc_dly/gen_reg.d_reg_reg[7]_srl6
+  -------------------------------------------------------------------
+                         required time                         -2.646    
+                         arrival time                           2.656    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+Slack (MET) :             0.010ns  (arrival time - required time)
+  Source:                 d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/din_reg_reg[0][11]__0/C
+                            (rising edge-triggered cell FDRE clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Destination:            d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/din_reg_reg[2][11]_srl2/D
+                            (rising edge-triggered cell SRL16E clocked by RFADC2_CLK  {rise@0.000ns fall@1.628ns period=3.255ns})
+  Path Group:             RFADC2_CLK
+  Path Type:              Hold (Min at Slow Process Corner)
+  Requirement:            0.000ns  (RFADC2_CLK rise@0.000ns - RFADC2_CLK rise@0.000ns)
+  Data Path Delay:        0.336ns  (logic 0.060ns (17.857%)  route 0.276ns (82.143%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.272ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    3.055ns
+    Source Clock Delay      (SCD):    2.555ns
+    Clock Pessimism Removal (CPR):    0.228ns
+  Clock Net Delay (Source):      2.169ns (routing 0.900ns, distribution 1.269ns)
+  Clock Net Delay (Destination): 2.529ns (routing 0.988ns, distribution 1.541ns)
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.122     0.122 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.150     0.272    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.114     0.386 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.169     2.555    d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/s_axis_aclk
+    SLICE_X55Y231        FDRE                                         r  d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/din_reg_reg[0][11]__0/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X55Y231        FDRE (Prop_FFF2_SLICEL_C_Q)
+                                                      0.060     2.615 r  d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/din_reg_reg[0][11]__0/Q
+                         net (fo=1, routed)           0.276     2.891    d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/din_reg_reg[0][11]__0_n_0
+    SLICE_X54Y253        SRL16E                                       r  d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/din_reg_reg[2][11]_srl2/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock RFADC2_CLK rise edge)
+                                                      0.000     0.000 r  
+    RFADC_X0Y2           RFADC                        0.000     0.000 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/INTERNAL_FBRC_DIV1_MUX
+    RFADC_X0Y2           RFADC (Prop_RFADC_INTERNAL_FBRC_DIV1_MUX_CLK_ADC)
+                                                      0.150     0.150 r  d_1_i/usp_rf_data_converter_0/inst/d_1_usp_rf_data_converter_0_0_rf_wrapper_i/rx2_u_adc/CLK_ADC
+                         net (fo=2, routed)           0.246     0.396    d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt_0
+    BUFG_GT_X1Y64        BUFG_GT (Prop_BUFG_GT_I_O)
+                                                      0.130     0.526 r  d_1_i/usp_rf_data_converter_0/inst/i_d_1_usp_rf_data_converter_0_0_bufg_gt_ctrl/adc2_bufg_gt/O
+    X3Y3 (CLOCK_ROOT)    net (fo=55818, routed)       2.529     3.055    d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/s_axis_aclk
+    SLICE_X54Y253        SRL16E                                       r  d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/din_reg_reg[2][11]_srl2/CLK
+                         clock pessimism             -0.228     2.827    
+    SLICE_X54Y253        SRL16E (Hold_D5LUT_SLICEM_CLK_D)
+                                                      0.054     2.881    d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/din_reg_reg[2][11]_srl2
+  -------------------------------------------------------------------
+                         required time                         -2.881    
+                         arrival time                           2.891    
+  -------------------------------------------------------------------
+                         slack                                  0.010    
+
+
+
+

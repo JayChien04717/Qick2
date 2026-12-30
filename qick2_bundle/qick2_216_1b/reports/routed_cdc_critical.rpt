@@ -1,0 +1,175 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2023 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2023.1 (win64) Build 3865809 Sun May  7 15:05:29 MDT 2023
+| Date              : Tue Dec 29 12:10:24 2026
+| Host              : DESKTOP-J6AS8FH running 64-bit major release  (build 9200)
+| Command           : report_cdc -details -severity Critical -file C:/Users/zx123/Desktop/qick-main/FPGA_tutorial/firmware/projects/qick2_216_1b/reports/routed_cdc_critical.rpt
+| Design            : d_1_wrapper
+| Device            : xczu49dr-ffvf1760
+| Speed File        : -2  PRODUCTION 1.32 01-31-2021
+| Design State      : Physopt postRoute
+| Temperature Grade : E
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CDC Report
+
+ID      Severity  Count  Description
+------  --------  -----  --------------------------------------------------
+CDC-1   Critical     75  1-bit unknown CDC circuitry
+CDC-4   Critical     26  Multi-bit unknown CDC circuitry
+CDC-10  Critical      8  Combinational logic detected before a synchronizer
+CDC-11  Critical      2  Fan-out from launch flop to destination clock
+
+Source Clock: RFDAC2_CLK
+Destination Clock: RFADC2_CLK
+CDC Type: No Common Primary Clock
+
+Row  ID      Severity  Description                                         Depth  Exception            Source (From)                                                      Destination (To)
+---  ------  --------  --------------------------------------------------  -----  -------------------  -----------------------------------------------------------------  ------------------------------------------------------------------------------------------------------
+  1  CDC-10  Critical  Combinational logic detected before a synchronizer      2  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/DISPATCHER/port_trig_r_reg[8]/C  d_1_i/mr_buffer_et_0/U0/mr_buffer_v1_0_S00_AXI_inst/mr_buffer_i/trigger_resync_i/data_int_reg_reg[0]/D
+
+Source Clock: clk_pl_0
+Destination Clock: RFADC2_CLK
+CDC Type: No Common Primary Clock
+
+Row  ID      Severity  Description                                         Depth  Exception            Source (From)                                                           Destination (To)
+---  ------  --------  --------------------------------------------------  -----  -------------------  ----------------------------------------------------------------------  ---------------------------------------------------------------------------------------------------------------------------------
+  1  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg8_reg[31:0]/C         d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[0].ddsprod_i/dds_top_i/dds_ctrl_i/pinc_r1_reg[31:0]/D
+  2  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg9_reg[31:0]/C         d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[0].ddsprod_i/dds_top_i/dds_ctrl_i/poff_r1_reg[31:0]/D
+  3  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg10_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[1].ddsprod_i/dds_top_i/dds_ctrl_i/pinc_r1_reg[31:0]/D
+  4  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg11_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[1].ddsprod_i/dds_top_i/dds_ctrl_i/poff_r1_reg[31:0]/D
+  5  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg12_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[2].ddsprod_i/dds_top_i/dds_ctrl_i/pinc_r1_reg[31:0]/D
+  6  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg13_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[2].ddsprod_i/dds_top_i/dds_ctrl_i/poff_r1_reg[31:0]/D
+  7  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg14_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[3].ddsprod_i/dds_top_i/dds_ctrl_i/pinc_r1_reg[31:0]/D
+  8  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg15_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[3].ddsprod_i/dds_top_i/dds_ctrl_i/poff_r1_reg[31:0]/D
+  9  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg16_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[4].ddsprod_i/dds_top_i/dds_ctrl_i/pinc_r1_reg[31:0]/D
+ 10  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg17_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[4].ddsprod_i/dds_top_i/dds_ctrl_i/poff_r1_reg[31:0]/D
+ 11  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg18_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[5].ddsprod_i/dds_top_i/dds_ctrl_i/pinc_r1_reg[31:0]/D
+ 12  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg19_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[5].ddsprod_i/dds_top_i/dds_ctrl_i/poff_r1_reg[31:0]/D
+ 13  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg20_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[6].ddsprod_i/dds_top_i/dds_ctrl_i/pinc_r1_reg[31:0]/D
+ 14  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg21_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[6].ddsprod_i/dds_top_i/dds_ctrl_i/poff_r1_reg[31:0]/D
+ 15  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg22_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[7].ddsprod_i/dds_top_i/dds_ctrl_i/pinc_r1_reg[31:0]/D
+ 16  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg23_reg[31:0]/C        d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/ddsprod_v_i/GEN_ddsprod[7].ddsprod_i/dds_top_i/dds_ctrl_i/poff_r1_reg[31:0]/D
+ 17  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg0_reg[8]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[0].pfb_chsel_i/index_reg_reg[0]/D
+ 18  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg0_reg[9]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[0].pfb_chsel_i/index_reg_reg[1]/D
+ 19  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg0_reg[10]/C           d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[0].pfb_chsel_i/index_reg_reg[2]/D
+ 20  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg0_reg[7:0]/C          d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[0].pfb_chsel_i/packet_reg_reg[7:0]/D
+ 21  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg1_reg[8]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[1].pfb_chsel_i/index_reg_reg[0]/D
+ 22  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg1_reg[9]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[1].pfb_chsel_i/index_reg_reg[1]/D
+ 23  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg1_reg[10]/C           d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[1].pfb_chsel_i/index_reg_reg[2]/D
+ 24  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg1_reg[7:0]/C          d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[1].pfb_chsel_i/packet_reg_reg[7:0]/D
+ 25  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg2_reg[8]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[2].pfb_chsel_i/index_reg_reg[0]/D
+ 26  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg2_reg[9]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[2].pfb_chsel_i/index_reg_reg[1]/D
+ 27  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg2_reg[10]/C           d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[2].pfb_chsel_i/index_reg_reg[2]/D
+ 28  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg2_reg[7:0]/C          d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[2].pfb_chsel_i/packet_reg_reg[7:0]/D
+ 29  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg3_reg[8]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[3].pfb_chsel_i/index_reg_reg[0]/D
+ 30  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg3_reg[9]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[3].pfb_chsel_i/index_reg_reg[1]/D
+ 31  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg3_reg[10]/C           d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[3].pfb_chsel_i/index_reg_reg[2]/D
+ 32  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg3_reg[7:0]/C          d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[3].pfb_chsel_i/packet_reg_reg[7:0]/D
+ 33  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg4_reg[8]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[4].pfb_chsel_i/index_reg_reg[0]/D
+ 34  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg4_reg[9]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[4].pfb_chsel_i/index_reg_reg[1]/D
+ 35  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg4_reg[10]/C           d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[4].pfb_chsel_i/index_reg_reg[2]/D
+ 36  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg4_reg[7:0]/C          d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[4].pfb_chsel_i/packet_reg_reg[7:0]/D
+ 37  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg5_reg[8]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[5].pfb_chsel_i/index_reg_reg[0]/D
+ 38  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg5_reg[9]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[5].pfb_chsel_i/index_reg_reg[1]/D
+ 39  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg5_reg[10]/C           d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[5].pfb_chsel_i/index_reg_reg[2]/D
+ 40  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg5_reg[7:0]/C          d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[5].pfb_chsel_i/packet_reg_reg[7:0]/D
+ 41  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg6_reg[8]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[6].pfb_chsel_i/index_reg_reg[0]/D
+ 42  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg6_reg[9]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[6].pfb_chsel_i/index_reg_reg[1]/D
+ 43  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg6_reg[10]/C           d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[6].pfb_chsel_i/index_reg_reg[2]/D
+ 44  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg6_reg[7:0]/C          d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[6].pfb_chsel_i/packet_reg_reg[7:0]/D
+ 45  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg7_reg[8]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[7].pfb_chsel_i/index_reg_reg[0]/D
+ 46  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg7_reg[9]/C            d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[7].pfb_chsel_i/index_reg_reg[1]/D
+ 47  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg7_reg[10]/C           d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[7].pfb_chsel_i/index_reg_reg[2]/D
+ 48  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/axis_pfb_readout_v4_0/inst/axi_slv_i/slv_reg7_reg[7:0]/C          d_1_i/axis_pfb_readout_v4_0/inst/pfb_readout_i/pfb_top_i/GEN_output[7].pfb_chsel_i/packet_reg_reg[7:0]/D
+ 49  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/mr_buffer_et_0/U0/mr_buffer_v1_0_S00_AXI_inst/slv_reg15_reg[1]/C  d_1_i/axis_switch_mr/inst/gen_decoder[0].axisc_decoder_0/gen_static_routing.inst_decoder_pipeline/gen_AB_reg_slice.sel_rd_reg/D
+ 50  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/mr_buffer_et_0/U0/mr_buffer_v1_0_S00_AXI_inst/slv_reg15_reg[1]/C  d_1_i/axis_switch_mr/inst/gen_decoder[1].axisc_decoder_0/gen_static_routing.inst_decoder_pipeline/gen_AB_reg_slice.sel_rd_reg/D
+ 51  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/mr_buffer_et_0/U0/mr_buffer_v1_0_S00_AXI_inst/slv_reg15_reg[1]/C  d_1_i/axis_switch_mr/inst/gen_decoder[0].axisc_decoder_0/gen_static_routing.inst_decoder_pipeline/gen_AB_reg_slice.state_reg[1]/D
+ 52  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/mr_buffer_et_0/U0/mr_buffer_v1_0_S00_AXI_inst/slv_reg15_reg[1]/C  d_1_i/axis_switch_mr/inst/gen_decoder[1].axisc_decoder_0/gen_static_routing.inst_decoder_pipeline/gen_AB_reg_slice.state_reg[1]/D
+ 53  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_0/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_0/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 54  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_0/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_0/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 55  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_0/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_0/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 56  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_1/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_1/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 57  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_1/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_1/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 58  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_1/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_1/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 59  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_2/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_2/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 60  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_2/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_2/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 61  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_2/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_2/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 62  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_3/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_3/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 63  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_3/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_3/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 64  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_3/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_3/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 65  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_4/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_4/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 66  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_4/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_4/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 67  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_4/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_4/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 68  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_5/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 69  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_5/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 70  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_5/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_5/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 71  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_6/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_6/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 72  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_6/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_6/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 73  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_6/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_6/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 74  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_7/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_7/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 75  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_7/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_7/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 76  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_7/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_7/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 77  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_8/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 78  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_8/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 79  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_8/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_8/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 80  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_9/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_9/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[0]/CE
+ 81  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_9/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_9/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[1]/CE
+ 82  CDC-1   Critical  1-bit unknown CDC circuitry                             0  Asynch Clock Groups  d_1_i/axis_weighted_buffer_9/inst/axi_slv_i/slv_reg2_reg[30]/C          d_1_i/axis_weighted_buffer_9/inst/avg_buffer_i/matchfilt_i/FSM_onehot_state_reg[2]/CE
+ 83  CDC-10  Critical  Combinational logic detected before a synchronizer      2  Asynch Clock Groups  d_1_i/mr_buffer_et_0/U0/mr_buffer_v1_0_S00_AXI_inst/slv_reg15_reg[0]/C  d_1_i/mr_buffer_et_0/U0/mr_buffer_v1_0_S00_AXI_inst/mr_buffer_i/trigger_resync_i/data_int_reg_reg[0]/D
+
+Source Clock: clk_out1_d_1_clk_core_0
+Destination Clock: RFDAC2_CLK
+CDC Type: User Ignored
+
+Row  ID      Severity  Description                                         Depth  Exception            Source (From)                                                                 Destination (To)
+---  ------  --------  --------------------------------------------------  -----  -------------------  ----------------------------------------------------------------------------  -----------------------------------------------------------------------------
+  1  CDC-10  Critical  Combinational logic detected before a synchronizer      2  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/tproc_ctrl_sync_reg[12]/C        d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/sync_ctrl_ps_t/data_cdc_reg[0]/D
+  2  CDC-10  Critical  Combinational logic detected before a synchronizer      2  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/tproc_ctrl_sync_reg[8]/C         d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/sync_ctrl_ps_t/data_cdc_reg[1]/D
+  3  CDC-10  Critical  Combinational logic detected before a synchronizer      2  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/tproc_ctrl_sync_reg[9]/C         d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/sync_ctrl_ps_t/data_cdc_reg[2]/D
+  4  CDC-10  Critical  Combinational logic detected before a synchronizer      2  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/CORE_0/CORE_CPU/x1_ctrl_reg[usr_ctrl][1]/C  d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/sync_ctrl_ps_t/data_cdc_reg[3]/D
+  5  CDC-10  Critical  Combinational logic detected before a synchronizer      2  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/tproc_ctrl_2r_reg[0]/C           d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/sync_ctrl_ps_t/data_cdc_reg[4]/D
+  6  CDC-10  Critical  Combinational logic detected before a synchronizer      2  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/tproc_ctrl_2r_reg[6]/C           d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/sync_ctrl_ps_t/data_cdc_reg[5]/D
+  7  CDC-4   Critical  Multi-bit unknown CDC circuitry                         0  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/offset_dt_r_reg[31:0]/C          d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/time_updt_dt_reg[31:0]/D
+
+Source Clock: clk_pl_0
+Destination Clock: RFDAC2_CLK
+CDC Type: No Common Primary Clock
+
+Row  ID     Severity  Description                  Depth  Exception            Source (From)                                             Destination (To)
+---  -----  --------  ---------------------------  -----  -------------------  --------------------------------------------------------  ---------------------------------------------------------
+  1  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_0/inst/u_core/r_ctrl_reg[1]/C  d_1_i/axis_flux_predist_v1_0/inst/u_core/clr_cnt_reg[6]/S
+  2  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_0/inst/u_core/r_ctrl_reg[2]/C  d_1_i/axis_flux_predist_v1_0/inst/u_core/sat_r_reg/D
+  3  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_1/inst/u_core/r_ctrl_reg[1]/C  d_1_i/axis_flux_predist_v1_1/inst/u_core/clr_cnt_reg[6]/S
+  4  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_1/inst/u_core/r_ctrl_reg[2]/C  d_1_i/axis_flux_predist_v1_1/inst/u_core/sat_r_reg/D
+  5  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_2/inst/u_core/r_ctrl_reg[1]/C  d_1_i/axis_flux_predist_v1_2/inst/u_core/clr_cnt_reg[6]/S
+  6  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_2/inst/u_core/r_ctrl_reg[2]/C  d_1_i/axis_flux_predist_v1_2/inst/u_core/sat_r_reg/D
+  7  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_3/inst/u_core/r_ctrl_reg[1]/C  d_1_i/axis_flux_predist_v1_3/inst/u_core/clr_cnt_reg[6]/S
+  8  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_3/inst/u_core/r_ctrl_reg[2]/C  d_1_i/axis_flux_predist_v1_3/inst/u_core/sat_r_reg/D
+  9  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_4/inst/u_core/r_ctrl_reg[1]/C  d_1_i/axis_flux_predist_v1_4/inst/u_core/clr_cnt_reg[6]/S
+ 10  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_4/inst/u_core/r_ctrl_reg[2]/C  d_1_i/axis_flux_predist_v1_4/inst/u_core/sat_r_reg/D
+ 11  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_5/inst/u_core/r_ctrl_reg[1]/C  d_1_i/axis_flux_predist_v1_5/inst/u_core/clr_cnt_reg[6]/S
+ 12  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_5/inst/u_core/r_ctrl_reg[2]/C  d_1_i/axis_flux_predist_v1_5/inst/u_core/sat_r_reg/D
+ 13  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_6/inst/u_core/r_ctrl_reg[1]/C  d_1_i/axis_flux_predist_v1_6/inst/u_core/clr_cnt_reg[6]/S
+ 14  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_6/inst/u_core/r_ctrl_reg[2]/C  d_1_i/axis_flux_predist_v1_6/inst/u_core/sat_r_reg/D
+ 15  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_7/inst/u_core/r_ctrl_reg[1]/C  d_1_i/axis_flux_predist_v1_7/inst/u_core/clr_cnt_reg[6]/S
+ 16  CDC-1  Critical  1-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/axis_flux_predist_v1_7/inst/u_core/r_ctrl_reg[2]/C  d_1_i/axis_flux_predist_v1_7/inst/u_core/sat_r_reg/D
+
+Source Clock: clk_pl_0
+Destination Clock: clk_out1_d_1_clk_core_0
+CDC Type: No Common Primary Clock
+
+Row  ID     Severity  Description                      Depth  Exception            Source (From)                                                                  Destination (To)
+---  -----  --------  -------------------------------  -----  -------------------  -----------------------------------------------------------------------------  -----------------------------------------------------------------------
+  1  CDC-4  Critical  Multi-bit unknown CDC circuitry      0  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/QPROC_xREG/QPROC_xREG/slv_reg1_reg[11:10]/C  d_1_i/qick_processor_0/inst/QPROC/QPROC_CTRL/tproc_cfg_cdc_reg[11:10]/D
+  2  CDC-1  Critical  1-bit unknown CDC circuitry          0  Asynch Clock Groups  d_1_i/qick_processor_0/inst/QPROC/QPROC_xREG/QPROC_xREG/slv_reg0_reg[14]/C     d_1_i/qick_processor_0/inst/QPROC/axi_flag_r_reg/D
+
+Source Clock: RFDAC2_CLK
+Destination Clock: clk_pl_0
+CDC Type: No Common Primary Clock
+
+Row  ID      Severity  Description                                    Depth  Exception            Source (From)                                            Destination (To)
+---  ------  --------  ---------------------------------------------  -----  -------------------  -------------------------------------------------------  ------------------------------------------------------------------------------
+  1  CDC-11  Critical  Fan-out from launch flop to destination clock      4  Asynch Clock Groups  d_1_i/rst_dac2/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/C  d_1_i/usp_rf_data_converter_0/inst/cdc_dac2_clk_valid_i/syncstages_ff_reg[0]/D
+  2  CDC-11  Critical  Fan-out from launch flop to destination clock      4  Asynch Clock Groups  d_1_i/rst_dac2/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/C  d_1_i/usp_rf_data_converter_0/inst/cdc_dac3_clk_valid_i/syncstages_ff_reg[0]/D
+
